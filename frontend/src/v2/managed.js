@@ -1,0 +1,85 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
+// Managed service (KAR01/KAR02, client requests), the return workbench (RET02)
+// and the Karma ops queues: shared labels and paths (phase 2, workstream C).
+// Everything shown comes from the API; these are only labels and links.
+
+export const SVC = {
+  queue: '/records/workspace/service',
+  case: id => `/records/workspace/service/${encodeURIComponent(id)}`,
+  ops: '/records/workspace/ops',
+  opsQueue: q => `/records/workspace/ops/${encodeURIComponent(q)}`,
+  opsClient: id => `/records/workspace/ops/clients/${encodeURIComponent(id)}`,
+  workbench: id => `/records/workspace/returns/${encodeURIComponent(id)}`,
+  newWorkbench: (form, loc, period, item) => `/records/workspace/returns/new?${new URLSearchParams(Object.entries({form, location: loc, period, item}).filter(([, v]) => v)).toString()}`,
+  vault: '/records/workspace/returns/evidence',
+  summary: '/records/workspace/returns/summary',
+  requests: '/records/help#managed-service',
+};
+
+export const SERVICE_TYPES = [
+  {id: 'prepare_registers', label: 'Prepare registers'},
+  {id: 'prepare_returns', label: 'Prepare returns'},
+  {id: 'advisory', label: 'Advisory'},
+  {id: 'notices', label: 'Notices and abstracts'},
+  {id: 'other', label: 'Other'},
+];
+export const typeLabel = id => SERVICE_TYPES.find(t => t.id === id)?.label || id;
+
+export const CASE_STATUS = {
+  new: {label: 'New', cls: 'r-info'},
+  triaged: {label: 'Triaged', cls: 'r-teal'},
+  in_progress: {label: 'In progress', cls: 'r-accent'},
+  waiting_client: {label: 'Waiting for client', cls: 'r-warn'},
+  ready_for_review: {label: 'Ready for review', cls: 'r-teal'},
+  delivered: {label: 'Delivered', cls: 'r-ok'},
+  closed: {label: 'Closed', cls: 'r-outline'},
+};
+export const statusLabel = s => CASE_STATUS[s]?.label || s;
+
+export const SLA = {
+  breached: {label: 'Target missed', cls: 'r-err'},
+  due_soon: {label: 'Due within 24 h', cls: 'r-warn'},
+  on_track: {label: 'On track', cls: 'r-ok'},
+  met_or_closed: {label: 'Done', cls: 'r-outline'},
+};
+
+export const PRIORITIES = ['urgent', 'high', 'normal', 'low'];
+export const PRIORITY_LABEL = {urgent: 'Urgent', high: 'High', normal: 'Normal', low: 'Low'};
+
+export const ATTACH_KINDS = {bundle: 'Register bundle', return_generation: 'Return file', workbench: 'Workbench return', notice_pack: 'Notices pack'};
+
+// The workbench forms that can be filled (TN-FACT-22 is listed by the API as unsupported).
+export const WB_FORMS = new Set(['C-L-CLRA-XXIV', 'C-L-CLRA-XXV', 'C-L-ISMW-XXIII', 'C-L-ISMW-XXIV', 'C-L-MW-III', 'C-L-BONUS-D',
+  'MH-SE-R', 'C-OSH-XVII', 'C-OSH-XVIII', 'C-SS-XXIII', 'C-SS-XXVI']);
+
+/** Workbench form ids named by a calendar item's "pack format(s): …" note. */
+export function workbenchFormsOf(item) {
+  const m = /^pack format\(s\): (.+)$/.exec(item?.format_note || '');
+  if (!m) return [];
+  return m[1].split(',').map(s => s.trim()).filter(id => WB_FORMS.has(id));
+}
+
+export const OPS_QUEUES = [
+  {id: 'onboarding', screen: 'OPS-ONB-01', label: 'Onboarding stuck'},
+  {id: 'scope', screen: 'OPS-SCOPE-01', label: 'Scope exceptions'},
+  {id: 'mapping', screen: 'OPS-MAP-01', label: 'Mapping approvals'},
+  {id: 'data_gaps', screen: 'OPS-DATA-01', label: 'Data gap chaser'},
+  {id: 'stop_run', screen: 'OPS-VAL-01', label: 'Stop-run failures'},
+  {id: 'risk', screen: 'OPS-RISK-01', label: 'High-risk findings'},
+  {id: 'returns', screen: 'OPS-RET-01', label: 'Returns overdue'},
+  {id: 'billing', screen: 'OPS-BILL-01', label: 'Billing support'},
+];
+
+export function when(d) {
+  if (!d) return '—';
+  const t = new Date(d);
+  if (Number.isNaN(t.getTime())) return String(d);
+  return t.toLocaleString('en-IN', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'}) + ' UTC';
+}
+export function day(d) {
+  if (!d) return '—';
+  const t = new Date(d);
+  if (Number.isNaN(t.getTime())) return String(d);
+  return t.toLocaleDateString('en-IN', {day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'});
+}

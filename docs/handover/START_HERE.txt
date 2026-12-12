@@ -1,0 +1,9 @@
+Handover - start here
+
+1. Extract this package and inspect the files. If extraction is unavailable, supply the source through a supported workspace.
+2. Read the handover notes and the product baseline before changing code.
+3. The source/ folder is the existing development code. common/ contains the product baseline, technical audit, code-gap matrix and validation/acceptance requirements.
+4. Deliver one working source-to-approved-register journey with evidence first. Broader coverage follows qualified packs. A plan, mockup or component test count is not completion.
+5. Do not connect live client data, pay for services, supply credentials or deploy production simply to bypass a test blocker. Review the operating/security requirements first.
+
+This package does not claim a working production application or a completed GitHub publication. The source has unresolved integrations. The packages contain the same verified source and requirements.

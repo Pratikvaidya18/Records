@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "note": "Notice label wording (decision 2, 11 Dec 2026: keep the labels as they print today, but configurable). The values below are exactly what prints today. Edit here, or point RECORDS_NOTICE_LABELS_FILE at a file with the same keys to override without a code change or rebuild; omitted keys keep these defaults.",
+ "footer_origin_label_print": false,
+ "text_status_origin_label_print": false,
+ "replace": {}
+}

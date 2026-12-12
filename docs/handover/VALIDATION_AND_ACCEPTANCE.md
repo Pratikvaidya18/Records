@@ -1,0 +1,193 @@
+# Records SaaS Validation and Acceptance Requirements
+
+Version 1.0 | Prepared 18 October 2026 | Companion to `PRODUCT_BRD_PRD.md`
+
+## Objective and test discipline
+
+This document defines the required validation system and release evidence for Records. It is an implementation and QA specification, not an audit result, legal opinion, current-law database or certification. No application feature or legal rule is deemed implemented or correct by appearing here. The implementation team must map these checks to the actual source inventory, rule catalogue, APIs, user interfaces, jobs and output templates.
+
+All validation families below are mandatory where relevant. Optional paid advisory may add expert interpretation, broader assessment or remediation support, but correctness, required-data completeness, security, privacy and honest status reporting cannot be premium-only safeguards. A report must show which checks ran, which could not run, why, and which outputs they affect.
+
+## Result states and release blocking
+
+Use separate dimensions for execution state, finding severity and business outcome.
+
+- Execution state: not run, running, completed, failed to execute or obsolete after a change.
+- Result: pass with evidence, fail, unknown/insufficient evidence, unsupported, or not applicable with a reviewed reason.
+- Severity: critical, blocking error, warning or informational; record the rationale and consequence rather than assigning severity solely by category.
+- Resolution: open, awaiting evidence, corrected pending rerun, reviewed/accepted where permissible, resolved, or superseded with a linked replacement.
+
+Unknown, not run, execution error and unsupported must never collapse into pass or not applicable. A missing rule is not proof that no obligation exists. An empty array of findings is not a passing validation result when the checks failed or did not execute.
+
+Critical security/privacy failures, unsupported legal scope, missing mandatory facts, unverified consequential classifications and incorrect statutory computations must block final statutory-ready release for affected outputs. Exploratory previews may exist with prominent draft/blocked status and controlled access. Permitted warning acknowledgements need authority and reasons; they must not erase evidence or waive mandatory requirements. Any material input or version change invalidates affected validation results.
+
+## V01 Statutory and jurisdiction validation
+
+Verify the correct country, state/territory, local scope where relevant, establishment type, activity, worker population, legal instrument and appropriate government. The test suite must prove that location/PIN alone does not universally determine government or legal applicability. Confirm that company groups, employers, establishments and client sites are not interchangeable.
+
+For each applicability decision, retain authoritative source identity and reference, effective interval, amendment/supersession history, interpreted conditions, input facts, reviewer and rule version. Test both sides and exact boundaries of every implemented threshold; exemptions need positive evidence rather than a default. Include scope changes mid-period, establishment transfers, conflicting source evidence and backdated rule publication.
+
+Required checks cover applicable registers/returns, mandatory fields, definitions, calculation bases, approved formats, language, period, due-date rules and record-retention or signature requirements where within the verified pack. Prove that an unsupported state or historical period does not fall back silently to a familiar format. The India catalogue must account for the requested Central plus 28-state/8-UT inventory, while showing verified implementation separately. Global packs require equivalent scoped evidence; the presence of a country selector is not acceptance.
+
+No rates, thresholds or deadlines are prescribed here. The production catalogue must supply reviewed and current-for-the-relevant-period evidence before related tests can pass.
+
+## V02 Company policy and remuneration classification
+
+Validate the applicable policy document, version, approval, employee/establishment scope and effective period. Check whether the policy conflicts with a mandatory legal requirement or another approved policy. A client sign-off cannot by itself resolve such a conflict.
+
+Classify allowances and other remuneration from the relevant legal definition and factual/policy evidence, not labels. Record purpose, conditions, recurrence, earning/payment basis and evidence needed for each computation. Test identical labels with different documented treatment, different labels with equivalent treatment and a component whose classification differs between legal instruments.
+
+Missing policy evidence must yield unknown when it is needed for a consequential decision. Never assume that an allowance is excluded, that a reimbursement is genuine, or that a familiar payroll component belongs in every statutory base. Test changes within a reporting period and document the approved treatment for split periods. Source-to-classification-to-formula lineage must be inspectable.
+
+## V03 Source ingestion and technical validation
+
+Test CSV, XLSX, XLS, DOCX, HTML, PDF, scans, handwriting and APIs independently; successful Excel ingestion does not prove scanned-input support. Validate real file type against extension, supported parser versions, corruption, file size, page count, compressed archive limits, password protection, character encoding and locale.
+
+Reconcile input objects and extracted objects: files, sheets, hidden/visible relevant content, tables, records, totals and rejected rows. Explain exclusions. Distinguish formulas, cached results and user-entered values; reject unresolved formula errors or stale results where they affect correctness. Do not execute uploaded macros or external references. Test hostile embedded HTML/scripts, spreadsheet formula injection on export, path traversal, unsafe filenames, oversized inputs and untrusted content attempting to alter application behavior.
+
+API tests cover authentication scope, pagination, partial responses, rate limits, retry safety, cursors, ordering, duplicate delivery and schema changes. Interrupted imports must expose partial state and must not quietly publish partial datasets as complete.
+
+## V04 Extraction and evidence validation
+
+Validate text extraction and OCR against annotated fixtures, including rotated pages, low contrast, merged cells, multi-page tables, repeated headers, Indian/regional scripts and handwritten digits. Check employee identifiers, names, dates, decimals, negative signs and amounts separately because average document accuracy can hide serious field errors.
+
+Every extracted value must link to a sheet/row/column, document table/paragraph, page/region or API record/field as applicable. Store confidence and verification state separately from the value. Low-confidence consequential values require review or corroborating evidence. Human corrections retain the extracted original, corrected value, reviewer and reason. Confidence scores must never be presented as proof that a fact is legally correct.
+
+## V05 Schema and data quality validation
+
+Validate required versus optional fields, types, lengths, allowed values, formats, precision, units, currency, date parsing and character handling. Preserve identifiers with leading zeroes. Flag locale ambiguity rather than guessing whether an ambiguous date is day-first or month-first.
+
+Represent absence, blank, zero, not applicable, unknown, withheld and unverified distinctly. Test each state in ingestion, mapping, canonical storage, calculations, UI, exports and round trips. Zero may be a valid value; blank is not proof of zero. A missing date cannot become a default epoch date or the current date.
+
+Check duplicates, uniqueness, referential integrity, unexpected columns, unmapped required facts, invalid categories, truncated records and contradictory sources. Reconcile employee/establishment counts and expected reporting populations. Detect stale data and unsupported time ranges. Do not silently discard rejected rows to make totals look valid.
+
+## V06 Mapping and canonical model validation
+
+Prove the required precedence: approved client templates and scoped synonyms before AI suggestions, followed by review and manual override. Test exact and ambiguous matches, one-to-many/many-to-one transformations, conflicting mappings, renamed columns, added columns and changed source layouts.
+
+A mapping must identify its source family, target fact, transformation, scope, effective interval and version. Test that changes affect only authorized scope and that previously approved periods remain reproducible. Manual overrides require attribution and cannot bypass data-type or mandatory-rule checks.
+
+Canonical facts must retain source lineage and distinguish legal entity, establishment, site, contractor, client and employee assignment. Validate historical employment transfers, cross-site work, duplicate external identifiers, rehire scenarios and corrections. A source conflict must remain visible until an approved precedence or review resolves it.
+
+## V07 Logical and temporal validation
+
+Test consistency between joining/leaving dates, attendance, work assignments, pay periods, leave, wages, deductions and payment records. Identify impossible or contradictory sequences, overlapping assignments where disallowed, out-of-period entries and dates outside the supported employment or establishment interval.
+
+Verify period/calendar logic for variable month lengths, leap years, overnight work, local time zones, daylight-saving changes where relevant, holidays and split periods. Numerical totals alone cannot resolve a logical contradiction. A payment date or payment status must not be inferred merely because net pay has been calculated.
+
+Detect suspicious changes against prior periods or peer groups using reviewable anomaly logic. Such detections are warnings to investigate unless a deterministic rule establishes a failure. Avoid labeling unusual but valid records noncompliant. Statistical checks must not replace mandatory deterministic checks.
+
+## V08 Arithmetic and computational validation
+
+Expected calculation results must come from an independent oracle, not a second call to the implementation under test. Record independently worked examples or a separately implemented reference, fixture hashes, rule/version hashes, units/rounding and reviewer provenance. Compare field-level and aggregate outputs, including boundary, negative, missing and effective-date transition cases. Where no separate reviewer exists, record self-review and leave independent acceptance pending.
+
+
+Validate each formula from source operands to output. Check component inclusion/exclusion, units, currency, rate basis, period, rounding precision, rounding stage, deductions, contributions, prorations, adjustments, arrears and treatment of negative corrections under the relevant reviewed rule.
+
+Use decimal-safe calculation appropriate to the domain. Test zero, blanks, extreme values, fractional units, divide-by-zero, negative operands, cap/threshold boundaries and cumulative-versus-per-row rounding. Validate arithmetic independently of source spreadsheet cached formulas; discrepancies require reconciliation.
+
+Reconcile employee-level subtotals with establishment/site totals and with the displayed/exported totals. Explain legitimate differences caused by scope or rounding. Where net amounts are derived from earnings and deductions, retain the exact included components and calculation trace. Do not hard-code a single wage definition across instruments or infer a legally valid computation from totals that happen to balance.
+
+For every consequential computed field, show source values, accepted normalized values, component treatment, formula expression, rule/policy version, intermediate results, rounding and final value. Re-running the same approved snapshot and versions must reproduce the same substantive result.
+
+## V09 Rendering and document validation
+
+Compare statutory output to an approved official/reference specimen with known provenance and version. Verify page size/orientation, headings, field order, widths, row numbering, repeated headers, continuation pages, instructions, totals, signatures/attestation spaces and required metadata. Inspect both structural values and rendered pages; matching extracted text is insufficient to prove format fidelity.
+
+Test English, each supported regional language and each approved bilingual format with actual fonts, long names, large numbers, multi-page data and empty/zero states. Check glyphs, clipping, overlap, line breaks, searchable text and printing. Preserve distinctions between intentionally blank fields and omitted data.
+
+Preview must match final PDF content and version. Optional Excel exports must preserve agreed values, precision and layout and disclose their intended use. Client/hybrid formats must be clearly labeled and cannot inherit statutory-ready status merely by copying some official headings. ZIP manifests must match file counts, identities, periods and versions. A partial bundle must not display complete status.
+
+## V10 Workflow and approval validation
+
+Test the full sequence from intake to validation, missing-data requests, correction, review, client approval, generation, delivery and repository. Validate allowed state transitions and prohibit skipping mandatory gates through API calls or direct links.
+
+Approval must bind to a content/version snapshot and authorized actor. Test rejection, resubmission, reviewer reassignment, revoked permissions, conflicting concurrent edits and maker-checker separation. A material change invalidates affected approval and validation results. A previously approved file must not be overwritten in place with changed facts.
+
+Missing-data requests must have correct recipients, scope, minimal disclosure and visible status. Reminders stop or change when the task is resolved, cancelled or superseded. Silence, an email open, a download or a payment is not client approval. Generation, secure-mail delivery, statutory certification and filing acceptance remain different states.
+
+## V11 SaaS and commercial validation
+
+Validate screen/field/layout configuration schemas, conditional visibility, allowed API bindings, role-scoped actions, preview/review publication and rollback. Prove that hiding or modifying a control cannot bypass server-side validation or authorization. Invalid configurations must fail safely without breaking existing tenants.
+
+
+Test landing/navigation, signup, login, recovery, MFA, onboarding, plan selection, trial conversion, payment success/failure, renewal, upgrades, downgrades, cancellation, invoices, usage metering and entitlement enforcement. Reconcile metered events with actual successful billable operations. Failed jobs, retries and previews follow explicit pricing rules; they must not accidentally create duplicate charges.
+
+Verify every operating model: single company, group/multi-location, consultant/multi-client, contractor/client site, Karma managed services and platform administration. Test permissions in UI, backend APIs, queues, generated links, searches and exports. Switching clients must not retain a previous client's filters, filenames or cached data.
+
+Test CMS, label and pricing configuration permissions, audit history, preview/publish behavior and rollback. Commercial changes must not mutate legal-rule meaning. Check session timeout, accessibility, keyboard navigation, responsive layout, actionable errors, resume-after-interruption and user-visible job status. Unsupported features must be disclosed rather than represented by nonfunctional controls.
+
+## V12 Privacy and security validation
+
+Assess applicable DPDP/GDPR and other relevant obligations using the actual customer/data-flow model. Verify lawful processing, notices, minimization, access/rectification/deletion workflows, retention/legal holds, processor/AI-provider arrangements and cross-border safeguards where relevant. Do not claim blanket compliance from a settings screen or encryption alone.
+
+Test tenant isolation using unauthorized object identifiers, search, downloads, signed links, background tasks and support access. Validate role changes, MFA, session/token expiry, privilege escalation, secrets exposure, encrypted transport/storage, access logs and secure recipient verification. Test contractor masking against both source access and output views; redaction must remove underlying content where required, not merely cover it visually.
+
+Inspect application logs, analytics, error reports, AI prompts and exports for unnecessary personal data. Verify upload safety and data deletion across active stores, derived files and defined backup policies while respecting documented holds. Security/privacy blockers remain mandatory regardless of subscription or advisory entitlement.
+
+## V13 Reliability and capacity validation
+
+Demonstrate workloads corresponding to 30,000 and 200,000 registers per month with documented assumptions: employees per register, pages, file sizes, OCR/handwriting proportion, languages, template complexity, tenant count and month-end concentration. Do not extrapolate a tiny text-only sample into a production capacity claim.
+
+Agree acceptance targets for latency percentiles, throughput, queue age, failure rate, availability, storage growth, recovery point and recovery time before testing. Test peak bursts, sustained load, noisy neighbors, worker restart, provider outage, database/storage errors and delivery failures. Queue retries must be bounded and idempotent; no duplicate documents, approvals or charges may result.
+
+Prove resumability, cancellation, safe retry, backup restoration, version consistency and monitoring alerts. Restores must preserve tenant boundaries and evidence relationships. Long-running jobs must show honest progress and actionable failure states. Security and privacy checks remain active under load.
+
+## V14 Change governance and regression validation
+
+Rules, templates, synonyms, mappings, canonical schema and renderer changes require impact analysis and regression tests. Legal-rule publication requires reviewed sources, effective dates, maker-checker approval and traceable versioning. Test scheduled activation, historical-period selection, rollback and withdrawn rules. Do not erase prior versions or silently regenerate previously approved documents.
+
+The rule sandbox must run positive, negative and boundary fixtures before publication. A new label or renamed component must not alter classification by accident. A changed rounding policy, effective date or template must invalidate affected results. Record which customers/periods may need reassessment; backdated changes require an explicit correction workflow.
+
+## Anomaly report contract
+
+Each finding must include:
+
+1. Stable finding ID, run ID, validation family, check identifier/version, severity, status and detection time.
+2. Tenant/client, company, establishment/site, reporting period, employee/record identifiers and affected output scope, with access-sensitive fields minimized.
+3. Source file identity/checksum and precise sheet, row, column, cell range, table, page/region or API record/field location; include links to authorized source evidence.
+4. Original value, normalized value, expected condition, observed condition and the practical consequence.
+5. Rule/source reference, jurisdiction, legal effective interval, company-policy version, mapping version and calculation version as relevant.
+6. Calculation trace with operands, classifications, formula, intermediates, rounding, expected result, actual result and difference where numerical.
+7. Recommended next step, evidence required, responsible role/person, due date where appropriate, resolution history and rerun result.
+
+Group summaries must reconcile with detailed counts. Exports must not omit blocked records. Reports need a clear statement of checks not run or unsupported, and must distinguish confirmed defects from suggestions or statistical anomalies. A dashboard score must never hide a critical unresolved finding.
+
+## Acceptance scenarios and evidence
+
+Maintain a traceability matrix linking R01–R18 in the BRD/PRD to V01–V14, test cases, fixtures, execution results, defects and release decisions. Every implemented jurisdiction/template needs approved golden fixtures and negative cases. Fixtures must be synthetic or appropriately authorized, access-controlled and redacted as needed.
+
+Minimum end-to-end scenarios include:
+
+- A supported single-location client produces an approved exact-format PDF from its own template with correct provenance and archive retrieval.
+- A multi-location group requires different jurisdictions, language templates and approval scopes; each is correct and isolated.
+- A consultant handles two clients with intentionally similar identifiers; no mapping, data, approval or output crosses clients.
+- A contractor produces both internal and client-site views with correct masking and statutory disclosures.
+- A handwritten ambiguous amount blocks affected computation until verified; its correction is traced to the original image.
+- A missing mandatory cell remains missing while an explicit zero remains zero throughout all transformations and outputs.
+- An allowance label is unchanged but policy/legal evidence changes; the applicable classification follows evidence and effective date.
+- An unknown jurisdiction rule, unverified appropriate government or missing policy produces a blocked/unknown result rather than pass.
+- An approved snapshot is changed; affected approvals are invalidated, old documents remain intact and the new version is revalidated.
+- A rule update is tested, independently approved, effective-dated and rolled back without corrupting historical reproducibility.
+- A paid advisory add-on is absent; all mandatory correctness, privacy and security checks still run.
+- A delivery or generation job fails and retries; no duplicate billing, unauthorized delivery or false completion occurs.
+
+## Release gates and handover evidence
+
+### Gate A Establish the baseline
+
+Provide the source inventory, current-state assessment, requirement traceability matrix, role/access matrix, legal-coverage status and unresolved decisions. Mark uninspected features as uninspected. A screenshot or component name does not prove operational acceptance.
+
+### Gate B Bounded pilot
+
+Declare exactly which countries/jurisdictions, legal instruments, establishment types, periods, documents, languages, input types and operating models the pilot supports. Complete the whole journey for that scope. Require passing mandatory tests, reviewed legal/template evidence, reproducible outputs and no unresolved critical security/privacy or statutory-correctness blockers. Document any remaining warnings and their authorized handling.
+
+### Gate C Coverage expansion
+
+Add jurisdictions, documents, historical periods, languages and workflows only with corresponding sources, reviewed rules, fixtures and regression evidence. Commercial pages and entitlements must match actual published coverage. Catalogue completeness alone does not satisfy this gate.
+
+### Gate D Production scale and operation
+
+Demonstrate the agreed capacity and reliability objectives, tested restore/incident procedures, monitoring, support ownership, controlled publication and authorized delivery. Provide test logs, benchmark assumptions, sample anomaly reports, calculation traces, visual output comparisons, defect status and signed release decisions.
+
+The completion statement must identify accepted scope and remaining gaps. It must never say all statutory, technical, logical or SaaS validations passed unless the traceability matrix proves the claimed scope and shows no relevant checks as unrun, unknown or unsupported.

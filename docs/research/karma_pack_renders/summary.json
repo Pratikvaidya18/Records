@@ -1,0 +1,248 @@
+[
+ {
+  "id": "karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine",
+  "location": "Bengaluru HQ office",
+  "missing": 66,
+  "missing_by_reason": {
+   "unbound_column": 2,
+   "value_not_supplied": 64
+  },
+  "pages": 1,
+  "period": "2026-09",
+  "rows": 8,
+  "source_status": "Official source verified",
+  "state": "Karnataka",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-central-code-ss-xxii-register-of-women-employees",
+  "location": "Pune plant",
+  "missing": 17,
+  "missing_by_reason": {
+   "unbound_column": 1,
+   "value_not_supplied": 16
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Official source verified",
+  "state": "Maharashtra",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-central-code-oshwc-xiii-employee-register",
+  "location": "Gurugram sales office",
+  "missing": 48,
+  "missing_by_reason": {
+   "unbound_column": 3,
+   "value_not_supplied": 45
+  },
+  "pages": 1,
+  "period": "2026-09",
+  "rows": 4,
+  "source_status": "Official source verified",
+  "state": "Haryana",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-bihar-code-oshwc-x-register-of-accidents-and-dangerous-occu",
+  "location": "Patna plant (synthetic)",
+  "missing": 2,
+  "missing_by_reason": {
+   "unbound_column": 2
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Official source (OCR text) - verify",
+  "state": "Bihar",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-bihar-code-wages-iv-employee-register",
+  "location": "Patna plant (synthetic)",
+  "missing": 2,
+  "missing_by_reason": {
+   "unbound_column": 2
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Bihar",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-central-bonus-c-form-c-register-of-details-of-bonus",
+  "location": "Bengaluru HQ office",
+  "missing": 22,
+  "missing_by_reason": {
+   "value_not_supplied": 22
+  },
+  "pages": 1,
+  "period": "2025-10",
+  "rows": 8,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Karnataka",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-central-ismw-a-eoc-form-a-register-of-migrant-workmen",
+  "location": "Chennai contractor site",
+  "missing": 6,
+  "missing_by_reason": {
+   "value_not_supplied": 6
+  },
+  "pages": 1,
+  "period": "2025-10",
+  "rows": 7,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Tamil Nadu",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-central-ismw-xii-form-xii-journey-allowance-register",
+  "location": "Chennai contractor site",
+  "missing": 5,
+  "missing_by_reason": {
+   "value_not_supplied": 5
+  },
+  "pages": 1,
+  "period": "2025-10",
+  "rows": 7,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Tamil Nadu",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-central-code-wages-ix-attendance-register-cum-muster-roll",
+  "location": "Pune plant",
+  "missing": 10,
+  "missing_by_reason": {
+   "unbound_column": 1,
+   "value_not_supplied": 9
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Official source verified",
+  "state": "Maharashtra",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-bihar-code-ss-xxi-register-of-women-employees",
+  "location": "Patna plant (synthetic)",
+  "missing": 13,
+  "missing_by_reason": {
+   "unbound_column": 1,
+   "value_not_supplied": 12
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Official source (OCR text) - verify",
+  "state": "Bihar",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-lc-central-code-ir-iii-register-for-certifide-standing-orders",
+  "location": "Pune plant",
+  "missing": 6,
+  "missing_by_reason": {
+   "unbound_column": 6
+  },
+  "pages": 1,
+  "period": "2026-08",
+  "rows": 9,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Maharashtra",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-central-eoc-c-format-of-register-of-loan-recoveries",
+  "location": "Pune plant",
+  "missing": 6,
+  "missing_by_reason": {
+   "unbound_column": 2,
+   "value_not_supplied": 4
+  },
+  "pages": 1,
+  "period": "2025-12",
+  "rows": 9,
+  "source_status": "Official source verified",
+  "state": "Maharashtra",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-d-formii-eoc-bd-muster-roll-wages",
+  "location": "Port Blair building site (synthetic)",
+  "missing": 13,
+  "missing_by_reason": {
+   "unbound_column": 5,
+   "value_not_supplied": 8
+  },
+  "pages": 1,
+  "period": "2025-10",
+  "rows": 8,
+  "source_status": "Karma format - not yet verified vs official",
+  "state": "Andaman and Nicobar Islands",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ },
+ {
+  "id": "karma-ol-central-eoc-b-format-for-wage-register",
+  "location": "Pune plant",
+  "missing": 46,
+  "missing_by_reason": {
+   "unbound_column": 6,
+   "value_not_supplied": 40
+  },
+  "pages": 1,
+  "period": "2025-10",
+  "rows": 8,
+  "source_status": "Official source verified",
+  "state": "Maharashtra",
+  "xlsx_mode": "template",
+  "xlsx_notes": [
+   "restored the source sheet's header picture (K watermark) and background picture"
+  ]
+ }
+]

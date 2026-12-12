@@ -1,0 +1,33 @@
+# Synthetic-data demonstration. Do not load real employee data.
+services:
+  records:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: records-demo:local
+    # Loopback only: put a TLS-terminating proxy in front before exposing it.
+    # Session cookies are Secure (HTTPS only); for plain-HTTP local use add
+    # -f deploy/compose.dev.yaml.
+    ports: ["127.0.0.1:8080:8080"]
+    shm_size: "1gb" # Chromium needs more than Docker's 64 MB /dev/shm for A3 prints
+    environment:
+      RECORDS_LISTEN: "0.0.0.0:8080"
+      RECORDS_DEMO_DEPLOYMENT: "synthetic-data-acknowledged"
+      # Do not load the invented demo company again, and drop any sample dataset already stored.
+      RECORDS_SEED_DEMO: "off"
+      RECORDS_PURGE_SYNTHETIC: "on"
+      # Docker's default seccomp profile blocks the namespaces Chromium's sandbox needs
+      # for a non-root user. Chromium only prints Records' own escaped, script-free HTML
+      # with networking disabled; see docs/project/DECISIONS.md D-010.
+      RECORDS_CHROMIUM_NO_SANDBOX: "acknowledged-controlled-html"
+      RECORDS_SECURE_COOKIES: "true" # HTTPS only; compose.dev.yaml turns it off for local HTTP
+      # The proxy in front (host nginx through the loopback-only port above, or a
+      # proxy container on this compose network) reaches the app from a Docker
+      # bridge address. Only these peers may set X-Real-IP / X-Forwarded-For;
+      # the proxy must overwrite X-Real-IP with the real client address.
+      RECORDS_TRUSTED_PROXIES: "172.16.0.0/12"
+    volumes: ["records-data:/data"]
+    init: true
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  records-data: {}

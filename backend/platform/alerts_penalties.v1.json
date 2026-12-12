@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "researched_on": "2026-10-19",
+  "provenance": "records_research_unverified",
+  "disclaimer": "Reference material from public sources, not legal advice. Figures and section numbers were not checked against the official Gazette text; state amendments can change them. Verify with your adviser before relying on any entry. Records never computes a liability.",
+  "families": {
+    "register_not_maintained": "Register not maintained or maintained improperly",
+    "return_not_filed": "Return not filed or filed late",
+    "notice_not_displayed": "Notice or abstract not displayed",
+    "licence_lapsed": "Licence or registration lapsed or not obtained",
+    "pf_late": "PF contribution paid late",
+    "esi_late": "ESI contribution paid late",
+    "pt_late": "Professional tax paid or registered late",
+    "lwf_late": "Labour welfare fund paid late"
+  },
+  "entries": [
+    {
+      "id": "reg-cow-s54-2",
+      "family": "register_not_maintained",
+      "obligation": "Registers of employees, muster roll and wages (Code on Wages s.50)",
+      "act_old": "Minimum Wages Act, 1948; Payment of Wages Act, 1936",
+      "provision_old": "MW Act s.22A; PW Act s.20(3)",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54(2) read with s.50",
+      "penalty_summary": "Non-maintenance or improper maintenance of records: fine up to Rs 10,000 (s.54(2), as reported by secondary sources)",
+      "penalty_detail": "Secondary sources reproducing s.54 report that non-maintenance or improper maintenance of records in the establishment is punishable with a fine up to ten thousand rupees; other contraventions of the Code or its rules carry a fine up to twenty thousand rupees (s.54(1)(c)). The sub-section numbering was not confirmed from the Gazette text.",
+      "sources": [
+        {"title": "Code on Wages, 2019, Chapter VIII (text reproduced)", "url": "https://tilakmarg.com/acts/code-on-wages-2019-chapter-viii-offences-and-penalties/"},
+        {"title": "Code on Wages, 2019, s.54 (bare act reproduction)", "url": "https://www.advocatekhoj.com/library/bareacts/codeonwages/54.php"},
+        {"title": "PSA Legal, Gauging the Wage Code 2019", "url": "https://psalegal.com/wp-content/uploads/2021/12/Gauging-the-Wage-Code-2019.pdf"}
+      ]
+    },
+    {
+      "id": "reg-mw-s22a",
+      "family": "register_not_maintained",
+      "obligation": "Registers under the Minimum Wages (Central) Rules (old law)",
+      "act_old": "Minimum Wages Act, 1948",
+      "provision_old": "s.22A (general provision for punishment of other offences)",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54",
+      "penalty_summary": "Contravention of the Act, rules or orders with no other penalty: fine up to Rs 500 (central Act; some states amended the figure)",
+      "penalty_detail": "Reproductions of the central Act give a fine up to five hundred rupees. Kerala substituted a much higher fine; a Karnataka amendment raised it to ten thousand rupees and was later reported repealed. Check the state text that applies.",
+      "sources": [
+        {"title": "Minimum Wages Act, 1948, s.22A (text)", "url": "https://lawx.in/acts/section/64/582/5645"},
+        {"title": "Minimum Wages Act (Delhi amendment), s.22A", "url": "https://lawgist.in/states/delhi/minimum-wages-act-with-delhi-amendment-1948/22A"}
+      ]
+    },
+    {
+      "id": "reg-pw-s20-3",
+      "family": "register_not_maintained",
+      "obligation": "Registers and records of wages, fines and deductions (PW Act s.13A, old law)",
+      "act_old": "Payment of Wages Act, 1936",
+      "provision_old": "s.20(3) read with s.13A",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54(2)",
+      "penalty_summary": "Failure to maintain registers or records: fine Rs 1,500 to Rs 7,500",
+      "penalty_detail": "The reproduced text of s.20(3) gives a fine of not less than one thousand five hundred rupees and up to seven thousand five hundred rupees.",
+      "sources": [
+        {"title": "Payment of Wages Act, 1936, s.20 (text)", "url": "https://lawx.in/acts/section/50/496/4832"},
+        {"title": "Payment of Wages Act, 1936 (Ministry of Labour copy)", "url": "https://samadhan.labour.gov.in/whatsnew/ThePaymentofWagesAct1936_0.pdf"}
+      ]
+    },
+    {
+      "id": "reg-clra-s24",
+      "family": "register_not_maintained",
+      "obligation": "Contract labour registers (CLRA Central Rules: Form XII, XIII and others)",
+      "act_old": "Contract Labour (Regulation and Abolition) Act, 1970",
+      "provision_old": "s.24 (other offences) and s.22 (obstruction, failure to produce registers)",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "Contravention of the Act or rules: imprisonment up to 3 months or fine up to Rs 1,000 or both; failure to produce registers: up to 3 months or fine up to Rs 500 (state procedure note)",
+      "penalty_detail": "A Punjab labour department procedure note gives three months or Rs 1,000 for contravention of the Act or rules (Rs 100 a day for continuing contravention) and three months or Rs 500 for obstruction or failure to produce registers. One secondary article gives a different term for obstruction. The OSH Code section that replaces these was not confirmed.",
+      "sources": [
+        {"title": "Punjab Labour Department, CLRA procedure note", "url": "https://www.pblabour.gov.in/assets/Pdf/documents/pdf/forms_procedures/procedure03_contract_labour_regulation_abolition_act_1970.pdf"}
+      ]
+    },
+    {
+      "id": "reg-factories-s92",
+      "family": "register_not_maintained",
+      "obligation": "Factory registers (adult workers, leave with wages, overtime and others)",
+      "act_old": "Factories Act, 1948",
+      "provision_old": "s.92 (general penalty for offences)",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "Contravention of the Act or rules: imprisonment up to 2 years or fine up to Rs 1,00,000 or both; further fine up to Rs 1,000 a day while it continues",
+      "penalty_detail": "The occupier and the manager are each liable. The OSH Code equivalent section was not confirmed in this research.",
+      "sources": [
+        {"title": "Factories Act, 1948 (India Code PDF)", "url": "https://www.indiacode.nic.in/bitstream/123456789/18999/1/factories_act_1948.pdf"},
+        {"title": "Factories Act, 1948, s.92 (bare act reproduction)", "url": "https://www.advocatekhoj.com/library/bareacts/factories/92.php"}
+      ]
+    },
+    {
+      "id": "reg-osh-general",
+      "family": "register_not_maintained",
+      "obligation": "Registers under the OSH Code rules",
+      "act_old": "",
+      "provision_old": "",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "Secondary bill summaries describe a fine between Rs 2 lakh and Rs 3 lakh for contraventions with no specific penalty, but no source tied that figure to a section, so no figure is shown.",
+      "unsourced": true,
+      "unsourced_reason": "Section number and figure not confirmed from a public source in this research.",
+      "sources": [
+        {"title": "PRS Legislative Research, OSH Code bill summary (context only)", "url": "https://prsindia.org/billtrack/prs-products/prs-bill-summary-3296"}
+      ]
+    },
+    {
+      "id": "ret-factories-s92",
+      "family": "return_not_filed",
+      "obligation": "Factory annual and half-yearly returns",
+      "act_old": "Factories Act, 1948",
+      "provision_old": "s.92 read with the state Factories Rules",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "General penalty: imprisonment up to 2 years or fine up to Rs 1,00,000 or both",
+      "penalty_detail": "Returns are prescribed by state rules; the general penalty of s.92 applies where no other penalty is provided.",
+      "sources": [
+        {"title": "Factories Act, 1948, s.92 (bare act reproduction)", "url": "https://www.advocatekhoj.com/library/bareacts/factories/92.php"}
+      ]
+    },
+    {
+      "id": "ret-cow-s54-1c",
+      "family": "return_not_filed",
+      "obligation": "Returns under the Code on Wages rules",
+      "act_old": "Minimum Wages Act, 1948; Payment of Wages Act, 1936",
+      "provision_old": "MW Act s.22A; PW Act s.20(3)",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54(1)(c)",
+      "penalty_summary": "Contravention of other provisions of the Code or rules: fine up to Rs 20,000",
+      "penalty_detail": "As reproduced by secondary sources; a repeat offence within five years carries higher penalties.",
+      "sources": [
+        {"title": "Code on Wages, 2019, s.54 (bare act reproduction)", "url": "https://www.advocatekhoj.com/library/bareacts/codeonwages/54.php"}
+      ]
+    },
+    {
+      "id": "ret-epf-esi-returns",
+      "family": "return_not_filed",
+      "obligation": "EPF ECR and ESI contribution returns",
+      "act_old": "EPF and MP Act, 1952; ESI Act, 1948",
+      "provision_old": "",
+      "act_code": "Code on Social Security, 2020",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "The return is filed with the payment; see the PF and ESI late-payment entries for interest and damages. A separate penalty for the return itself was not sourced.",
+      "unsourced": true,
+      "unsourced_reason": "No public source for a return-specific penalty was found in this research.",
+      "sources": []
+    },
+    {
+      "id": "not-pw-s25",
+      "family": "notice_not_displayed",
+      "obligation": "Abstract of the Payment of Wages Act and rules displayed (s.25, old law)",
+      "act_old": "Payment of Wages Act, 1936",
+      "provision_old": "s.20(2) read with s.25",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54(1)(c)",
+      "penalty_summary": "Not displaying the abstract: fine up to Rs 3,750 (old law)",
+      "penalty_detail": "The reproduced text places s.25 under s.20(2). Under the Code on Wages the general fine of s.54(1)(c) is reported as up to Rs 20,000.",
+      "sources": [
+        {"title": "Payment of Wages Act, 1936, s.20 (text)", "url": "https://lawx.in/acts/section/50/496/4832"}
+      ]
+    },
+    {
+      "id": "not-mw-s22a",
+      "family": "notice_not_displayed",
+      "obligation": "Minimum rates of wages and abstracts displayed (Minimum Wages Rules, old law)",
+      "act_old": "Minimum Wages Act, 1948",
+      "provision_old": "s.22A",
+      "act_code": "Code on Wages, 2019",
+      "provision_code": "s.54(1)(c)",
+      "penalty_summary": "Fine up to Rs 500 (central Act; state amendments differ)",
+      "penalty_detail": "General penalty for contraventions with no other penalty.",
+      "sources": [
+        {"title": "Minimum Wages Act, 1948, s.22A (text)", "url": "https://lawx.in/acts/section/64/582/5645"}
+      ]
+    },
+    {
+      "id": "lic-clra-s23",
+      "family": "licence_lapsed",
+      "obligation": "CLRA contractor licence (s.12) and principal employer registration (s.7)",
+      "act_old": "Contract Labour (Regulation and Abolition) Act, 1970",
+      "provision_old": "s.23",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "Employing contract labour in contravention of the Act: imprisonment up to 3 months or fine up to Rs 1,000 or both; up to Rs 100 a day while it continues",
+      "penalty_detail": "As given in the Punjab labour department procedure note. The OSH Code licence provisions replace these in Labour Code periods; the section was not confirmed.",
+      "sources": [
+        {"title": "Punjab Labour Department, CLRA procedure note", "url": "https://www.pblabour.gov.in/assets/Pdf/documents/pdf/forms_procedures/procedure03_contract_labour_regulation_abolition_act_1970.pdf"}
+      ]
+    },
+    {
+      "id": "lic-factory-s92",
+      "family": "licence_lapsed",
+      "obligation": "Factory licence (state Factories Rules under s.6)",
+      "act_old": "Factories Act, 1948",
+      "provision_old": "s.92",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "General penalty: imprisonment up to 2 years or fine up to Rs 1,00,000 or both",
+      "penalty_detail": "Licence renewal periods and fees are set by state rules.",
+      "sources": [
+        {"title": "Factories Act, 1948, s.92 (bare act reproduction)", "url": "https://www.advocatekhoj.com/library/bareacts/factories/92.php"}
+      ]
+    },
+    {
+      "id": "lic-se-state",
+      "family": "licence_lapsed",
+      "obligation": "Shops and establishments registration",
+      "act_old": "State Shops and Establishments Acts",
+      "provision_old": "",
+      "act_code": "",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "Each state Act sets its own penalty; none was researched in this pass.",
+      "unsourced": true,
+      "unsourced_reason": "State-specific; not researched.",
+      "sources": []
+    },
+    {
+      "id": "lic-bocw",
+      "family": "licence_lapsed",
+      "obligation": "BOCW establishment registration",
+      "act_old": "Building and Other Construction Workers Act, 1996",
+      "provision_old": "",
+      "act_code": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "No figure was confirmed from a public source in this research.",
+      "unsourced": true,
+      "unsourced_reason": "Not sourced in this research.",
+      "sources": []
+    },
+    {
+      "id": "pf-s7q",
+      "family": "pf_late",
+      "obligation": "EPF contributions paid after the due date",
+      "act_old": "Employees' Provident Funds and Miscellaneous Provisions Act, 1952",
+      "provision_old": "s.7Q (interest)",
+      "act_code": "Code on Social Security, 2020",
+      "provision_code": "s.127 (interest, as reported)",
+      "penalty_summary": "Simple interest at 12% a year from the due date until payment",
+      "penalty_detail": "s.7Q: simple interest at twelve per cent per annum or a higher rate specified in the Scheme (not above a scheduled bank's lending rate). Under the Code on Social Security, a 2026 notification is reported to set 12% simple interest under s.127; its number and date differ between sources.",
+      "sources": [
+        {"title": "CGIT order quoting s.7Q and s.14B", "url": "https://cgit.labour.gov.in/sites/default/files/EPF%2004-15.pdf"},
+        {"title": "Taxmann, interest under the Social Security Code", "url": "https://www.taxmann.com/post/blog/government-notifies-interest-and-inspection-charges-under-social-security-code"}
+      ]
+    },
+    {
+      "id": "pf-s14b",
+      "family": "pf_late",
+      "obligation": "EPF contributions paid after the due date",
+      "act_old": "Employees' Provident Funds and Miscellaneous Provisions Act, 1952",
+      "provision_old": "s.14B (damages) with EPF Scheme para 32A",
+      "act_code": "Code on Social Security, 2020",
+      "provision_code": "",
+      "penalty_summary": "Damages up to the amount of arrears; para 32A as amended on 14 June 2024: 1% of the arrears per month or part of a month",
+      "penalty_detail": "Before the June 2024 amendment, para 32A set damages from 5% to 25% a year by length of delay. The amendment (G.S.R. notifications of 14 June 2024) is reported to substitute a flat one per cent per month. The Code on Social Security damages provision was not confirmed.",
+      "sources": [
+        {"title": "EPF (Amendment) Scheme, 2024 (text reproduced)", "url": "https://www.gconnect.in/orders-in-brief/pension/employees-provident-funds-amendment-scheme-2024.html"},
+        {"title": "Fox Mandal, damages for default in contribution", "url": "https://foxmandal.in/news/epf-amendment-scheme-damages-for-default-in-contribution/"}
+      ]
+    },
+    {
+      "id": "esi-interest",
+      "family": "esi_late",
+      "obligation": "ESI contributions paid after the due date",
+      "act_old": "Employees' State Insurance Act, 1948",
+      "provision_old": "s.39(5)(a); ESI (Central) Regulations reg. 31 and 31A",
+      "act_code": "Code on Social Security, 2020",
+      "provision_code": "s.127 (interest, as reported)",
+      "penalty_summary": "Simple interest at 12% a year for each day of delay",
+      "penalty_detail": "Contributions are due within 21 days of the end of the month (reg. 31); interest under reg. 31A. The Supreme Court has held the interest mandatory.",
+      "sources": [
+        {"title": "Supreme Court, Regional Director v. Nitinbhai Vallabhai Panchasara", "url": "https://www.supremecourtcases.com/regional-director-recovery-officer-and-another-v-nitinbhai-vallabhai-panchasara/amp/"}
+      ]
+    },
+    {
+      "id": "esi-damages",
+      "family": "esi_late",
+      "obligation": "ESI contributions paid after the due date",
+      "act_old": "Employees' State Insurance Act, 1948",
+      "provision_old": "s.85B (damages) with the ESI (Central) Regulations",
+      "act_code": "Code on Social Security, 2020",
+      "provision_code": "",
+      "penalty_summary": "Damages by length of delay: under 2 months 5%, 2-4 months 10%, 4-6 months 15%, 6 months and more 25% a year, capped at the amount due",
+      "penalty_detail": "Rates as reported by secondary sources; the regulation number (31C or 82) differs between them.",
+      "sources": [
+        {"title": "Mynd Solution, ESIC filing deadlines and penalties", "url": "https://www.myndsolution.com/a-complete-guide-to-esic-return-filing-deadlines-process-and-penalties/"}
+      ]
+    },
+    {
+      "id": "pt-mh-s9",
+      "family": "pt_late",
+      "obligation": "Maharashtra professional tax paid late",
+      "act_old": "Maharashtra State Tax on Professions, Trades, Callings and Employments Act, 1975",
+      "provision_old": "s.9(2) (interest); s.5(5) (late registration)",
+      "act_code": "",
+      "provision_code": "",
+      "penalty_summary": "Interest 1.25% a month or part of a month on late tax; late registration Rs 5 a day (employer)",
+      "penalty_detail": "Secondary sources agree on 1.25% a month; some commercial guides give other figures and a further penalty under s.10. Other states have their own Acts and are not covered here.",
+      "sources": [
+        {"title": "StudyCafe, Profession tax Maharashtra", "url": "https://studycafe.in/profession-tax-maharashtra-2-75840.html"},
+        {"title": "Keka, Maharashtra Professional Tax Act", "url": "https://www.keka.com/compliance/acts/maharashtra-professional-tax-act"}
+      ]
+    },
+    {
+      "id": "pt-other-states",
+      "family": "pt_late",
+      "obligation": "Professional tax paid late (other states)",
+      "act_old": "State professional tax Acts",
+      "provision_old": "",
+      "act_code": "",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "State-specific; not researched.",
+      "unsourced": true,
+      "unsourced_reason": "State-specific; not researched.",
+      "sources": []
+    },
+    {
+      "id": "lwf-states",
+      "family": "lwf_late",
+      "obligation": "Labour welfare fund contribution paid late",
+      "act_old": "State Labour Welfare Fund Acts",
+      "provision_old": "",
+      "act_code": "",
+      "provision_code": "",
+      "penalty_summary": "",
+      "penalty_detail": "State-specific; no figure was sourced in this research.",
+      "unsourced": true,
+      "unsourced_reason": "State-specific; not researched.",
+      "sources": []
+    }
+  ]
+}

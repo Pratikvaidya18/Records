@@ -1,0 +1,138 @@
+# Records — decision log
+
+Each decision records the date, context, choice, alternatives and who owns any open question. Decisions marked **Pending owner** need a named business, legal or security approver; engineering defaults are recorded but are not approvals.
+
+| ID | Date | Decision | Reason / evidence | Status |
+|---|---|---|---|---|
+| D-001 | 2026-10-18 | The handover `source/` tree is the code baseline. It is imported unmodified into the repository root (commit `fab4b21`), with handover requirements in `docs/handover/` and the visual prototype in `docs/visual-reference/`. | `git ls-remote` showed only `main` at the initial README commit `824ab4d`; nothing to merge or preserve beyond that README. All 340 manifest entries hash-verified (`MANIFEST.json` SHA-256 `3503fb71…`). | Engineering, done |
+| D-002 | 2026-10-18 | Work happens on branch `records/baseline-and-pilot`. Nothing is pushed until the owner explicitly authorises a push. | Handover forbids unverified publication; system policy requires branch work. | Awaiting owner authorisation to push |
+| D-003 | 2026-10-18 | Keep the stack (Go API, Vue 3/Quasar/Vite, PostgreSQL). No rewrite. | Baseline builds and its suites run in this container (see `BASELINE_EVIDENCE.md`). No evidence that reuse is unsound. | Engineering, done |
+| D-004 | 2026-10-18 | The PyMuPDF-based legacy renderer (`backend/render`) is **not** provisioned or run. PyMuPDF is not installed in this container. Tests that invoke it stay excluded. | Dependency hold in `DEPENDENCIES.md` (version, security and licence review outstanding). | Pending owner: dependency approval |
+| D-005 | 2026-10-18 | Form T source-output and preview workers remain disabled; no pin is relaxed or invented. | `PENDING_SOURCE_WORKER_FREEZE`; worker bundles absent from handover. | Blocked on external bundle |
+| D-006 | 2026-10-18 | Native PostgreSQL verification uses a disposable local PostgreSQL 16.15 cluster on loopback (`127.0.0.1:55432`) with a development-only password. Not a deployment and holds no client data. | Needed to turn "native tests skipped" into executed evidence. | Engineering |
+| D-007 | 2026-10-18 | Add a second PDF engine, `RECORDS_PDF_ENGINE=chromium`, alongside the held PyMuPDF path. openpyxl (not held) still fills the Gazette workbook. Go reads that workbook and writes controlled, escaped HTML that reproduces the `direct_pdf.py` page plan, with pinned fonts embedded as `data:` URIs and a strict CSP. Headless Chromium prints it to PDF. The PDF fails closed unless page count, page sizes and embedded font names match. If the variable is unset, behaviour is unchanged. | PyMuPDF is held (AGPL/commercial licence, security review). Chromium is BSD-licensed, already present, and shapes Kannada with HarfBuzz so text stays searchable. No pin was relaxed. Known differences are listed in `backend/render/README.md`. | **Pending owner**: production dependency approval for Chromium, and the PyMuPDF decision (B-03) |
+| D-008 | 2026-10-18 | Output rows print quantity fields without the exact-scale zero padding: `26.000000` → `26`, and `750.500000` → `750.50`, with rates keeping at least 2 decimals. Canonical facts keep scale 6. This never rounds. | The independent verifier found that the register printed `26.000000` days and `1000.000000` rates. Those values are numerically exact but not faithful to the source or readable. | Engineering default. **Pending** form reviewer confirmation of the printed number format |
+| D-009 | 2026-10-18 | The first vertical slice targets the existing **CLRA Form XVII draft** template (labelled unqualified), not Karnataka Form T. | The approved bilingual Form T specimen and the worker bundles are absent (B-01, B-02). Form XVII is the only register template already in the source. | Engineering. Form T stays the first qualification target once B-01/B-02 are resolved |
+| D-010 | 2026-10-18 | The container runs Chromium without its internal sandbox only under an explicit operator acknowledgement (`RECORDS_CHROMIUM_NO_SANDBOX=acknowledged-controlled-html`), which the demo compose file sets. Without it, rendering fails closed. | Docker's default seccomp profile blocks the user namespaces the sandbox needs for a non-root user. This was verified: "No usable sandbox", with every item failed closed. The alternatives (`--cap-add SYS_ADMIN`, `seccomp=unconfined`) loosen the whole container. Chromium only prints Go-generated, escaped, script-free HTML under a strict CSP with networking disabled. The container is non-root, read-only and has no-new-privileges. Manifests record `chromium_sandbox: false`. | **Pending security review.** For production, prefer a custom seccomp profile that permits the sandbox. |
+| D-011 | 2026-10-18 | Register formats follow each state's final Labour Code rules date. Calculations follow the Codes from 21 Nov 2025. | Research (MoLE FAQ): existing rules and forms continue, to the extent consistent with the Codes, until a state's final rules. For the four demo states only drafts were found. | Engineering, based on research. **Pending legal review.** Format selection superseded by D-015 (owner instruction). |
+| D-012 | 2026-10-18 | The PF/ESI inspection packs contain wage registers, muster-cum-wage rolls and employee registers, plus PF/ESI statements and the accident book (ESI). They do not include fines, advances, deductions, overtime or leave registers. | Output review showed the earlier preset pulled in every Payment of Wages register. | Engineering. **Pending SME confirmation.** |
+
+## D-013 Owner UI/UX menus bundle is the navigation authority (2026-10-18)
+The owner supplied `Records_UI_UX_Menus_Bundle_2026-10-18.zip` after reporting the sidebar was wrong.
+It is stored at docs/design/Records_UI_UX/ and supersedes docs/visual-reference for menus, routes,
+tokens and typography. Phase 1 implements the public, MySpace, company/consultant/contractor, review
+and audit menus with server-enforced roles and capabilities (docs/project/CONTRACTS_ROLES.md). The
+50 specified screens are either wired to a real API or render the spec's Unavailable state with a
+reason; no screen shows invented data. Karma operations, governance/builder and platform
+administration roles are phase 2. No member invitation email is sent (needs permission).
+
+## D-014 MySpace is chat-first with a rule-based NLP assistant (2026-10-19)
+The owner asked for MySpace to be "majorly chat based and bit of menu based work happening in middle" and
+confirmed "yes rule based NLP". The assistant parses intents and entities (period, location, zone, inspection
+type) with deterministic rules, and answers only with cards built from the workspace API. Actions that change
+data or spend entitlements (generating a bundle) require an explicit click. Conversations are stored per user
+and org on the server. No AI service is connected: that would send client data to a third party and needs
+separate permission. The UI says so under the composer.
+
+## D-015 Register format regime follows the owner's Karma Registers Pack guide (2026-10-19)
+Source: the owner-supplied Karma Registers Pack v1.0, `Registers/README.md` §3 and §4 (Karma Registers v1.0
+18-10-2026). Quoted: "the Codes commenced 21-11-2025. Central Code Rules (CoW G.S.R. 343(E), IR 342(E), SS 344(E),
+OSH 345(E)) apply from 08-05-2026 and superseded the old central rules. Where a state has not finalised its Code
+rules, use the Central Code format as interim practice (stated in the footer/period text) and keep old-law
+registers for historical periods." and "months ending on/before 20-11-2025 = old law".
+This is the owner's instruction, recorded as such. It is not legal advice and nothing here is legal verification.
+
+Implemented in `backend/compliance/resolve.go` (`Resolve`, `basisFor`), replacing D-011's behaviour of keeping
+pre-code state formats after the Codes when no state final rules were recorded:
+- Wage months ending on/before 20-11-2025: old-law formats. 2025-11 (contains 21-11-2025) stays a transition month
+  offering both sets, flagged, as before.
+- Later months, per state and Code: the state's own Labour Code formats once its final rules are in force on or
+  before the first day of the wage month (`code_rules.final`, jurisdiction = state, category = Code act code).
+  Otherwise the Central Code format, with "Central fallback — interim practice per owner guide" and the exact
+  reason (no final rules recorded / state draft not used / final but not yet in force / final from a later date) on
+  every applicability row. State draft formats are listed as `not_applicable` ("State draft not used"). Old-law
+  formats do not apply; an old-law Act whose Code has no applicable format is reported as `format_not_supplied`.
+- The 13 state final-rules dates are taken from the pack's file-name statuses and sheets, provenance
+  `owner_supplied_unverified` (`params.v1.json`; table in `docs/research/KARMA_PACK_COVERAGE.md`). Where no date is
+  printed, the date is used only when the label says "in-force-on-publication" and the rules line states the gazette
+  or notification date (Bihar CoW 01-07-2026, Uttarakhand IR 25-08-2026). Not treated as in force: Mizoram SS
+  ("final-not-yet-in-force-date-to-be-notified"), Ladakh OSH ("final", no date), Tripura OSH ("unclear ...").
+  A final date inside a wage month (Bihar OSH 19-12-2025) applies from the next full month.
+- Central old-law formats apply to central-sphere establishments; for state locations only the Payment of Bonus
+  formats apply (pack note: "Payment of Bonus Rules 1975 are central rules applicable in all states").
+- Tests: `backend/compliance/regime_karma_test.go`, updated `TestResolvePrePostCode`, `TestResolveAfterStateFinalRules`.
+
+Open for the owner: (1) the guide files State Shops & Establishments registers under old laws, so they stop after
+20-11-2025 although S&E Acts are state Acts the Codes do not repeal; (2) central-sphere establishments are not
+modelled on a location; (3) the Central Code formats state "applicable from 08-05-2026" but are used as interim
+practice from 21-11-2025, as the pack's master workbook does. **Pending legal review.**
+
+
+## D-016 Notices pack: LibreOffice headless, pinned by SHA-256, for DOCX → PDF (2026-10-19)
+Statutory display notices and abstracts come from the owner-supplied "Records — Abstracts & Notices pack v1.0"
+(`formats/notices_karma_v1.0`, free add-on with the subscription). Its Word mail-merge templates are filled in Go
+(`backend/notices`); the PDFs are made by LibreOffice headless, the same engine the pack itself was built and
+QA-rendered with. The pack's Python tools are never executed.
+
+- Pin: `RECORDS_SOFFICE_PATH` (absolute path of the executable, symlinks resolved) and `RECORDS_SOFFICE_SHA256`
+  (64 lowercase hex) are both mandatory, as for Chromium (D-007). The binary is hashed at start-up and re-hashed
+  before every run. Pin the ELF `program/soffice.bin` rather than the `soffice` shell wrapper, so the pin covers the
+  code that runs; as with Chromium it covers the main executable only, so the installation must be root-owned and
+  read-only. Without both variables, or on a mismatch, packs still contain the filled DOCX files and every row of
+  `GENERATION_REPORT.csv` says "PDF engine unavailable: …" (no PDF is produced from an unpinned binary).
+- Run: `soffice.bin --headless --norestore --nolockcheck -env:UserInstallation=file:///<tmp>/profile --convert-to pdf
+  --outdir <tmp>/out <files>`, one run per location, in a fresh temporary directory with its own profile and
+  fontconfig cache, a minimal environment (no proxy variables, `HOME`/`TMPDIR` inside the temp dir), a timeout
+  (4 min + 20 s per file) and a process-group kill. A first run on a fresh profile may only initialise it (exit 81);
+  it is retried once.
+- Inputs: only DOCX files generated by `backend/notices` from templates whose SHA-256 matches
+  `formats/notices_karma_v1.0/SOURCE_MANIFEST.json`. When the pack is loaded every template is rejected if it has a
+  macro/OLE/ActiveX part, an external relationship, altChunk/attachedTemplate/subDoc, or any field other than
+  MERGEFIELD; the merge inserts XML-escaped text runs only. Network: nothing in the inputs can reference a remote
+  resource and no proxy is configured for the process; production should additionally run the API without egress
+  (container `--network none` for the converter or an egress-denying policy).
+- Fonts: LibreOffice sees only the font directories given by `RECORDS_NOTICE_FONT_DIRS` (default: the repository's
+  pinned `backend/render/fonts` — Liberation Sans, Noto Sans Kannada — plus the system Noto, DejaVu and Liberation
+  directories), through a private `fonts.conf`. A language whose Noto script font is not visible is not rendered and
+  the report says so. Every PDF is checked with poppler before it is shipped: it opens; 1–12 pages, all A4 (or A3 for
+  posters); every font embedded and from the allowed families (Liberation Sans, Noto, DejaVu Sans for ₹ and ▼); the
+  Noto font of every Indic script present in the text is embedded (no missing-glyph boxes); no «field», {{ }},
+  MERGEFIELD or U+FFFD in the text. A failed check drops that PDF and keeps the DOCX, with the reason in the report.
+- In this container `fonts-noto-core` is **not installed** (`fc-list` shows only Noto Color Emoji), so Hindi, Marathi,
+  Tamil, Telugu, Gujarati, Bengali, Malayalam, Punjabi and Odia are skipped with that reason; English and Kannada
+  (repository font) render. Install `fonts-noto-core` (or point `RECORDS_NOTICE_FONT_DIRS` at pinned Noto copies) to
+  render every language.
+
+Alternatives: reproducing the pack layout in the Chromium HTML engine (a second layout to maintain, drifting from the
+owner's templates); docx-to-PDF in Go (no complete, maintained library); the pack's Python generator (not executed:
+untrusted supplied code). **Pending owner**: production dependency approval for LibreOffice and fonts-noto-core.
+
+## D-017 State Shops & Establishments, PT and LWF formats continue after the Labour Codes (2026-10-19)
+The Labour Codes repeal 29 central labour laws; they do not repeal state Shops & Establishments, Professional Tax
+or Labour Welfare Fund Acts, and the owner's Returns pack files these under "Continuing_Acts". The D-015 rule
+therefore keeps these state formats in use after 20-11-2025 (reason "Continuing state Act"). Combined registers
+that also stood in for repealed central forms (e.g. Karnataka Form T "in lieu of" MW/PW forms) stay in use with a
+note asking the compliance reviewer to confirm. Owner confirmation requested.
+
+## D-018 Owner transfer received; apparent real client data quarantined (2026-10-19)
+The owner's TransferNow transfers (20261018qLmD29WE, 20261016Vodl7SCO) were downloaded into the session
+scratchpad only. They contain reference material (minimum wage notifications and matrices 2024–2026, LWF, leave
+and NFH matrices, gazette notifications 2026, holiday notifications, Labour Code registers by state), code
+repositories (weprocess, rulekit, regilite, register_processing, excel_mapper, xlmap, sniptag, comply-wage-tests)
+and a large set of judgment creatives. `weprocess-main/media/` holds what appear to be REAL client files (PAN and GST
+PDFs, contracts, leave files, employee master CSVs with names, addresses and dates of birth). Under the mandate
+("synthetic data until real-data handling is approved") these are not opened, used, copied or committed; only the
+column-header layout of the master template is used as a field reference. Only derived, sourced reference tables
+(owner_supplied_unverified, with source file and sha256) are committed — never the owner's raw workbooks or PDFs.
+The owner should remove client data from shared bundles and confirm deletion of the scratchpad copy at session end.
+
+## D-019 Owner approves a live-data regression on the transferred client files, with safeguards (2026-10-19)
+The owner (Pratik Vaidya) approved using the real client files in the transfers (salary and attendance registers,
+employee masters, raw returns data, e.g. `Raw Data for the Returns - Dentsu`, `weprocess-main/media/`) for a
+regression test of the product. Safeguards, which supersede D-018 only for this purpose: the files are processed
+only inside the private session container, on a separate local instance with its own data directory; nothing
+derived from them (files, rows, names, codes, amounts, screenshots, video) is committed, pushed or published; only
+anonymised aggregate results go to the repository (file counts, parse and mapping hit rates, error categories,
+pass/fail per step); macros and embedded content are never executed; working copies and the instance's data
+directory are deleted when the run ends. Reference material in the transfers (notifications, matrices, calendars,
+holiday lists, register formats) remains usable as owner-supplied, unverified sources as before.

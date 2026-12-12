@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "note": "Which calendar rule keys have a generated return, the output format id, the generator and the state it runs for. Moved verbatim from returnsout.go formatByRule and its switch, and lwf.go's per-state period text, at e683c0d. A rule key not listed here gets the generic return statement. The generator kind must be one Records implements (ecr, esic, lwf, pt).",
+ "generators": [
+  {"rule_key": "pf_ecr", "format": "epf_ecr_2_0", "kind": "ecr"},
+  {"rule_key": "esi", "format": "esic_mc_upload", "kind": "esic"},
+  {"rule_key": "pt_karnataka", "format": "pt_statement_karnataka", "kind": "pt", "state": "Karnataka"},
+  {"rule_key": "pt_maharashtra", "format": "pt_statement_maharashtra", "kind": "pt", "state": "Maharashtra"},
+  {"rule_key": "lwf_maharashtra", "format": "lwf_statement_maharashtra", "kind": "lwf", "state": "Maharashtra",
+   "period_labels": {"06": "January–June", "12": "July–December"}},
+  {"rule_key": "lwf_karnataka", "format": "lwf_statement_karnataka", "kind": "lwf", "state": "Karnataka",
+   "period_labels": {"06": "January–June", "12": "Calendar year"}}
+ ]
+}

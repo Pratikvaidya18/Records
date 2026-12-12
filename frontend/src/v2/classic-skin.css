@@ -1,0 +1,26 @@
+/* Classic mapping sits inside the Records shell. Its own dark rail and
+   top bar are hidden so the page uses the same menu, type and cards. */
+.r-app-content:has(.r-classic){max-width:none}
+.r-classic-title{font-family:var(--r-font-heading);font-size:var(--r-fs-h1);line-height:1.2;letter-spacing:-.02em;color:var(--r-head);margin:0 0 8px}
+.r-classic-lead{max-width:68ch;color:var(--r-text-2);margin:0 0 18px}
+.r-classic .shell{display:block;min-height:0}
+.r-classic .rail,.r-classic .topbar,.r-classic footer,.r-classic .profile,.r-classic .bottom-note{display:none}
+.r-classic .main{width:100%;margin:0}
+.r-classic main{max-width:none;margin:0;padding:0}
+.r-classic h1,.r-classic h2,.r-classic h3{font-family:var(--r-font-heading);color:var(--r-head);letter-spacing:-.02em}
+.r-classic .page-heading h1{font-size:var(--r-fs-h2)}
+.r-classic p,.r-classic .page-heading p{color:var(--r-text-2);font-size:var(--r-fs-sm);line-height:var(--r-lh)}
+.r-classic .eyebrow{color:var(--r-orange-ink);letter-spacing:.12em;font-size:11px}
+.r-classic .dev-banner{background:var(--r-notice);border:1px solid var(--r-notice-line);color:var(--r-notice-ink);border-radius:var(--r-radius);padding:10px 14px;margin-bottom:18px;font-size:13px}
+.r-classic .panel,.r-classic .stat,.r-classic .stepper,.r-classic .journey,.r-classic .context-panel,.r-classic .document{background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:none}
+.r-classic .journey,.r-classic .context-panel{background:var(--r-surface)}
+.r-classic .q-btn.bg-primary,.r-classic .download-button{background:var(--r-orange-btn);color:#fff;border-radius:var(--r-radius-sm);text-transform:none}
+.r-classic .text-button,.r-classic a.text-button{color:var(--r-orange-ink)}
+.r-classic .step.active{color:var(--r-head)}
+.r-classic .step.active span{background:var(--r-navy);border-color:var(--r-navy)}
+.r-classic thead{background:var(--r-surface);color:var(--r-text-2)}
+.r-classic th,.r-classic td{border-color:var(--r-rule)}
+.r-classic .pill.amber{background:var(--r-warn-bg);color:var(--r-warn)}
+.r-classic .pill.blue{background:var(--r-info-bg);color:var(--r-info)}
+.r-classic .pill.green{background:var(--r-ok-bg);color:var(--r-ok)}
+.r-classic .pill.red{background:var(--r-err-bg);color:var(--r-err)}

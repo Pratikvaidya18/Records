@@ -1,0 +1,356 @@
+{
+  "schema": "synthetic-establishment-resolution/v1",
+  "test_only": true,
+  "scope": {
+    "tenant": "tenant.synthetic",
+    "organization": "organization.synthetic"
+  },
+  "ref": {
+    "id": "snapshot.synthetic.v1",
+    "revision": 1,
+    "digest": "a057d2e76740bcab1c8505b3549d26862a26fc890ce77fe7cd65133dfa7f4b3f"
+  },
+  "as_of": "2026-01-02T00:00:00Z",
+  "entities": [
+    {
+      "meta": {
+        "ref": {
+          "id": "entity.synthetic.a",
+          "revision": 1,
+          "digest": "2e05ee542302de9357691c72fe8e11d0f4970e9924cb39141a982a80cf70fb95"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      }
+    },
+    {
+      "meta": {
+        "ref": {
+          "id": "entity.synthetic.b",
+          "revision": 1,
+          "digest": "e9b3de179be43f12a7cd0779d0d798a4263b43104e91d7a281cb796f40aab759"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      }
+    }
+  ],
+  "geographies": [
+    {
+      "meta": {
+        "ref": {
+          "id": "geography.synthetic.a",
+          "revision": 1,
+          "digest": "8bc7e9aa2b92c549ed613dbfc0e8d2fd95dab5295ebd4d55017a7f072b29b2e0"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "country": "SYNTHETIC",
+      "state": "Synthetic Region a",
+      "district": "Synthetic District a",
+      "local_area": "Synthetic Area a",
+      "postal_code": "000007"
+    },
+    {
+      "meta": {
+        "ref": {
+          "id": "geography.synthetic.b",
+          "revision": 1,
+          "digest": "5c20d6e2a390583e906c027376c2e6f0d7314fdef5c87680bd457eb7785cee65"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "country": "SYNTHETIC",
+      "state": "Synthetic Region b",
+      "district": "Synthetic District b",
+      "local_area": "Synthetic Area b",
+      "postal_code": "000007"
+    }
+  ],
+  "establishments": [
+    {
+      "meta": {
+        "ref": {
+          "id": "establishment.synthetic.a",
+          "revision": 1,
+          "digest": "f4893caffee56741562bff1d422eb47f8472bec98baf56936e4a96e3f3d84d97"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "entity": {
+        "id": "entity.synthetic.a",
+        "revision": 1,
+        "digest": "2e05ee542302de9357691c72fe8e11d0f4970e9924cb39141a982a80cf70fb95"
+      },
+      "geography": {
+        "id": "geography.synthetic.a",
+        "revision": 1,
+        "digest": "8bc7e9aa2b92c549ed613dbfc0e8d2fd95dab5295ebd4d55017a7f072b29b2e0"
+      }
+    },
+    {
+      "meta": {
+        "ref": {
+          "id": "establishment.synthetic.b",
+          "revision": 1,
+          "digest": "d9f119c08c6a11bd05843dd6a6e3a8a1451933d717a1c6d23dd391f49d5503ea"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "entity": {
+        "id": "entity.synthetic.b",
+        "revision": 1,
+        "digest": "e9b3de179be43f12a7cd0779d0d798a4263b43104e91d7a281cb796f40aab759"
+      },
+      "geography": {
+        "id": "geography.synthetic.b",
+        "revision": 1,
+        "digest": "5c20d6e2a390583e906c027376c2e6f0d7314fdef5c87680bd457eb7785cee65"
+      }
+    }
+  ],
+  "aliases": [
+    {
+      "meta": {
+        "ref": {
+          "id": "alias.synthetic.a",
+          "revision": 1,
+          "digest": "ecb08c3a79224245ad9e1ed9ef6a8f7b66e7e322dd1f5cccee439f4be9fcb99a"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "source_system": "source.synthetic",
+      "kind": "establishment_label",
+      "lexeme": "Synthetic Site A",
+      "establishment": {
+        "id": "establishment.synthetic.a",
+        "revision": 1,
+        "digest": "f4893caffee56741562bff1d422eb47f8472bec98baf56936e4a96e3f3d84d97"
+      }
+    },
+    {
+      "meta": {
+        "ref": {
+          "id": "alias.synthetic.b",
+          "revision": 1,
+          "digest": "6a279b9fa5c493ae0ec9e8d2fbb72c44b19f04fd0643552d049b3d9d8b22b93e"
+        },
+        "valid": {
+          "start": "2026-01-01",
+          "end": "2027-01-01"
+        },
+        "recorded_at": "2026-01-01T00:00:00Z",
+        "state": "reviewed",
+        "evidence": [
+          {
+            "id": "evidence.synthetic.a",
+            "revision": 1,
+            "digest": "88735d9f1cff1e8878d5c403b1ded0ab2fd665b56eac8e58c199db7ff4247d8e"
+          },
+          {
+            "id": "evidence.synthetic.b",
+            "revision": 1,
+            "digest": "4753d768b68430ffb4bcecf85048e7849fd3943bf40901d52c3e6ab8dbdcbcfb"
+          }
+        ],
+        "review": {
+          "id": "review.synthetic.v1",
+          "revision": 1,
+          "digest": "135455c90ba92cf09d44b25cf80b47d46ae5e30f904f3a65b557e6f7c94ce266"
+        }
+      },
+      "scope": {
+        "tenant": "tenant.synthetic",
+        "organization": "organization.synthetic"
+      },
+      "source_system": "source.synthetic",
+      "kind": "establishment_label",
+      "lexeme": "Synthetic Site B",
+      "establishment": {
+        "id": "establishment.synthetic.b",
+        "revision": 1,
+        "digest": "d9f119c08c6a11bd05843dd6a6e3a8a1451933d717a1c6d23dd391f49d5503ea"
+      }
+    }
+  ]
+}

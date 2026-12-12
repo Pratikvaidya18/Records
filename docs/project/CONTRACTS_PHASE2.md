@@ -1,0 +1,210 @@
+# Phase 2 contract — every specified screen built (2026-10-19)
+
+Owner instruction: "for screens, whatever is pending you need to build it." Source of truth for each
+screen's goal, content, actions, gates and states: `docs/design/Records_UI_UX/MENU_CONFIG.json`
+(`screens[]`) and `MENUS_AND_SCREEN_SPEC.md`. Phase 1 contract: `CONTRACTS_ROLES.md`.
+
+Rules for every workstream:
+- Real backend for every screen (Go, `backend/platform`), server-enforced capabilities, tenant isolation,
+  location scoping, CSRF, and tests (httptest + vitest). No fake data; synthetic demo seed only.
+- Every screen implements loading / empty / no access / validation error / service failure / stale /
+  partial / retry states as the spec requires. When a screen is built, set its `IMPLEMENTATION` entry in
+  `frontend/src/v2/nav.js` to `'live'` (or `'partial'` with an honest reason in `UNAVAILABLE_REASON`).
+- Shared files — keep edits minimal and additive, pull/merge often, never rebase:
+  - Routes: put handlers in your own file(s) with `func (s *Server) register<Area>Routes(r *router)` (follow
+    the existing router style in `server.go`), and add ONE call line in `server.go`.
+  - Capabilities and roles: add your own block in `backend/platform/roles.go` marked `// phase 2: <area>`.
+  - Repository: add methods to the `Repository` interface and `FileStore` in your own file
+    (`store_<area>.go`) with your own `fileState` maps initialised in `initMaps` (one line each).
+  - Frontend: one line per route in `router.js`; your pages and components in your own files.
+- No email/SMS is sent anywhere (needs owner permission). Notifications are in-app only.
+- Push to `records/baseline-and-pilot`.
+
+## Shared model decisions
+
+### Tenancy and entities (workstream A)
+- A tenant org keeps its kind: `company | consultant | contractor | karma | platform`.
+- New `Entity` inside a tenant: `{id, org_id, kind: company|client|employer, name, legal_form, pan_masked,
+  cin, group_name, parent_entity_id, registrations{}, status, created_at}`. Company tenants: their
+  companies and group (ORG01/ORG02). Consultant tenants: each client is an entity with an `Engagement`
+  (CON01/CON02). Contractor tenants: the contractor employer entity plus `Contract`s at principal employers'
+  sites (CTR01/CTR02).
+- `Location.entity_id` (optional; migration assigns all existing locations to one default entity per org).
+- Header context switcher: active entity (client) → location scope → period, persisted per user on the server
+  (`GET/PUT /api/v2/me/context`). Consultant tenants must pick a client before scoped work (spec gate).
+
+### Phase 2 roles (each workstream adds its own; see CONTRACTS_ROLES.md for phase 1)
+- `karma_manager`, `karma_operator` in kind `karma` orgs (workstream C). Karma users act inside a client
+  org only through a time-bound **support access grant** the client admin creates (workstream E builds the
+  grant; C consumes it via `s.activeGrant(karmaUser, clientOrg)`).
+- `compliance_author`, `compliance_checker`, `release_publisher` (workstream D) and `cms_editor`,
+  `pricing_editor`, `billing_admin`, `platform_admin`, `privacy_admin`, `support_operator` (workstream E)
+  live in the single kind `platform` org (seeded "Records platform (synthetic)").
+- Demo personas: one per new role, `<role>.demo@records.example`, password from the environment variable `RECORDS_DEMO_PASSWORD`, listed in
+  `docs/project/PRODUCT_WALKTHROUGH.md`.
+
+### Approvals (workstream B)
+`Approval {id, org_id, subject_type: bundle|return_generation|notice_pack|layout_release|rule_release,
+subject_id, version_hash, status: pending|approved|rejected|changes_requested, requested_by, reviewer_id?,
+decided_by, decided_at, note}`. Maker ≠ checker is enforced server-side. An approval binds the exact
+artefact hash; regenerating creates a new version needing a new approval. Other workstreams (D's releases)
+call `s.requestApproval(...)` / read status through B's API; until B lands, D implements its own
+author/checker check on releases and switches over when B is merged.
+
+### Audit (workstream E)
+Middleware records every mutating API call (actor, org, method, route pattern, subject id, status, time,
+request id) into an append-only audit log; ADM04 views and exports it. No request bodies are stored.
+
+Delivered (E): `DATA_DIR/audit/<org_id>/<YYYY-MM>.jsonl`, one line per mutating call and per call made under a
+support grant: `{seq, time, request_id, org_id, actor_id, actor_email, actor_role, actor_org_id, on_behalf_of,
+grant_id, method, route, subject_id, status, error_code, duration_ms, action, detail, prev}`; `prev` is the sha256
+of the previous line (genesis from org and month) and `<YYYY-MM>.head.json` holds the count and last hash, so an
+edited, removed or truncated line is detected by `GET /audit/verify`. `GET /audit` (filters, newest first,
+`limit`) and `GET /audit/export.csv` (formula-neutralised) read it: own org for `audit.read`, every org for
+`audit.platform`. System entries (`actor_id: system`) record retention and deletion. Other workstreams need no
+call: the router records every request. `s.auditSystem(orgID, action, subject, detail)` adds an explicit entry.
+
+Support access (E): `SupportGrant {id, org_id, grantee_org_id, scope: read|prepare, reason, expires_at,
+revoked_at}`; header `X-Records-Acting-Org`; `s.activeGrant(user, clientOrgID)`; capability `support.access`. A
+grant's capabilities mirror the client's own auditor role (read) or preparer role (prepare) minus administration
+capabilities; a read grant refuses every mutation. `GET /me` carries `acting`.
+
+Credits (E): an org on a credits plan reserves credits when a pack is created (402 `insufficient_credits` /
+`subscription_inactive`), is charged per register generated, released for failed or cancelled items and refunded
+when the archive fails; `POST /billing/credits/estimate` prices a request first. Orgs without a credits plan keep
+plan entitlements and the trial allowance. Payments: TEST MODE checkout, bank-transfer invoices recorded by the
+platform billing administrator, and a `PaymentProvider` adapter (Razorpay) enabled only by
+`RECORDS_RAZORPAY_KEY_ID/KEY_SECRET/WEBHOOK_SECRET` (go-live steps: GAPS PG-13).
+
+## Workstreams and screens
+- **A — Organisation and portfolios:** ORG01, ORG02 (complete), CON01, CON02, CTR01, CTR02, header context
+  switcher, and fix PG-06 (client switcher).
+- **B — Run steps, approvals and exceptions:** HOME04, RUN05 (complete mapping on v2 data: upload column
+  mapping review with synonyms and saved mappings), RUN06 (complete), RUN07, RUN09, RUN10, RUN12, RUN15.
+- **C — Managed service and returns workbench:** KAR01, KAR02, RET02, Karma roles and personas.
+- **D — Governance and register builder:** GOV01, GOV02, GOV03, GOV04, GOV05.
+- **E — Administration:** ADM01, ADM02, ADM04, ADM05, audit middleware, support access grants, privacy
+  export/delete, retention settings.
+
+## Workstream C notes (managed service, support access grants, return workbench)
+
+**To B — service requests.** C owns `POST /api/v2/service/requests` (capability `service.request`, held by every
+client role except auditors). Body `{type: prepare_registers|prepare_returns|advisory|notices|other, title?, notes,
+subject: {entity_id?, location_id?, period?, bundle_id?}}` → 201 `{id, status: "new", ...}`. "Request a Karma advisor"
+(RUN10) should call this endpoint with `type: "advisory"` instead of adding its own; `GET /api/v2/service/requests`
+(workspace.read) lists the org's requests with their client-visible timeline. Each request is a case in the Karma
+queue (KAR01/KAR02).
+
+**Support access grants — E owns them; C consumes.** E's model (`admin_grants.go`, `store_admin.go`: `SupportGrant
+{id, org_id (client), grantee_org_id, scope: read|prepare, reason, expires_at, revoked_at, ...}`, the
+`X-Records-Acting-Org` request header, `s.activeGrant(user, clientOrgID)`, capability `support.access`, audit entries
+with `on_behalf_of` and `grant_id`) is the only grant model; C does not add a second one (`store_grants.go` is not
+created). C gives `karma_operator` the `support.access` capability, links a case to the client's active grant, and
+in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` sends `X-Records-Acting-Org` while
+`session.acting` is set; C adds this unless E already has). The client-visible attribution "Karma operator X on
+behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
+requests" view and in the case timeline.
+
+## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
+
+**Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
+**To C.** RUN10 "Request a Karma advisor" calls C's `POST /api/v2/service/requests` `{type: "advisory", title, notes, subject: {bundle_id?, period}}`; B adds no service-request model.
+**To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
+**Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.
+
+## Workstream D notes (governance, register builder, obligation library)
+
+**Platform org.** `seed_platform.go`: `PlatformOrgID = "org_706c6174666f726d00000001"`, `PlatformOrgName`,
+`EnsurePlatformOrg`, `SeedPlatform`; other workstreams add personas to `PlatformPersonas` from their own file. Every
+`/gov/*` handler also refuses callers outside a kind `platform` org (`platform_only`), whatever their capabilities.
+
+**API (all under /api/v2).** GOV01 `/gov/fields`, `/gov/test-datasets`, `/gov/orgs`, `/gov/layouts` (list, create
+blank|copy), `/gov/layouts/import` (multipart xlsx: sheets, then a draft), `/gov/layouts/{id}` (GET, PUT autosave with
+`expected_revision` → 409 `stale_revision`, DELETE archive), `/revisions/{rev}`, `/restore`, `/diff?from&to`
+(revision | current | base | published), `/validate`, `/preview` (`format: pdf|png`, real renderer, synthetic data).
+GOV02 `/gov/params?date`, `/gov/rules` CRUD (drafts only). GOV03 `/gov/sandbox/runs`. GOV04 `/gov/releases`,
+`/{id}/submit|review|publish|rollback`, `/{id}/rollback-preview`, `/gov/publications`. GOV05 `/gov/config`,
+`/gov/config/{id}`, public `GET /config/labels`. Owner sitemap: `/gov/rr/summary|obligations|obligation?key=|changes|
+scope-rules|scope-test|matching/preview|assets|assets/zip|assets/{id}/preview|assets/{id}/layout|queue`; tenant
+CL-RUN-04 `GET/POST /rr/template-resolver`, `GET /rr/template-status?key=` (`blocks_generation` when NOT_FOUND).
+
+**Safe calculations.** The binding grammar gains `op.sum|diff|product:<numeric bindings>` and `op.count:att=<code>`
+(`library/ops.go`, resolved in `statutory/ops.go`); nothing is evaluated as an expression. **Page setup**
+(`statutory.PageSetup`, passed by `statutory.WithPageSetup(ctx)`): minimum size, margins, watermark zone; bundles of
+builder formats use it via `s.govRenderContext`. **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
+page plan without printing.
+
+**Runtime layering.** Published builder formats are merged into a clone of the catalogue (`library.Clone` + `Merge`;
+embedded catalogues never change); `s.libFor(orgID)` adds org-scoped formats (library, entry, preview, bundles and
+applicability use it). Published rule versions layer over params.v1.json (`compliance.Overlay`,
+`Engine.WithOverlay`); `s.comp` is a view over the layered engine. `returnsout` keeps the engine it was built with
+(published rule versions do not reach return files until it reads `s.comp`). Template retirements stamp `valid_to`.
+
+**For B.** `s.GovWorkflowToggle("require_approval_before_download")` returns the published GOV05 toggle. D's
+release review (maker ≠ checker ≠ publisher, evidence bound to the content hash) is implemented in
+`gov_releases.go` because B's approvals were not merged when it was built; B's approvals are org-scoped while
+releases are platform-scoped, so unifying them (registering `layout_release` / `rule_release` subjects) is left for
+phase 3.
+
+**Obligation library.** `backend/rrlib/obligations.v1.json` encodes REGISTER_MASTER (1,519), RETURNS_MASTER (134),
+APPLICABILITY_MATRIX, STATE_ACT_COVERAGE, RECOGNITION_SCHEMA and TEMPLATE_INVENTORY (2,170) from the owner's
+workbook (`tools/owner_rr/build_obligations.py`; source sha256 recorded; owner_supplied_unverified; the xlsx is not
+committed). Each obligation is linked to a library format when the form number and state match (HIGH); others are
+REVIEW / LOW / NOT_FOUND and appear in the resolver queue (OPS-TPL-01) and the tenant resolver (CL-RUN-04).
+
+## Workstream F notes (validation rules and masters)
+
+**Catalogue.** `GET /api/v2/validation/rules` (public) returns every rule (130 owner rules with the owner's ids, flags, exception bucket, message and fix hint, plus Records extensions), families and `counts.plan_cumulative` per plan. Source: `backend/compliance/rules/catalogue.v1.json`; owner encoding `owner_rules.v1.json` with its sha256 manifest.
+**Masters.** `GET /api/v2/masters`, `GET/PUT /masters/{component_mapping|statutory_rates|company_policy|mw_rates|designation_mw}`, `POST /masters/{name}/upload` (xlsx sheet or csv), `GET /masters/template.xlsx`; `GET /masters/mw_rates?seed=1&state=` lists the owner minimum-wage rows to seed from. Stored behind the `rulesMastersRepo` interface (file store today), so a PostgreSQL store can replace it without changing the handlers.
+**From B — component master.** Validation reads Component_Mapping_Master as the uploaded master with B's RUN07 classification (`s.componentMaster`) overlaid per earning/deduction key; fields confirmed in RUN07 win. Validation does not write to B's classification; it changes only through `PUT /facts/classification/{key}`.
+**Run and bundle gates.** A rule with `stop_run` that fails sets `run_blocked` and `stop_run_by` on the validation report. A failing `register_blocking` rule makes bundle generation fail for its `registers_blocked` with "blocked by validation rule <id>: <message>" (`s.bundleRegisterBlock`, bundles.go).
+
+## Workstream H notes (scope, evidence and records, insights, tasks)
+
+**Screens.** CL-SCOPE-01..05, DRW-WHY-01, DRW-REQ-01, CL-RUN-03, CL-EVD-01, CL-REC-01..03, CL-REP-02, CL-REP-04, lock as
+final on CL-REP-01, CL-INS-01..04, ADM-SCORE-01, ADM-ANOM-01, CL-TASK-01..03. Navigation: `frontend/src/v2/scope-nav.js`
+(owner-sitemap items appended to the Prepare, Records and Work groups and to Organization/setup for the two settings
+screens; MENU_CONFIG labels unchanged). Pages: `frontend/src/v2/pages/owner/`, code-split.
+
+**Obligation source.** Registers come from D's `rrlib` (REGISTER_MASTER); `backend/platform/scope_library.v1.json` adds
+only INPUT_SCHEMA, APPLICABILITY_MATRIX and STATE_ACT_COVERAGE (same workbook sha256; the loader refuses a mismatch).
+A scope version joins, per location: owner register rows (status from establishment type, headcount threshold — met
+when the matching registration is on file — and scenario), the engine's `Resolve` reasons for the matched library
+format (act, state, form number), the returns calendar, licence/registration records from APPLICABILITY_MATRIX, and
+display proof for each notice the notices engine applies. In Labour Code periods an old-law owner row of a repealed Act
+is `superseded` (D-015); a return the calendar does not compute is `not_computed`, never "needs facts".
+
+**API (all org-scoped, location-scoped, capability-checked).** `GET /scope/inputs`, `POST|GET /scope/versions`,
+`GET /scope/versions/{id}`, `GET /scope/matrix`, `GET /scope/items/{id}[/why|/data-required]`,
+`GET|POST /scope/overrides`, `POST /scope/overrides/{id}/revoke`, `GET|POST /scope/requests`,
+`POST /scope/requests/{id}/withdraw`, `POST /scope/requests/{id}/decision`, `GET|POST /scope/applicability`,
+`GET /scope/applicability/runs`; `POST|GET /evidence`, `GET /evidence/vault`, `GET /evidence/{id}/download`,
+`GET /records`, `GET /records/binder.zip`, `GET /binder/tree`, `GET /packs`, `GET|POST /bundles/{id}/lock`,
+`GET /binder/export.zip`; `GET|POST /insights/score`, `GET|POST /insights/score/config`, `GET|POST /insights/anomalies`,
+`POST /insights/anomalies/{id}/ack`, `GET|POST /insights/anomalies/config`, `GET /insights/recommendations[.xlsx]`,
+`POST /insights/recommendations/tasks`, `GET /insights/trends`; `GET|POST /tasks`, `GET|PATCH /tasks/{id}`,
+`POST /tasks/{id}/comments|attachments`, `GET /tasks/sla`, `POST /tasks/sla/run`, `GET /tasks/chasers`,
+`POST /tasks/chasers/{id}/read`. Lists take `limit` (≤ 500) and `offset` and return `next_offset`.
+
+**Overrides and bundles.** An active hold/exclude on an obligation with a library format turns that format's item into
+`held_by_scope_override` / `excluded_by_scope_override` in `not_rendered` when a bundle is created (`scopeApplyOverrides`,
+one line in bundles.go). Exclusions need reason, notes and an evidence file; holds need evidence only for an exemption.
+
+**To C — OPS-SCOPE-01.** Scope disputes are `ScopeChangeRequest`s. Karma decides them with
+`POST /scope/requests/{id}/decision {status: under_review|accepted|rejected, note}` while acting in the client org under
+its support grant; the capability is `scope.review` (karma_manager, karma_operator, support_operator). Accepting
+"should not apply" records an exclusion bound to the request's evidence; accepting "should apply" revokes the active
+override. `Repository.ListScopeRequestsAll(status)` lists requests across orgs for the queue; filter by active grants.
+
+**Score.** `raw = start − Σ deduction[severity] × open findings − min(overdue_return × overdue returns, overdue_cap) −
+min(missing_record × records without evidence, missing_cap)`; `score = max(0, min(raw, stop_run_cap while a blocking
+finding is open, critical_cap while a critical finding is open))`. Defaults (owner screen spec): start 100; critical 10,
+high 5, medium 2, low 1; stop-run cap 40; critical cap 59; overdue return 3 (cap 15); missing record 2 (cap 10). Engine
+severity critical/error/warning/info counts as critical/high/medium/low; critical cannot be remapped. Findings are the
+validation report at the org's plan tier (F's rule results); higher-tier findings are listed as not counted. Every
+snapshot stores its config version and components, per company, location, Act and domain. Anomalies are warnings only.
+
+**Tasks.** Due date from severity (critical 2, high 5, medium 10, low 20 days); a due-soon chaser the day before; a
+daily overdue chaser to the owner (level 1); after 3 days overdue, administrators are chased (level 2). Chasers are
+in-app only. Only the owner or a holder of `task.manage` closes a task. Finding tasks auto-close when a recomputed
+snapshot of the same period no longer has the finding.

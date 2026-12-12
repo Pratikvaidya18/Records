@@ -1,0 +1,947 @@
+{
+ "version": "params.v1",
+ "note": "Effective-dated statutory parameters. Every entry carries provenance with an honest status. Official government sites (epfindia.gov.in, esic.gov.in, labour.gov.in, indiacode.nic.in) were NOT reachable from the build environment, so no entry is marked official_verified. Entries marked SAMPLE are illustrative only.",
+ "parameters": [
+  {
+   "key": "labour_codes.commencement",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 5319(E), 5320(E), 5321(E), 5322(E) dated 21 Nov 2025 bringing the Code on Wages 2019, Industrial Relations Code 2020, Code on Social Security 2020 and OSH&WC Code 2020 into force. Secondary: https://ksandk.com/labour-employment/all-four-labour-codes-enforced-from-21-november-2025/ ; https://www.in.kpmg.com/taxflashnews/KPMG-Flash-News-GOI-notifies-implementation-of-Labour-Codes.pdf",
+    "status": "corroborated_secondary",
+    "note": "Owner instruction agrees. Central rules reportedly notified May 2026; state rules vary."
+   }
+  },
+  {
+   "key": "epf.wage_ceiling",
+   "value": "15000.00",
+   "unit": "INR/month",
+   "effective_from": "2014-09-01",
+   "effective_to": "2026-09-16",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "EPF Scheme 1952 para 2(f)/26 ceiling as revised w.e.f. 1 Sep 2014 (G.S.R. 609(E), 22 Aug 2014). Secondary: https://www.moneylife.in/article/epfo-wage-ceiling-raised-to-25000-to-bring-51-lakh-more-workers-under-social-security/81673.html (\"first revision since 1 September 2014\")",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "epf.wage_ceiling",
+   "value": "25000.00",
+   "unit": "INR/month",
+   "effective_from": "2026-09-17",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 5109(E) dated 17 Sep 2026 (Gazette of India Extraordinary, Part II s.3(ii)), under the Code on Social Security 2020. Secondary: https://www.bdo.in/en-gb/insights/alerts-updates/alert-new-epf-ceiling-hiked ; https://newsonair.gov.in/govt-raises-epf-wage-ceiling-from-rs-15000-to-rs-25000-per-month/ ; https://www.corporateprofessionals.com/articles/epf-wage-ceiling-moves-to-%E2%82%B925000-key-changes-and-employer-impact/",
+    "status": "corroborated_secondary",
+    "note": "Also stated by the owner. Treatment of the September 2026 wage month (straddling 17 Sep) is reported as unclear pending an EPFO circular; the engine flags it rather than choosing silently."
+   }
+  },
+  {
+   "key": "epf.employee_rate",
+   "value": "12",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "rounding": "nearest_rupee_half_up",
+   "provenance": {
+    "source": "EPF & MP Act 1952 s.6 / EPF Scheme 1952 para 29 (12% of basic wages, DA and retaining allowance); rounding: Scheme para 29(4) 'calculated to the nearest rupee, 50 paise or more to be counted as the next higher rupee' (text via https://thetaxtalk.com/2020/04/the-employees-provident-fund-scheme-1952/). EPFO rate chart: https://www.epfindia.gov.in/site_docs/PDFs/MiscPDFs/ContributionRate.pdf (listed, not fetched).",
+    "status": "corroborated_secondary",
+    "note": "10% applies to some establishment classes (s.6 proviso) — not modelled. The EPF Scheme 2026 under the Code on Social Security was reported (June 2026) to replace the 1952 Scheme; rate assumed unchanged — verify."
+   }
+  },
+  {
+   "key": "epf.employer_rate",
+   "value": "12",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "rounding": "nearest_rupee_half_up",
+   "provenance": {
+    "source": "EPF & MP Act 1952 s.6; split per EPS 1995 para 3: 8.33% of wages (capped at the ceiling) to EPS, balance 3.67% to EPF. Secondary: https://www.bankbazaar.com/saving-schemes/break-up-of-epf-contribution.html ; https://www.zoho.com/in/payroll/academy/taxes-and-compliance/employees-provident-fund.html",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "epf.eps_rate",
+   "value": "8.33",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "rounding": "nearest_rupee_half_up",
+   "provenance": {
+    "source": "Employees' Pension Scheme 1995 para 3(2): 8.33% of pay, capped at the wage ceiling. Secondary: https://www.patronaccounting.com/tools/epf-pf-calculator ; https://drishtiias.com/pdf/1711768783.pdf",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "esi.wage_ceiling",
+   "value": "21000.00",
+   "unit": "INR/month",
+   "effective_from": "2017-01-01",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "ESI (Central) Rules 1950 r.50 as amended w.e.f. 1 Jan 2017. Secondary: https://en.vikaspedia.in/viewcontent/social-welfare/social-security/esic-eligibility-in-india-who-is-covered,-who-is-not-and-what-benefits-you-get?lgn=en ; https://www.taxclue.in/rate-chart/esi-contribution-rates",
+    "status": "corroborated_secondary",
+    "note": "Rs 25,000 for persons with disability — not modelled. Coverage continues to the end of a contribution period (Apr–Sep / Oct–Mar) once covered."
+   }
+  },
+  {
+   "key": "esi.employee_rate",
+   "value": "0.75",
+   "unit": "percent",
+   "effective_from": "2019-07-01",
+   "jurisdiction": "Central",
+   "rounding": "ceil_rupee",
+   "provenance": {
+    "source": "ESI (Central) Rules 1950 r.51(b) (w.e.f. 1 Jul 2019); post-code Code on Social Security (Central) Rules 2026 r.19. Secondary: https://www.taxclue.in/rate-chart/esi-contribution-rates ; https://taxclue.in/blog/rule-19-20-social-security-central-rules-2026-rate-of-contributions-and-administrative-expenses/ ; https://blog.petpooja.com/finance-compliance/esi-esic-contribution-rate-employer-employee-share/",
+    "status": "corroborated_secondary",
+    "note": "Rounding to the next higher rupee per taxclue/lawsikho; some payroll guides say nearest rupee — sources conflict. A difference of up to Re 1 is reported as a rounding warning, not an error."
+   }
+  },
+  {
+   "key": "esi.employer_rate",
+   "value": "3.25",
+   "unit": "percent",
+   "effective_from": "2019-07-01",
+   "jurisdiction": "Central",
+   "rounding": "ceil_rupee",
+   "provenance": {
+    "source": "ESI (Central) Rules 1950 r.51(a) (w.e.f. 1 Jul 2019). Secondary: https://www.taxclue.in/rate-chart/esi-contribution-rates ; https://mercans.com/glossary/employees-state-insurance-esi-contribution/",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "esi.employee_exempt_avg_daily_wage",
+   "value": "176.00",
+   "unit": "INR/day",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "ESI Act s.39/ESI (Central) Rules: employees whose average daily wage is up to Rs 176 pay no employee share. Secondary: https://blog.petpooja.com/finance-compliance/esi-esic-contribution-rate-employer-employee-share/ and other payroll guides.",
+    "status": "corroborated_secondary",
+    "note": "One secondary source states Rs 137 — conflicting. Average daily wage computed here as gross ÷ days payable (engineering default)."
+   }
+  },
+  {
+   "key": "code_wages.exclusion_cap",
+   "value": "50",
+   "unit": "percent",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages 2019 (Act 29 of 2019) s.2(y), first proviso: where payments under clauses (a) to (i) exceed one-half (or such other percentage as notified) of all remuneration, the excess is deemed remuneration and added to wages. Bare act: https://labour.gov.in/sites/default/files/the_code_on_wages_2019_no._29_of_2019.pdf . Commentary: https://www.taxmann.com/post/blog/definition-of-wages-section-2y-code-on-wages-50-percent-rule/ ; https://www.livelaw.in/amp/columns/labour-law-wages-the-code-on-wages-2019-payment-of-wages-act-1936-167422",
+    "status": "corroborated_secondary",
+    "note": "Bare-act text not fetched in this build (site unreachable); clause list taken from commentary. Same definition in Code on Social Security 2020 s.2(88)."
+   }
+  },
+  {
+   "key": "ot.multiplier",
+   "value": "2",
+   "unit": "times ordinary rate",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.59(1) ('twice his ordinary rate of wages'); Code on Wages 2019 s.27 ('not less than twice the normal rate of wages') from 2025-11-21; OSH&WC Code 2020 s.27(1).",
+    "status": "corroborated_secondary",
+    "note": "Statutory text recalled from bare acts, not fetched in this build. State S&E Acts may differ."
+   }
+  },
+  {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records floor set by the owner (2x, configurable). Matches the 'not less than twice the normal rates of wages' wording of the state Code on Wages rules read so far (Maharashtra r.6(4)(iii), Delhi r.6(4)(iii)); not read for the Central rules or other states.",
+    "status": "engineering_default",
+    "note": "Used where no state entry is in force. Companies can set a higher figure in Company_Policy rest_day_pay_multiplier."
+   }
+  },
+  {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "2026-11-05",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Maharashtra Wage Rules, 2026 r.6(4) proviso (iii): an employee who works on the rest day and is given a substituted rest day is paid, for the rest day worked, 'at the overtime rate, which shall not be less than twice the normal rate of wages'. Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026, Maharashtra Govt Gazette Ex. Part I-L No. 98, p.32-33. Gazette copy sha256 356b6056...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). A higher company figure (Company_Policy rest_day_pay_multiplier) is used when supplied; a lower one is ignored (r.6(5) keeps more favourable terms only)."
+   }
+  },
+  {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "2026-12-03",
+   "jurisdiction": "Delhi",
+   "provenance": {
+    "source": "Code on Wages (Delhi) Rules, 2026 r.6(4) proviso (iii): the rest day worked is paid 'at the overtime rate, which shall not be less than twice the normal rates of wages'. Notification F. No. Lab./L013/1/2026-Legal/6172-6178, Delhi Gazette Ex. Part IV No. 348, e-Gazette ID SG-DL-E-03122026-278390, p.43. egazette.gov.in 278390.pdf sha256 327d2dd2...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). A higher company figure (Company_Policy rest_day_pay_multiplier) is used when supplied; a lower one is ignored (r.6(5) keeps more favourable terms only)."
+   }
+  },
+  {
+   "key": "wages.holiday_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records floor set by the owner (2x, configurable). Pay for work on a national or festival holiday is set by each state's National and Festival Holidays Act/Rules and differs by state (some allow ordinary wages plus a substituted holiday instead); no state text has been read for this figure.",
+    "status": "engineering_default",
+    "note": "Companies can set a higher figure in Company_Policy holiday_pay_multiplier. Replace with the state figure once its Act/Rules text is read."
+   }
+  },
+  {
+   "key": "bonus.eligibility_salary_max",
+   "value": "21000",
+   "unit": "INR per month",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 4711(E) dated 25 Aug 2026 under Code on Wages s.26(1): every employee drawing wages not exceeding twenty-one thousand rupees per mensem is paid bonus; deemed in force from 21 Nov 2025. Gazette of India Ex. Part II Sec. 3(ii) No. 4526, e-Gazette CG-DL-E-25082026-275747, sha256 992562df...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.calc_ceiling",
+   "value": "7000",
+   "unit": "INR per month",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 4710(E) dated 25 Aug 2026 under Code on Wages s.26(2): where wages exceed seven thousand rupees per mensem, bonus is calculated as if the wage were seven thousand rupees or the minimum wage fixed by the Central Government, whichever is higher; deemed in force from 21 Nov 2025. Gazette of India Ex. Part II Sec. 3(ii) No. 4525, e-Gazette CG-DL-E-25082026-275741, sha256 e5c782fc...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). The 'or the Central Government minimum wage, if higher' limb is not applied by BON-001 (no Central minimum-wage table is loaded); BON-007 still uses the location's minimum wage when higher (open question: S.O. 4710 names the Central Government's rate, s.26(2) the appropriate Government's)."
+   }
+  },
+  {
+   "key": "bonus.min_pct",
+   "value": "8.33",
+   "unit": "percent",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): annual minimum bonus at eight and one-third per cent of the wages earned or one hundred rupees, whichever is higher. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.min_amount",
+   "value": "100",
+   "unit": "INR",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): one hundred rupees minimum bonus. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.min_days_worked",
+   "value": "30",
+   "unit": "days",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): employee who has put in at least thirty days work in an accounting year. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.max_pct",
+   "value": "20",
+   "unit": "percent",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(3) and (5): bonus subject to a maximum of twenty per cent of the wages earned. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.payment_months",
+   "value": "8",
+   "unit": "months",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.39(1): bonus paid within eight months from the close of the accounting year (extendable by order, s.39(1) proviso). Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "ot.quarterly_max",
+   "value": "144",
+   "unit": "hours per quarter",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(4) proviso: no worker shall be allowed to work overtime exceeding one hundred forty-four hours in any quarter of a year (p.192). Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). Central rules; used for every state until that state's own figure is read (the Gujarat OSH&WC Rules 2025 r.25(B)(4) say 125 hours for building and construction work only; not encoded)."
+   }
+  },
+  {
+   "key": "ot.code_daily_divisor",
+   "value": "26",
+   "unit": "days",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(3): for a worker paid by the month, the daily wages shall be 1/26th of the monthly wages; for others, the daily wages or earnings. Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "ot.code_fraction_rounding",
+   "value": "30",
+   "unit": "minutes",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(2): in calculating overtime on any day, a fraction of an hour between 15 and 30 minutes counts as thirty minutes, and more than thirty minutes counts as an hour. Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). Value is the half-hour step; fractions under 15 minutes are not addressed by the rule and are left as recorded."
+   }
+  },
+  {
+   "key": "ot.hours_per_day",
+   "value": "8",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Engineering default: hourly rate = (earned basic + DA) ÷ days payable ÷ 8.",
+    "status": "engineering_default",
+    "note": "Factories Act s.59(2) 'ordinary rate' includes allowances other than bonus and OT; state rules prescribe different divisors. Replace with the client's documented basis."
+   }
+  },
+  {
+   "key": "equal_pay.gap_threshold",
+   "value": "10",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Engineering default screening threshold. Underlying duty: Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3.",
+    "status": "engineering_default",
+    "note": "The law has no percentage threshold; any unjustified gender difference for the same/similar work is prohibited. This is a screening flag only."
+   }
+  },
+  {
+   "key": "pt.slabs",
+   "jurisdiction": "Karnataka",
+   "effective_from": "2025-04-01",
+   "unit": "INR/month on gross salary",
+   "slabs": [
+    {
+     "min": "0",
+     "max": "24999.99",
+     "amount": "0"
+    },
+    {
+     "min": "25000",
+     "amount": "200",
+     "month_amounts": {
+      "02": "300"
+     }
+    }
+   ],
+   "provenance": {
+    "source": "Karnataka Tax on Professions, Trades, Callings and Employments (Amendment) Act 2025, retrospective from 1 Apr 2025 (notification DPAL 08 SHASANA 2025, 15 Apr 2025). Secondary: https://lexplosion.in/karnataka-govt-notifies-revised-professional-tax-rate-under-karnataka-tax-on-profession-trades-callings-and-employments-amendment-act-2025/ ; https://ascent-hr.com/notification/increase-in-the-annual-pt-for-salaried-persons/ ; https://ksandk.com/newsletter/karnataka-professional-tax-higher-income/",
+    "status": "corroborated_secondary",
+    "note": "Exemptions (senior citizens, disability) not modelled. Periods before 2025-04-01 are reported unchecked."
+   }
+  },
+  {
+   "key": "pt.slabs",
+   "jurisdiction": "Maharashtra",
+   "effective_from": "2023-04-01",
+   "unit": "INR/month on gross salary",
+   "slabs": [
+    {
+     "gender": "M",
+     "min": "0",
+     "max": "7500",
+     "amount": "0"
+    },
+    {
+     "gender": "M",
+     "min": "7500.01",
+     "max": "10000",
+     "amount": "175"
+    },
+    {
+     "gender": "M",
+     "min": "10000.01",
+     "amount": "200",
+     "month_amounts": {
+      "02": "300"
+     }
+    },
+    {
+     "gender": "F",
+     "min": "0",
+     "max": "25000",
+     "amount": "0"
+    },
+    {
+     "gender": "F",
+     "min": "25000.01",
+     "amount": "200",
+     "month_amounts": {
+      "02": "300"
+     }
+    }
+   ],
+   "provenance": {
+    "source": "Maharashtra State Tax on Professions, Trades, Callings and Employments Act 1975, Schedule I entry 1 (women's exemption up to Rs 25,000 from 1 Apr 2023). Secondary: https://www.zoho.com/in/payroll/academy/payroll-laws/maharashtra/professional-tax.html ; https://kredily.com/professional-tax-maharashtra/ ; https://housing.bankbazaar.com/tax/maharashtra-professional-tax-slab-rate.html",
+    "status": "corroborated_secondary",
+    "note": "One source puts the Rs 300 month in March rather than February — conflicting. Gender T / not supplied → unchecked."
+   }
+  },
+  {
+   "key": "lwf.employee_contribution",
+   "value": "25.00",
+   "unit": "INR/half-year per employee",
+   "effective_from": "2024-03-18",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Owner's Karma Returns Pack v0.9, Universe_Statutory row MH-LWF-HY: 'Half-yearly LWF contribution (Rs25 employee + Rs75 employer)', Maharashtra LWF Act 1953 s.6BB(2) as substituted by Mah. Act XXV of 2024 (Gazette 18-03-2024); pack copy https://j1.ghostlinelegal.com/admin/uploads/advocacy/notificationThe%20Maharashtra%20Labour%20Welfare%20Fund%20(Amendment)%20Act,%202024.pdf",
+    "status": "owner_supplied_unverified",
+    "note": "Pack status 'Verified against gazette copy (third-party host)'. Deducted in the June and December wages. Employee exclusions are not modelled."
+   }
+  },
+  {
+   "key": "lwf.employer_contribution",
+   "value": "75.00",
+   "unit": "INR/half-year per employee",
+   "effective_from": "2024-03-18",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Owner's Karma Returns Pack v0.9, Universe_Statutory row MH-LWF-HY (Rs75 employer), Maharashtra LWF Act 1953 s.6BB(2) as substituted by Mah. Act XXV of 2024",
+    "status": "owner_supplied_unverified",
+    "note": "Pack status 'Verified against gazette copy (third-party host)'."
+   }
+  },
+  {
+   "key": "min_wage.daily_divisor",
+   "value": "26",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Engineering default: daily minimum = monthly minimum ÷ 26 for daily-rated workers.",
+    "status": "engineering_default",
+    "note": "States notify daily and monthly rates separately; replace with the notified daily rate."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-05-08",
+   "unit": "date",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Central rules under the four Codes: G.S.R. 342(E) IR, 343(E) Wages, 344(E) SS, 345(E) OSH dated 8 May 2026 (see docs/research/LABOUR_CODES_STATUS.md, SOURCES.md)",
+    "status": "corroborated_secondary",
+    "note": "Central-sphere establishments; also the Central Code formats used as interim practice for states without final rules in force (owner guide, decision D-015). One source gives 9 May for OSH (unresolved). State final-rules dates are recorded per state and Code (category = act code) from the owner's Karma Registers Pack v1.0, provenance owner_supplied_unverified."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-07",
+   "unit": "date",
+   "effective_from": "2026-08-07",
+   "jurisdiction": "Andhra Pradesh",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Andhra_Pradesh_OSH_registers_forms_final-rules.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-rules' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-08-07'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-07-07",
+   "unit": "date",
+   "effective_from": "2026-07-07",
+   "jurisdiction": "Andhra Pradesh",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Andhra_Pradesh_SS_registers_forms_final.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-07-07'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-06-29",
+   "unit": "date",
+   "effective_from": "2026-06-29",
+   "jurisdiction": "Andhra Pradesh",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Andhra_Pradesh_CoW_registers_forms_final.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-06-29'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-07-01",
+   "unit": "date",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Bihar",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Bihar_IR_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-07-01'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-12-19",
+   "unit": "date",
+   "effective_from": "2025-12-19",
+   "jurisdiction": "Bihar",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Bihar_OSH_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). Date printed on the pack's official-structure sheet(s) ('From 2025-12-19'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-07-01",
+   "unit": "date",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Bihar",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Bihar_SS_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-07-01'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-07-01",
+   "unit": "date",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Bihar",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Bihar_CoW_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). No 'From' date printed; in force on publication per the file-name label; date taken from the rules line: Code on Wages (Bihar) Rules 2026, Bihar Gazette Extraordinary No.696 dt 01-07-2026 (notification dt 30-06-2026) (final; in force on publication). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-04",
+   "unit": "date",
+   "effective_from": "2026-08-04",
+   "jurisdiction": "Ladakh",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Ladakh_CoW_registers_forms_final.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-08-04'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-13",
+   "unit": "date",
+   "effective_from": "2026-08-13",
+   "jurisdiction": "Mizoram",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Mizoram_OSH_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-08-13'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-06-30",
+   "unit": "date",
+   "effective_from": "2026-06-30",
+   "jurisdiction": "Rajasthan",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Rajasthan_OSH_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-06-30'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-27",
+   "unit": "date",
+   "effective_from": "2026-08-27",
+   "jurisdiction": "Uttar Pradesh",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Uttar_Pradesh_OSH_registers_forms_final.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-08-27'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-27",
+   "unit": "date",
+   "effective_from": "2026-08-27",
+   "jurisdiction": "Uttar Pradesh",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Uttar_Pradesh_SS_registers_forms_final.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final' (file name). Date printed on the pack's official-structure sheet(s) ('From 2026-08-27'). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-08-25",
+   "unit": "date",
+   "effective_from": "2026-08-25",
+   "jurisdiction": "Uttarakhand",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Owner's Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026): formats/karma_registers_v1/02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Uttarakhand_IR_registers_forms_final-in-force-on-publication.xlsx",
+    "status": "owner_supplied_unverified",
+    "note": "State rules status 'final-in-force-on-publication' (file name). No 'From' date printed; in force on publication per the file-name label; date taken from the rules line: Uttarakhand Industrial Relations Rules 2026, Notification No.1117/VIII-1/2026-39(Shram)/2018 dt 25-08-2026, Uttarakhand Gazette Extraordinary serial 56 (final; number visually verified on govt-host copy p1; in force from date of publication per r.1(3), OCR-read; draft No.511 dt 30-04-2026). Not legally verified; owner instruction (README section 3), decision D-015."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Code on Wages (Gujarat) Rules, 2021: Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021, Gujarat Govt Gazette Ex. Part I-L; rule 1(3): in force from the commencement of the Code (21-11-2025). Text: ifp.gujarat.gov.in Code_Wages_2.pdf sha256 57d4d412...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Industrial Relations (Gujarat) Rules, 2021: Notification No. KHR-2021-129-IDA-122020-539471-M(2) dated 5 Oct 2021, Gujarat Govt Gazette Ex. Part I-L; rule 1(3): in force from the commencement of the Code. Text: ifp.gujarat.gov.in Industrial_Relation_2.pdf sha256 7c1004a6...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Code on Social Security (Gujarat) Rules, 2023: Notification No. GR/2023/158/PGA/172021/24659/M3 dated 30 Dec 2023, Gujarat Govt Gazette Ex. No. 306 Part IV-A; rule 1(3): in force from the commencement of the Code. Gazette scan sha256 a69e61d4...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Gujarat Occupational Safety, Health and Working Conditions Rules, 2025: Notification No. GR/2025/76/FAC/142021/68396/M3 dated 6 Jun 2025, Gujarat Govt Gazette Ex. No. 87 Part IV-A (12 Jun 2025); rule 1(4): in force from the commencement of the Code; supersedes the Gujarat Factories Rules 1963 and the CLRA (Gujarat) Rules 1972. Gazette scan sha256 d6967360...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-11-05",
+   "unit": "date",
+   "effective_from": "2026-11-05",
+   "jurisdiction": "Maharashtra",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Maharashtra Wage Rules, 2026: Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026, Maharashtra Govt Gazette Ex. Part I-L No. 98; rule 1(3): in force on publication; supersedes the Maharashtra Minimum Wages Rules 1963 and Payment of Wages Rules 1963. Registers in rule 40: Forms I, IV, IX; wage slip Form V. Gazette copy sha256 356b6056...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-01",
+   "unit": "date",
+   "effective_from": "2026-12-01",
+   "jurisdiction": "Maharashtra",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Maharashtra Industrial Relations Rules, 2026: Notification No. IRC-012026/C.R.06/LABOUR-2 dated 1 Dec 2026, Maharashtra Govt Gazette Ex. Part I-L No. 103; rule 1(3): in force on publication. Gazette (mahakamgar.maharashtra.gov.in Act_Rules2026.pdf) sha256 9ccbe079...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-01",
+   "unit": "date",
+   "effective_from": "2026-12-01",
+   "jurisdiction": "Maharashtra",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Social Security (Maharashtra) Rules, 2026: Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026, same Gazette No. 103; rule 1(2): in force on publication. Register of women employees Form XX (rule 77(1)(a)(iv)). Gazette sha256 9ccbe079...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-03",
+   "unit": "date",
+   "effective_from": "2026-12-03",
+   "jurisdiction": "Delhi",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Code on Wages (Delhi) Rules, 2026: Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026, Delhi Gazette Ex. Part IV No. 348, e-Gazette ID SG-DL-E-03122026-278390 (published 3 Dec 2026); rule 1(3): in force on final publication. Registers in rule 50: Forms I, IV, IX, X. egazette.gov.in 278390.pdf sha256 327d2dd2...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "unskilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12600.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13300.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12500.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "unskilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13500.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "15220.71",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "unskilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "16780.74",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "18500.81",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "19425.85",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14155.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "unskilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14990.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "15766.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  }
+ ]
+}

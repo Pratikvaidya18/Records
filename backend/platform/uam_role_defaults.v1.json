@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "note": "Default access-matrix ticks per role. A role with no saved override of its own (PUT /uam/roles) starts from these. Each listed row is ticked on every action. Edit here to change a role's default; an organisation changes it for itself through the access matrix.",
+  "roles": {
+    "karma_operator": {
+      "rows": ["ACT.view", "ACT.rerun", "ACT.chase"]
+    }
+  }
+}

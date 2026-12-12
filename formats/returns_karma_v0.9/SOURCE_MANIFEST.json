@@ -1,0 +1,309 @@
+{
+ "pack": "Karma Returns Pack v0.9 (formats and calendar), owner supplied 2026-10-19; printed pack label \"Karma Returns Pack v1.0 · 2026-10-18\"",
+ "origin": "owner_supplied",
+ "provenance_status": "owner_supplied_unverified",
+ "source_archive_folder": "98d9633b-Karma_Returns_Pack_v0.9_formats_calendar/Returns",
+ "copied": "00_INDEX_Returns_Formats_v1.0.xlsx and 01_Return_Formats/ unchanged, folder structure kept. 03_Calendar_and_Universe is not copied: it is encoded in backend/compliance/returns_pack.v1.json (tools/returns_pack/convert_pack.py).",
+ "files": [
+  {
+   "path": "00_INDEX_Returns_Formats_v1.0.xlsx",
+   "sha256": "79ef994c811eb23459b363cb12f1b0d8a2297d9c213c0ca65b00f1e338769ef5",
+   "size": 29421
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/EPF/Central/C-EPF-VII__Form_VII.xlsx",
+   "sha256": "09d738d814e08c8b35c914ca438fc863da98efeaec1120f19e5a6119ed41a1d1",
+   "size": 20438
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/EPF/Central/C-EPF-VI__Form_VI.xlsx",
+   "sha256": "50ab6ca6ea765ba11fa26ec466549e36f5c24ce5604c8b2299ec4963914ffba0",
+   "size": 22094
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/EPF/Central/C-EPF-V__FORM_V.xlsx",
+   "sha256": "48b22eca8bc667cf343a0073b60bcc58b42118ada2dc7ac6afc0ca01b8f8202a",
+   "size": 20139
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/EPF/Central/K-EPF-ECR1952__ECR_EPFO_portal_file.xlsx",
+   "sha256": "732332b70b19e0a24a91aecaa6f7d24a66689e772b839f008035846b552cc8f7",
+   "size": 20210
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/ESI/Central/K-ESI-MC__Monthly_Contribution_ESIC_portal.xlsx",
+   "sha256": "70d15e8c3d9103baab19c1a8497851a8d7daa533a68d5672f5342285048ba717",
+   "size": 19772
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/Labour_Welfare_Fund/All_LWF_States/K-LWF-STMT__LWF_contribution_statement_Karma.xlsx",
+   "sha256": "1f68f6224a1a091455e24c50618e294ea6ae39372ded19be16a62b24f73694ff",
+   "size": 24383
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/Labour_Welfare_Fund/Delhi/DL-LWF-A__Form_A.xlsx",
+   "sha256": "a2d8f6ed73a6458a8ddeb310b989618d264c2ffc71935c76cf027c50538fd556",
+   "size": 24275
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/POSH_Act_2013/Central/C-POSH-AR__Annual_Report_of_the_Internal_Committee.docx",
+   "sha256": "455337cfb4f8c49663a939f57562d5f76588b475e0450fa0abcc274acc96d3e5",
+   "size": 72668
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/POSH_Act_2013/Central/C-POSH-AR__Annual_Report_of_the_Internal_Committee.xlsx",
+   "sha256": "37d929298ed2228e0a9b849d389100fcbf85c62e38e0c11876cebd4786fe4cb5",
+   "size": 24948
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/Professional_Tax/All_PT_States/K-PT-STMT__PT_working_statement_Karma.xlsx",
+   "sha256": "446a668ac1bfc3073ef7fb4f88002df9a5be0b48539e77ef07ee2a499701e806",
+   "size": 25174
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/Professional_Tax/Punjab/PB-PSDT-6__Form_PSDT_6.xlsx",
+   "sha256": "5860395886b30983006a6982018c4c12c40ce146a0127339633f5c70d4b76570",
+   "size": 24066
+  },
+  {
+   "path": "01_Return_Formats/Continuing_Acts/Shops_and_Establishments/Maharashtra/MH-SE-R__Form_R.xlsx",
+   "sha256": "a778e58e36c25664d28d0cd81944f779f63ffa8218ddb02e5d7023a486c0a410",
+   "size": 26291
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Industrial_Relations_Code_2020/C-IR-XIII__FORM_XIII.docx",
+   "sha256": "84cae69e9632ca0594cc563a384776f51a83fbd71a704495b5f3aded4025337b",
+   "size": 72945
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Industrial_Relations_Code_2020/C-IR-XIII__FORM_XIII.xlsx",
+   "sha256": "e201be1015723087641573fe3365ac65c8faf9be5e95e3dce580e1a05d10d68a",
+   "size": 25591
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Industrial_Relations_Code_2020/C-IR-XIV__FORM_XIV.docx",
+   "sha256": "81240cd0fbb62eaa68c27d999f036de7ef3553bbe60fa29748fd0d7be7fd29f7",
+   "size": 73159
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Industrial_Relations_Code_2020/C-IR-XIV__FORM_XIV.xlsx",
+   "sha256": "06f108ccdaf1b99484d747c5b5d6cadf341eedd61798b0e79d3344c42fc27904",
+   "size": 25969
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/OSH_Code_2020/C-OSH-XVIII__FORM_XVIII.xlsx",
+   "sha256": "58e7b786462cf70016ce91210450232fe636f41b4fc389050be286a54acbac16",
+   "size": 20171
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/OSH_Code_2020/C-OSH-XVII__FORM_XVII.xlsx",
+   "sha256": "92edc9ffdcca6b4e6d409761c07d854bcbc9dfbf96c26e1fddf6f7c706cc6309",
+   "size": 45718
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XVIII__FORM_XVIII.docx",
+   "sha256": "89995fb82a6fee7ec77acfdc7d09325a32b348cd20db897c705dabce05a41bee",
+   "size": 73140
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XVIII__FORM_XVIII.xlsx",
+   "sha256": "cdfd59cd4fe05cb88b7c89a2a7d0cecff47e6b774c4e45818299ff12871c6ce6",
+   "size": 25787
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XVII__FORM_XVII.docx",
+   "sha256": "2563dece083f0f518c34313b45a275250e5d9f6b05825c3110486763ee254ead",
+   "size": 72986
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XVII__FORM_XVII.xlsx",
+   "sha256": "c316afe908a36efc4ebd1a7253e2778c91610f8e1dfec7ea76b6efb93d51a8c3",
+   "size": 25532
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXIII__FORM_XXIII.xlsx",
+   "sha256": "0e6e153b63a0b33fac203f0a2e11d09f5f746a3f5a1092eea74306d3422feef6",
+   "size": 45943
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXI__FORM_XXI.docx",
+   "sha256": "8fc89094c69ff512e30fc79afb66222f68ced3b8cab3fe743357355a9432a6a0",
+   "size": 72744
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXI__FORM_XXI.xlsx",
+   "sha256": "d9c19271300c7229c2a2f6c30486344e327e6a8eb220dd5d2a3303b453da2cfb",
+   "size": 25196
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXVI__FORM_XXVI.xlsx",
+   "sha256": "6f865f46ece49bb3c6f785d273fb4b62cff852fa8111f2baa2ede23d500a2fe6",
+   "size": 27329
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXV__FORM_XXV.docx",
+   "sha256": "60b6591bdb350769c259317ebd87337753295dd6da036b1bd52ce7d635ade9fe",
+   "size": 74278
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XXV__FORM_XXV.xlsx",
+   "sha256": "c920822f54f2c89b7ad6dfb73304148d7d13db10d675548553096afa9c707640",
+   "size": 27552
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XX__FORM_XX.docx",
+   "sha256": "e78a73463c9aba45d7625fdfef459ee5741f1655d5634b86b41e2d317800676b",
+   "size": 72595
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/Central/Social_Security_Code_2020/C-SS-XX__FORM_XX.xlsx",
+   "sha256": "fea9c0a4a45f75ece4f3c4e3c2ceb0bd246a1fddfb3846586ef83e6ddfcdfa03",
+   "size": 24960
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Delhi/Social_Security_Code_2020/DL-SS-XVI-DRAFT__Form_XVI.xlsx",
+   "sha256": "0538cdaf81142cfbf7d2d2bcf0337f637c99fab3d513abc53609899d78eae25f",
+   "size": 27681
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Karnataka/OSH_Code_2020/KA-OSH-XII-DRAFT__FORM_XII.xlsx",
+   "sha256": "6a74501086c7660d549c3694b2d54548b570a757654d4f6b02b3b416ec1b7d4d",
+   "size": 32679
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Karnataka/OSH_Code_2020/KA-OSH-XXVII-DRAFT__FORM_XXVII.xlsx",
+   "sha256": "993f30b3828a92b14df182ac48b2811f7b884a1ae31141d372aade28a9e20ae5",
+   "size": 24581
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Karnataka/OSH_Code_2020/KA-OSH-XXVIII-DRAFT__FORM_XXVIII.xlsx",
+   "sha256": "66f8b1af4e66ac45e8ff2c1489e47668123426ebcae2d43b8203aeb21cd784bc",
+   "size": 25413
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Karnataka/Social_Security_Code_2020/KA-SS-XXVII-DRAFT__FORM_XXVII.xlsx",
+   "sha256": "706c53b4e0b536661ded1cb761e836ad4e6c59c8141b5e20feff7b163ca1fe26",
+   "size": 27737
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Punjab/OSH_Code_2020/PB-OSH-XVIII-DRAFT__Form_XVIII.xlsx",
+   "sha256": "d76f2bd53ef59296ca2efe0e5cdf7029896e6c9534773ca7cc58a957910263c7",
+   "size": 46637
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Tamil_Nadu/Code_on_Wages_2019/TN-COW-VII-DRAFT__FORM_VII.xlsx",
+   "sha256": "e3f4eaaf22ae68beb5ab5ca136377764365000c1bb4ba37576e2b1f108fdf0c3",
+   "size": 26780
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Draft/Tamil_Nadu/OSH_Code_2020/TN-OSH-IX-DRAFT__FORM_IX.xlsx",
+   "sha256": "aa71107179365480499f3795b8d045f78a06d9f461f9ed57f28b5c4cd4e6184c",
+   "size": 35679
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Andhra_Pradesh/OSH_Code_2020/AP-OSH-XIIA__FORM_XII_A.xlsx",
+   "sha256": "9bc703785ffd2084884a73c4bf1451f68825a3ac9a8e962b9aab49b0def53964",
+   "size": 20246
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Andhra_Pradesh/Social_Security_Code_2020/AP-SS-XIII__FORM_XIII.xlsx",
+   "sha256": "42437d16849d60fef895eb059483a1d0dd11117406db6aedc707804ee617cbfc",
+   "size": 34854
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Bihar/Industrial_Relations_Code_2020/BR-IR-TU-IX__FORM_IX.xlsx",
+   "sha256": "cc8bff0dee995e6b624b88db4867e027b398c73b70f0efcc28de39d24189869b",
+   "size": 27251
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Bihar/OSH_Code_2020/BR-OSH-IX__FORM_IX.xlsx",
+   "sha256": "7d1aa5b7ddf861908d63f6410e883bfa083ec6b849a2342cd0dbf940332816d0",
+   "size": 46747
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Bihar/Social_Security_Code_2020/BR-SS-XXII__FORM_XXII.xlsx",
+   "sha256": "ac38741ca7c629d51c32dce9dc766b2980fa77aeba5a5d9ad0554405f0a9881e",
+   "size": 28344
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Bihar/Social_Security_Code_2020/BR-SS-XXVII__FORM_XXVII.xlsx",
+   "sha256": "1f5ede167cd7bbae922c05a3fd0776a93128ea8d6e91c22da9f3f73ef8ef8f3f",
+   "size": 27208
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Gujarat/OSH_Code_2020/GJ-OSH-23__FORM_23.xlsx",
+   "sha256": "8b526b430620b92fc44967de72b5daa30bb92498f05d8e0de35de2d1b4f6cf23",
+   "size": 30572
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Mizoram/OSH_Code_2020/MZ-OSH-XIX__FORM_XIX.xlsx",
+   "sha256": "f6a37650a3a860b671ba19037ac621f9e12b4a26aa00a3208a09f4a9ba305d9e",
+   "size": 32503
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Mizoram/Social_Security_Code_2020/MZ-SS-XXII__FORM_XXII.xlsx",
+   "sha256": "413f8682117090e827cb46dfb8960c6e5b9828c01f4bf92952c2ff18c8460bc0",
+   "size": 27515
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Rajasthan/Industrial_Relations_Code_2020/RJ-IR-VI__Form_VI.xlsx",
+   "sha256": "8e1542184374495c8f3c563042aecfac54a4cc5b2bd80a66cc5e19a75debf106",
+   "size": 28707
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Rajasthan/OSH_Code_2020/RJ-OSH-22__Form_22.xlsx",
+   "sha256": "1b61b5219d7c2d2968f0d455612b28a7686d54f6ac53a1f71c873fe625050fd3",
+   "size": 31575
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Rajasthan/OSH_Code_2020/RJ-OSH-23__Form_23.xlsx",
+   "sha256": "bfb50f9e443d2c97ed7bf8605ff2ed5d13633d462778335d77e215b9b20a110f",
+   "size": 20333
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Uttar_Pradesh/OSH_Code_2020/UP-OSH-17__FORM_17.xlsx",
+   "sha256": "80b8379dd95d546637927769e7bc49b3d467c604efc7d6eaf2836fc6d9edd241",
+   "size": 30207
+  },
+  {
+   "path": "01_Return_Formats/Labour_Codes_from_21-11-2025/State_Final/Uttar_Pradesh/OSH_Code_2020/UP-OSH-18__FORM_18.xlsx",
+   "sha256": "5d288812f3e28c550d8038a8e4d0adf43e5a69a17f11e591d409ed0d4e6633d2",
+   "size": 25295
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/CLRA_1970/C-L-CLRA-XXIV__Form_XXIV.xlsx",
+   "sha256": "4888307c1df236ac023fd5eae86365e04765738a209985237cc5f01ea3ced99f",
+   "size": 25166
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/CLRA_1970/C-L-CLRA-XXV__Form_XXV.xlsx",
+   "sha256": "58e836eeea944a07966f950fb79c1439ca828963c1d7497df20cdb7f0870f312",
+   "size": 25405
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/Factories_Act_1948/TN-FACT-22__FORM_NO_22.xlsx",
+   "sha256": "30f54f66551af0fe0d89c5140c528f19abd4604cbfa40ace05c0586fb43fae4b",
+   "size": 23795
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/ISMW_Act_1979/C-L-ISMW-XXIII__FORM_XXIII.xlsx",
+   "sha256": "8936b2b9fc0937ad552a0c29c6d434ad5ff05bce1557d70e154b0e2104640772",
+   "size": 25907
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/ISMW_Act_1979/C-L-ISMW-XXIV__FORM_XXIV.xlsx",
+   "sha256": "31f5cdc8d19872ef493c214c9a8e4fa6d65dbdd9151ad110bdc319270285401c",
+   "size": 25293
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/Minimum_Wages_Act_1948/C-L-MW-III__FORM_III.xlsx",
+   "sha256": "5cc5417b510a0bec454e2d03043e16e503216078c4bba9654ea870dd703d22d7",
+   "size": 25261
+  },
+  {
+   "path": "01_Return_Formats/Old_Laws_upto_20-11-2025/Payment_of_Bonus_Act_1965/C-L-BONUS-D__FORM_D.xlsx",
+   "sha256": "7debe9271630fa8f625f791a5133a023d721fdbef9174f08d4ac7ceb5216e0ca",
+   "size": 24681
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "version": 1,
+ "note": "Public copy blocks editable in CMS and product labels (ADM01). The defaults are the built-in text; backend/platform/admin_content.go keeps the same keys, kinds and limits (TestContentSchemaMatchesFrontend). Statutory headings, legal notices and rule text are not CMS copy.",
+ "blocks": [
+  {
+   "key": "landing.hero.eyebrow",
+   "label": "Hero eyebrow",
+   "group": "Landing · hero",
+   "kind": "plain",
+   "max": 80,
+   "default": "From everyday files to a reviewable record"
+  },
+  {
+   "key": "landing.hero.title",
+   "label": "Hero title (one line per row, up to 4)",
+   "group": "Landing · hero",
+   "kind": "lines",
+   "max": 160,
+   "default": "Your data.\nThe right records.\nOne guided workflow."
+  },
+  {
+   "key": "landing.hero.sub",
+   "label": "Hero sentence",
+   "group": "Landing · hero",
+   "kind": "rich",
+   "max": 400,
+   "default": "Upload your files, review field mappings and prepare the records supported by your data and applicable requirements."
+  },
+  {
+   "key": "landing.value.1.title",
+   "label": "Value card 1 title",
+   "group": "Landing · value cards",
+   "kind": "plain",
+   "max": 80,
+   "default": "Every state’s printed format"
+  },
+  {
+   "key": "landing.value.1.body",
+   "label": "Value card 1 text",
+   "group": "Landing · value cards",
+   "kind": "rich",
+   "max": 300,
+   "default": "The same wage register has a different form, rule number and column order in each state. Records fills the layout each format in the library prescribes."
+  },
+  {
+   "key": "landing.value.2.title",
+   "label": "Value card 2 title",
+   "group": "Landing · value cards",
+   "kind": "plain",
+   "max": 80,
+   "default": "Missing facts stay visible"
+  },
+  {
+   "key": "landing.value.2.body",
+   "label": "Value card 2 text",
+   "group": "Landing · value cards",
+   "kind": "rich",
+   "max": 300,
+   "default": "Blank cells are reported as not supplied, never read as zero, so gaps show up in your review before an inspection does."
+  },
+  {
+   "key": "landing.value.3.title",
+   "label": "Value card 3 title",
+   "group": "Landing · value cards",
+   "kind": "plain",
+   "max": 80,
+   "default": "One bundle per inspection"
+  },
+  {
+   "key": "landing.value.3.body",
+   "label": "Value card 3 text",
+   "group": "Landing · value cards",
+   "kind": "rich",
+   "max": 300,
+   "default": "A ZIP organised by location, Act and period: the printed-style PDF, an editable XLSX and an index of what is inside."
+  },
+  {
+   "key": "landing.faq.1.q",
+   "label": "Question 1",
+   "group": "Landing · questions",
+   "kind": "plain",
+   "max": 160,
+   "default": "Does Records file returns for me?"
+  },
+  {
+   "key": "landing.faq.1.a",
+   "label": "Answer 1",
+   "group": "Landing · questions",
+   "kind": "rich",
+   "max": 600,
+   "default": "No. Records prepares registers and tracks what you record against each obligation. It does not file anything with an authority; mark an item as filed only after you have filed it."
+  },
+  {
+   "key": "landing.faq.2.q",
+   "label": "Question 2",
+   "group": "Landing · questions",
+   "kind": "plain",
+   "max": 160,
+   "default": "Which Acts and states can it prepare?"
+  },
+  {
+   "key": "landing.faq.2.a",
+   "label": "Answer 2",
+   "group": "Landing · questions",
+   "kind": "rich",
+   "max": 600,
+   "default": "The format library lists every format Records can render, by Act and state, before you sign up. A format in the library is not a statement that your establishment is compliant or that every obligation is covered."
+  },
+  {
+   "key": "landing.faq.3.q",
+   "label": "Question 3",
+   "group": "Landing · questions",
+   "kind": "plain",
+   "max": 160,
+   "default": "Is the output certified?"
+  },
+  {
+   "key": "landing.faq.3.a",
+   "label": "Answer 3",
+   "group": "Landing · questions",
+   "kind": "rich",
+   "max": 600,
+   "default": "No. Outputs are prepared from your data and the formats in the library. Legal certification stays with your compliance reviewer."
+  },
+  {
+   "key": "landing.faq.4.q",
+   "label": "Question 4",
+   "group": "Landing · questions",
+   "kind": "plain",
+   "max": 160,
+   "default": "What data do I need?"
+  },
+  {
+   "key": "landing.faq.4.a",
+   "label": "Answer 4",
+   "group": "Landing · questions",
+   "kind": "rich",
+   "max": 600,
+   "default": "The Records input template: employees, monthly wages, attendance and events in one workbook. Cells you leave blank stay “not supplied”."
+  },
+  {
+   "key": "landing.faq.5.q",
+   "label": "Question 5",
+   "group": "Landing · questions",
+   "kind": "plain",
+   "max": 160,
+   "default": "Can I try it without real data?"
+  },
+  {
+   "key": "landing.faq.5.a",
+   "label": "Answer 5",
+   "group": "Landing · questions",
+   "kind": "rich",
+   "max": 600,
+   "default": "Yes. Create a free account and load the synthetic demo company to see validation and register bundles end to end."
+  },
+  {
+   "key": "help.intro",
+   "label": "Help page introduction",
+   "group": "Help",
+   "kind": "rich",
+   "max": 400,
+   "default": "What Records can do in this build, what it cannot yet do and why, and where to go when a journey is blocked. Help is not a legal opinion."
+  },
+  {
+   "key": "help.notice",
+   "label": "Help page notice (shown only when set)",
+   "group": "Help",
+   "kind": "rich",
+   "max": 400,
+   "default": "",
+   "optional": true
+  }
+ ]
+}

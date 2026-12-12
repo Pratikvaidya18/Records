@@ -1,0 +1,3863 @@
+{
+ "version": "rr-mapping-v1",
+ "provenance": "owner_supplied_unverified",
+ "sources": [
+  {
+   "file": "Registers Returns Engine Complete Repository.xlsx",
+   "sha256": "09e50cb972ca7b172551bccdc5c026f26914f4aefaa5a0d699e48852a145b0e9",
+   "sheets": [
+    "INPUT_SCHEMA",
+    "SYNONYM_DICTIONARY",
+    "RECOGNITION_SCHEMA"
+   ]
+  },
+  {
+   "file": "Validation_Rule_Library.xlsx",
+   "sha256": "030f958d145df960d2c723a749cfe356c1500c01da184812ddff805293f25b9e",
+   "sheets": [
+    "Component_Mapping_Master"
+   ]
+  }
+ ],
+ "note": "Owner reference data, unverified. records_target is the Records crosswalk (workstream B), not owner data.",
+ "input_schema": [
+  {
+   "domain": "Employee",
+   "seq": 1,
+   "field": "emp_code",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "^[A-Za-z0-9_-]+$",
+   "validation_rule": "NOT NULL, UNIQUE per period",
+   "description": "Employee unique identifier",
+   "used_in_registers": "ALL",
+   "used_in_returns": "ALL",
+   "records_target": "employee_code",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 2,
+   "field": "month",
+   "mandatory": true,
+   "data_type": "INT",
+   "format_pattern": "1-12",
+   "validation_rule": "Valid month number",
+   "description": "Payroll month",
+   "used_in_registers": "ALL",
+   "used_in_returns": "ALL",
+   "records_target": null,
+   "crosswalk_note": "Combine with year into the wage period (YYYY-MM): use the Merge transform \"month + year\"."
+  },
+  {
+   "domain": "Employee",
+   "seq": 3,
+   "field": "year",
+   "mandatory": true,
+   "data_type": "INT",
+   "format_pattern": "YYYY",
+   "validation_rule": "Valid year",
+   "description": "Payroll year",
+   "used_in_registers": "ALL",
+   "used_in_returns": "ALL",
+   "records_target": null,
+   "crosswalk_note": "Combine with month into the wage period (YYYY-MM)."
+  },
+  {
+   "domain": "Employee",
+   "seq": 4,
+   "field": "loc_code",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "^[A-Za-z0-9_-]+$",
+   "validation_rule": "Maps to state/city via Derive_State_Location",
+   "description": "Location/site code",
+   "used_in_registers": "ALL",
+   "used_in_returns": "ALL",
+   "records_target": "location_name",
+   "crosswalk_note": "Records identifies a location by its name; the value must match a location in Records."
+  },
+  {
+   "domain": "Employee",
+   "seq": 5,
+   "field": "first_name",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "^[A-Za-z ]+$",
+   "validation_rule": "NOT NULL",
+   "description": "Employee first name",
+   "used_in_registers": "Employment, Muster Roll",
+   "used_in_returns": "PF, ESI",
+   "records_target": null,
+   "crosswalk_note": "Records keeps one full name: merge first and last name with the Merge transform."
+  },
+  {
+   "domain": "Employee",
+   "seq": 6,
+   "field": "sur_name",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "^[A-Za-z ]+$",
+   "validation_rule": "NOT NULL",
+   "description": "Employee surname/last name",
+   "used_in_registers": "Employment, Muster Roll",
+   "used_in_returns": "PF, ESI",
+   "records_target": "surname",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 7,
+   "field": "full_name",
+   "mandatory": true,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED: first_name + sur_name",
+   "description": "Full name",
+   "used_in_registers": "ALL Registers",
+   "used_in_returns": "ALL",
+   "records_target": "name",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 8,
+   "field": "gender",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "M/F/O",
+   "validation_rule": "IN ('M','F','O')",
+   "description": "Gender",
+   "used_in_registers": "Equal Remuneration, Employment",
+   "used_in_returns": "ER Return",
+   "records_target": "gender",
+   "crosswalk_note": "Records accepts M, F or T; use a lookup transform for other codes."
+  },
+  {
+   "domain": "Employee",
+   "seq": 9,
+   "field": "mark_of_identification",
+   "mandatory": false,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Identifying mark (birthmark etc.)",
+   "used_in_registers": "Employment Card",
+   "used_in_returns": "-",
+   "records_target": "identification_marks",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 10,
+   "field": "emp_father_or_spouse_name",
+   "mandatory": true,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL",
+   "description": "Father/Spouse name",
+   "used_in_registers": "Employment, Wage Register",
+   "used_in_returns": "PF, ESI",
+   "records_target": "father_or_spouse",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 11,
+   "field": "nationality",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "Default: Indian",
+   "description": "Nationality",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "IW Return",
+   "records_target": "nationality",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 12,
+   "field": "education_level",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Education qualification",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "-",
+   "records_target": "education_level",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 13,
+   "field": "designation_category",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "-",
+   "validation_rule": "Maps to MW skill category",
+   "description": "Designation/skill category",
+   "used_in_registers": "All Wage/MW Registers",
+   "used_in_returns": "MW Return",
+   "records_target": "designation",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 14,
+   "field": "skill_type",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Skilled/Semi-Skilled/Unskilled/Highly Skilled",
+   "validation_rule": "IN ('Skilled','Semi-Skilled','Unskilled','Highly Skilled')",
+   "description": "Skill classification for MW",
+   "used_in_registers": "MW Registers",
+   "used_in_returns": "MW Return",
+   "records_target": "skill_category",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 15,
+   "field": "emp_type",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Permanent/Temporary/Contract/Casual/Trainee/Apprentice",
+   "validation_rule": "-",
+   "description": "Employment type",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "ALL",
+   "records_target": "nature",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 16,
+   "field": "department",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL",
+   "description": "Department name",
+   "used_in_registers": "Employment, Adult Workers",
+   "used_in_returns": "Factory Return",
+   "records_target": "department",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 17,
+   "field": "nature_of_work",
+   "mandatory": true,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Nature of work/job description",
+   "used_in_registers": "Employment Card, CLRA",
+   "used_in_returns": "CLRA Return",
+   "records_target": "nature_of_work",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 18,
+   "field": "curr_address",
+   "mandatory": true,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL",
+   "description": "Current residential address",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "PF, ESI",
+   "records_target": "address",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 19,
+   "field": "permanent_address",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Permanent address",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "PF",
+   "records_target": "permanent_address",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 20,
+   "field": "dob",
+   "mandatory": true,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": "Age between 15 and 70",
+   "description": "Date of birth",
+   "used_in_registers": "Employment, Adult Workers",
+   "used_in_returns": "PF, ESI",
+   "records_target": "dob",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 21,
+   "field": "age",
+   "mandatory": true,
+   "data_type": "INT",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED from dob",
+   "description": "Current age",
+   "used_in_registers": "Adult Workers, Child Labour",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 22,
+   "field": "completed_15_years",
+   "mandatory": false,
+   "data_type": "BOOLEAN",
+   "format_pattern": "Y/N",
+   "validation_rule": "DERIVED: age >= 15",
+   "description": "Flag for child labour check",
+   "used_in_registers": "Adult Workers Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 23,
+   "field": "doj",
+   "mandatory": true,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": "NOT NULL, <= current date",
+   "description": "Date of joining",
+   "used_in_registers": "Employment, Service Certificate",
+   "used_in_returns": "PF, ESI",
+   "records_target": "doj",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 24,
+   "field": "tenure",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED from doj",
+   "description": "Service tenure in years",
+   "used_in_registers": "Gratuity Register",
+   "used_in_returns": "Gratuity Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 25,
+   "field": "name_of_manager_authorized_representative",
+   "mandatory": false,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Manager/authorized representative",
+   "used_in_registers": "Employment Card",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 26,
+   "field": "emp_status",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Active/Resigned/Terminated/Absconding/Deceased",
+   "validation_rule": "-",
+   "description": "Employment status",
+   "used_in_registers": "ALL",
+   "used_in_returns": "ALL",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 27,
+   "field": "doe_discharge",
+   "mandatory": true,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": "NULL if Active, NOT NULL if Separated",
+   "description": "Date of exit/discharge",
+   "used_in_registers": "Service Certificate",
+   "used_in_returns": "PF, ESI",
+   "records_target": "dol",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 28,
+   "field": "reason_of_exit",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "-",
+   "validation_rule": "Required if doe_discharge NOT NULL",
+   "description": "Reason for exit",
+   "used_in_registers": "Service Certificate",
+   "used_in_returns": "Factory Return",
+   "records_target": "termination_reason",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 29,
+   "field": "pan_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(10)",
+   "format_pattern": "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
+   "validation_rule": "UNIQUE per active employee",
+   "description": "PAN number",
+   "used_in_registers": "-",
+   "used_in_returns": "TDS",
+   "records_target": "pan",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 30,
+   "field": "uan_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(12)",
+   "format_pattern": "^[0-9]{12}$",
+   "validation_rule": "UNIQUE, NOT NULL if PF applicable",
+   "description": "Universal Account Number",
+   "used_in_registers": "PF Register",
+   "used_in_returns": "PF Return",
+   "records_target": "uan",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 31,
+   "field": "pf_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(22)",
+   "format_pattern": "-",
+   "validation_rule": "Format: state/office/est/member",
+   "description": "PF member number",
+   "used_in_registers": "PF Register",
+   "used_in_returns": "PF Return",
+   "records_target": "pf_no",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 32,
+   "field": "esic_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(17)",
+   "format_pattern": "^[0-9]{17}$",
+   "validation_rule": "NOT NULL if ESI applicable",
+   "description": "ESIC IP number",
+   "used_in_registers": "ESI Register",
+   "used_in_returns": "ESI Return",
+   "records_target": "esi_no",
+   "crosswalk_note": "Records accepts the 10-digit IP number."
+  },
+  {
+   "domain": "Employee",
+   "seq": 33,
+   "field": "ins_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Insurance policy number",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 34,
+   "field": "lwf",
+   "mandatory": true,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "LWF account number",
+   "used_in_registers": "-",
+   "used_in_returns": "LWF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 35,
+   "field": "Location_esic_code_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL if ESI applicable",
+   "description": "ESIC sub-code for location",
+   "used_in_registers": "ESI Register",
+   "used_in_returns": "ESI Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 36,
+   "field": "dispensary_name",
+   "mandatory": false,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "ESIC dispensary name",
+   "used_in_registers": "ESI Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 37,
+   "field": "aadhar_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(12)",
+   "format_pattern": "^[0-9]{12}$",
+   "validation_rule": "UNIQUE",
+   "description": "Aadhaar number",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "PF",
+   "records_target": "aadhaar_masked",
+   "crosswalk_note": "Records stores Aadhaar MASKED only (XXXX XXXX 1234); unmasked numbers are rejected."
+  },
+  {
+   "domain": "Employee",
+   "seq": 38,
+   "field": "mobile_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(10)",
+   "format_pattern": "^[6-9][0-9]{9}$",
+   "validation_rule": "-",
+   "description": "Mobile number",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "PF, ESI",
+   "records_target": "mobile",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 39,
+   "field": "salary_bank_name",
+   "mandatory": true,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL",
+   "description": "Salary bank name",
+   "used_in_registers": "Wage Register",
+   "used_in_returns": "-",
+   "records_target": "bank_name",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 40,
+   "field": "salary_bank_acc_no",
+   "mandatory": true,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "NOT NULL, UNIQUE",
+   "description": "Salary bank account number",
+   "used_in_registers": "Wage Register",
+   "used_in_returns": "-",
+   "records_target": "bank_account_masked",
+   "crosswalk_note": "Records stores the account number MASKED only."
+  },
+  {
+   "domain": "Employee",
+   "seq": 41,
+   "field": "ifsc",
+   "mandatory": false,
+   "data_type": "VARCHAR(11)",
+   "format_pattern": "^[A-Z]{4}0[A-Z0-9]{6}$",
+   "validation_rule": "-",
+   "description": "Bank IFSC code",
+   "used_in_registers": "Wage Register",
+   "used_in_returns": "-",
+   "records_target": "bank_ifsc",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 42,
+   "field": "service_book_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Service book number",
+   "used_in_registers": "Service Certificate",
+   "used_in_returns": "-",
+   "records_target": "service_book_no",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 43,
+   "field": "working_hrs_from",
+   "mandatory": true,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": "-",
+   "description": "Working hours start",
+   "used_in_registers": "Hours of Work Register, Adult Workers",
+   "used_in_returns": "Factory Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 44,
+   "field": "working_hrs_to",
+   "mandatory": true,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": "-",
+   "description": "Working hours end",
+   "used_in_registers": "Hours of Work Register, Adult Workers",
+   "used_in_returns": "Factory Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 45,
+   "field": "working_hrs_from_to",
+   "mandatory": true,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED: from + to",
+   "description": "Working hours range",
+   "used_in_registers": "Employment Card",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 46,
+   "field": "interval_for_rest_from",
+   "mandatory": true,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": "-",
+   "description": "Rest interval start",
+   "used_in_registers": "Hours of Work Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 47,
+   "field": "interval_for_rest_to",
+   "mandatory": true,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": "-",
+   "description": "Rest interval end",
+   "used_in_registers": "Hours of Work Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 48,
+   "field": "tot_interval_hrs",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED from rest times",
+   "description": "Total rest interval hours",
+   "used_in_registers": "Hours of Work Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 49,
+   "field": "weekly_off",
+   "mandatory": true,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "Sunday/Monday/etc.",
+   "validation_rule": "-",
+   "description": "Weekly off day",
+   "used_in_registers": "Adult Workers, Muster Roll",
+   "used_in_returns": "Factory Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 50,
+   "field": "nom_name",
+   "mandatory": false,
+   "data_type": "VARCHAR(200)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Nominee name",
+   "used_in_registers": "Employment, PF, Gratuity",
+   "used_in_returns": "PF Return",
+   "records_target": "nominee",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 51,
+   "field": "nom_address",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Nominee address",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 52,
+   "field": "nom_relationship",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Nominee relationship",
+   "used_in_registers": "Employment, PF, Gratuity",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 53,
+   "field": "nom_dob",
+   "mandatory": false,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": "-",
+   "description": "Nominee date of birth",
+   "used_in_registers": "PF, Gratuity",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 54,
+   "field": "nom_share",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": "0-100",
+   "validation_rule": "Sum of all nominees = 100",
+   "description": "Nominee share percentage",
+   "used_in_registers": "PF, Gratuity",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 55,
+   "field": "nom_guard_details",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": "Required if nominee is minor",
+   "description": "Guardian details for minor nominee",
+   "used_in_registers": "PF, Gratuity",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 56,
+   "field": "pf_applicability",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "PF applicable flag",
+   "used_in_registers": "-",
+   "used_in_returns": "PF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 57,
+   "field": "pension_applicability",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "EPS applicable flag",
+   "used_in_registers": "-",
+   "used_in_returns": "PF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 58,
+   "field": "international_employee",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "International worker flag",
+   "used_in_registers": "IW Register",
+   "used_in_returns": "IW Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 59,
+   "field": "country_of_origin",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "Required if international_employee=Y",
+   "description": "Country of origin",
+   "used_in_registers": "IW Register",
+   "used_in_returns": "IW Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 60,
+   "field": "lwf_applicability",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "LWF applicable flag",
+   "used_in_registers": "-",
+   "used_in_returns": "LWF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 61,
+   "field": "state",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "DERIVED from loc_code mapping",
+   "description": "Work state",
+   "used_in_registers": "ALL state-specific",
+   "used_in_returns": "ALL",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 62,
+   "field": "relationship_with_member",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Relationship with PF member",
+   "used_in_registers": "PF Register",
+   "used_in_returns": "PF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 63,
+   "field": "pf_joindate",
+   "mandatory": true,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": "-",
+   "description": "PF joining date",
+   "used_in_registers": "PF Register",
+   "used_in_returns": "PF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 64,
+   "field": "disability",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "Disability flag (PwD)",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "PF Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 65,
+   "field": "employee_category",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Employee category/grade",
+   "used_in_registers": "Employment Register",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 66,
+   "field": "lop_days",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Loss of pay days",
+   "used_in_registers": "Wage Register, Muster Roll",
+   "used_in_returns": "-",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 67,
+   "field": "esic_applicability",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": "-",
+   "description": "ESIC applicable flag",
+   "used_in_registers": "ESI Register",
+   "used_in_returns": "ESI Return",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Employee",
+   "seq": 68,
+   "field": "lin_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": "-",
+   "description": "Labour Identification Number (LIN)",
+   "used_in_registers": "-",
+   "used_in_returns": "Shram Suvidha Portal",
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 1,
+   "field": "emp_code",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "FK to Employee",
+   "validation_rule": null,
+   "description": "Employee join key",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "employee_code",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 2,
+   "field": "total_days_worked",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": "0-31",
+   "validation_rule": null,
+   "description": "Total days physically worked",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "days_worked",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 3,
+   "field": "trans_id",
+   "mandatory": false,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Transaction ID",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "payment_ref",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 4,
+   "field": "date_of_pay",
+   "mandatory": true,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": null,
+   "description": "Actual payment date",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "payment_date",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 5,
+   "field": "pay_days",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": "0-31",
+   "validation_rule": null,
+   "description": "Paid days in month",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "days_payable",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 6,
+   "field": "minimum_rates_of_wages_payable",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Applicable minimum wage rate",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 7,
+   "field": "actual_rates_of_wages_payable",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Actual wage rate paid",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "rate_of_wages",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 8,
+   "field": "basic",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Basic pay component",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_basic",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 9,
+   "field": "da",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Dearness Allowance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_da",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 10,
+   "field": "hra",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "House Rent Allowance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_hra",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 11,
+   "field": "conveyance_travelling_allowance",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Conveyance/Travel allowance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_conveyance",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 12,
+   "field": "special_allowance",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Special allowance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_special",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 13,
+   "field": "other_allowance",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Other allowances combined",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_other_allowance",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 14,
+   "field": "overtime_paid",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Overtime amount paid",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_ot_wages",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 15,
+   "field": "overtime_hours_worked",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "OT hours worked",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "ot_hours",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 16,
+   "field": "leave_encashment_paid",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Leave encashment amount",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_leave_encashment",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 17,
+   "field": "gross_earning",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Gross earnings total",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "gross",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 18,
+   "field": "income_tax",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "TDS deduction",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_tds",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 19,
+   "field": "provident_fund",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "PF employee deduction",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_pf",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 20,
+   "field": "esic",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "ESI employee deduction",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_esi",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 21,
+   "field": "pt",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Professional tax deduction",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_pt",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 22,
+   "field": "lwd_fund",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "LWF employee deduction",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_lwf",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 23,
+   "field": "fines",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Fines deducted",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "deduct_fines",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 24,
+   "field": "loan_emi",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Loan EMI recovery",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 25,
+   "field": "total_ded",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Total deductions",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "total_deductions",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 26,
+   "field": "net_wages_paid_salary",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Net pay / take home",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "net_paid",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 27,
+   "field": "statutory_bonus",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Statutory bonus paid",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "earn_bonus",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 28,
+   "field": "amt_of_rcvry",
+   "mandatory": false,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Damage/loss recovery amount",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 29,
+   "field": "date_of_damage_loss",
+   "mandatory": false,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": null,
+   "description": "Date of damage/loss event",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Earnings",
+   "seq": 30,
+   "field": "whether_show_cause_issued",
+   "mandatory": false,
+   "data_type": "ENUM",
+   "format_pattern": "Y/N",
+   "validation_rule": null,
+   "description": "Show cause issued flag",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 1,
+   "field": "emp_code",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "FK to Employee",
+   "validation_rule": null,
+   "description": "Employee join key",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "employee_code",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 2,
+   "field": "day_1 to day_31",
+   "mandatory": true,
+   "data_type": "ENUM",
+   "format_pattern": "P/A/WO/H/L/HD/OT/CL/SL/EL/ML",
+   "validation_rule": null,
+   "description": "Daily attendance status codes",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "d1..d31",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 3,
+   "field": "total_wo",
+   "mandatory": true,
+   "data_type": "INT",
+   "format_pattern": "0-5",
+   "validation_rule": null,
+   "description": "Total weekly offs in month",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "weekly_offs",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 4,
+   "field": "total_ml",
+   "mandatory": false,
+   "data_type": "INT",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Total maternity leave days",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "leave_ml",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 5,
+   "field": "el_pl_hl_opening_bal",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Earned/Privilege leave opening balance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "leave_opening",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 6,
+   "field": "el_pl_hl_credit",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "EL credited this month",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "leave_earned",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 7,
+   "field": "el_pl_hl_count_availed",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "EL availed this month",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "leave_el",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 8,
+   "field": "el_pl_hl_closing_bal",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "EL closing balance",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "leave_closing",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 9,
+   "field": "cl_opening_bal to cl_closing_bal",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Casual Leave open/credit/availed/close",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 10,
+   "field": "sl_opening_bal to sl_closing_bal",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Sick Leave open/credit/availed/close",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 11,
+   "field": "festival_opening_bal to festival_closing_bal",
+   "mandatory": true,
+   "data_type": "DECIMAL",
+   "format_pattern": ">=0",
+   "validation_rule": null,
+   "description": "Festival Leave open/credit/availed/close",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 12,
+   "field": "total_worked_days_mnth",
+   "mandatory": true,
+   "data_type": "INT",
+   "format_pattern": "0-31",
+   "validation_rule": null,
+   "description": "Total worked days in month",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "days_worked",
+   "crosswalk_note": "Same Records field as total_days_worked."
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 13,
+   "field": "ot_dates",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "comma-separated dates",
+   "validation_rule": null,
+   "description": "Dates on which OT was worked",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "ot_dates",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 14,
+   "field": "Maternity fields (103-116)",
+   "mandatory": false,
+   "data_type": "Various",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "MB Act fields: notice, DOB child, advance, etc.",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Attendance/Leave",
+   "seq": 15,
+   "field": "Leave date ranges (117-126)",
+   "mandatory": false,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": null,
+   "description": "From/To dates for each leave type",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 1,
+   "field": "emp_code",
+   "mandatory": true,
+   "data_type": "VARCHAR(50)",
+   "format_pattern": "FK to Employee",
+   "validation_rule": null,
+   "description": "Employee join key",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "employee_code",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 2,
+   "field": "Acd_notice_dt",
+   "mandatory": false,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": null,
+   "description": "Accident notice date",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_notice_date",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 3,
+   "field": "Acd_notice_tm",
+   "mandatory": false,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": null,
+   "description": "Accident notice time",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_notice_time",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 4,
+   "field": "Acd_injd_name_add",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Injured person name & address",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 5,
+   "field": "Acd_sex",
+   "mandatory": false,
+   "data_type": "ENUM",
+   "format_pattern": "M/F/O",
+   "validation_rule": null,
+   "description": "Injured person gender",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 6,
+   "field": "Acd_injd_age",
+   "mandatory": false,
+   "data_type": "INT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Injured person age",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 7,
+   "field": "Acd_ins_no",
+   "mandatory": false,
+   "data_type": "VARCHAR(20)",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Insurance number",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 8,
+   "field": "Acd_sft_dept_occ",
+   "mandatory": false,
+   "data_type": "VARCHAR(100)",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Shift/Department/Occupation",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_shift",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 9,
+   "field": "Acd_inj_dt",
+   "mandatory": false,
+   "data_type": "DATE",
+   "format_pattern": "YYYY-MM-DD",
+   "validation_rule": null,
+   "description": "Injury date",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_date",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 10,
+   "field": "Acd_inj_tm",
+   "mandatory": false,
+   "data_type": "TIME",
+   "format_pattern": "HH:MM",
+   "validation_rule": null,
+   "description": "Injury time",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_time",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 11,
+   "field": "Acd_inj_place",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Place of injury",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_place",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 12,
+   "field": "Acd_inj_cause",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Cause of injury",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_cause",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 13,
+   "field": "Acd_inj_nature",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Nature of injury",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_nature",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 14,
+   "field": "Acd_inj_cause_det",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Detailed cause description",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_activity",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 15,
+   "field": "Acd_notice_nam_occ_sign",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Notice given by: name, occupation, signature",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_notice_by",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 16,
+   "field": "Acd_nam_degn_ent",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Name & designation of authority",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 17,
+   "field": "Acd_nam_add_occ_wit",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Witness name, address, occupation",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": "acc_witnesses",
+   "crosswalk_note": null
+  },
+  {
+   "domain": "Accident",
+   "seq": 18,
+   "field": "Acd_remarks",
+   "mandatory": false,
+   "data_type": "TEXT",
+   "format_pattern": "-",
+   "validation_rule": null,
+   "description": "Additional remarks",
+   "used_in_registers": null,
+   "used_in_returns": null,
+   "records_target": null,
+   "crosswalk_note": null
+  }
+ ],
+ "synonyms": [
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Employee Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Employee ID",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Emp No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Employee Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Staff ID",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Badge Number",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Worker ID",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Personnel No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "EmpCode",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "emp_code",
+   "synonym_header": "Emp ID",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "employee_code"
+  },
+  {
+   "canonical_field": "first_name",
+   "synonym_header": "First Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": null
+  },
+  {
+   "canonical_field": "first_name",
+   "synonym_header": "Given Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": null
+  },
+  {
+   "canonical_field": "sur_name",
+   "synonym_header": "Last Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "surname"
+  },
+  {
+   "canonical_field": "sur_name",
+   "synonym_header": "Surname",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "surname"
+  },
+  {
+   "canonical_field": "sur_name",
+   "synonym_header": "Family Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "surname"
+  },
+  {
+   "canonical_field": "full_name",
+   "synonym_header": "Employee Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "name"
+  },
+  {
+   "canonical_field": "full_name",
+   "synonym_header": "Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "name"
+  },
+  {
+   "canonical_field": "full_name",
+   "synonym_header": "Worker Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "name"
+  },
+  {
+   "canonical_field": "full_name",
+   "synonym_header": "Staff Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "name"
+  },
+  {
+   "canonical_field": "gender",
+   "synonym_header": "Gender",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gender"
+  },
+  {
+   "canonical_field": "gender",
+   "synonym_header": "Sex",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gender"
+  },
+  {
+   "canonical_field": "gender",
+   "synonym_header": "M/F",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "gender"
+  },
+  {
+   "canonical_field": "emp_father_or_spouse_name",
+   "synonym_header": "Father Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "father_or_spouse"
+  },
+  {
+   "canonical_field": "emp_father_or_spouse_name",
+   "synonym_header": "Father/Spouse Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "father_or_spouse"
+  },
+  {
+   "canonical_field": "emp_father_or_spouse_name",
+   "synonym_header": "Father's Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "father_or_spouse"
+  },
+  {
+   "canonical_field": "emp_father_or_spouse_name",
+   "synonym_header": "Guardian Name",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "father_or_spouse"
+  },
+  {
+   "canonical_field": "dob",
+   "synonym_header": "Date of Birth",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dob"
+  },
+  {
+   "canonical_field": "dob",
+   "synonym_header": "DOB",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dob"
+  },
+  {
+   "canonical_field": "dob",
+   "synonym_header": "Birth Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dob"
+  },
+  {
+   "canonical_field": "doj",
+   "synonym_header": "Date of Joining",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "doj"
+  },
+  {
+   "canonical_field": "doj",
+   "synonym_header": "DOJ",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "doj"
+  },
+  {
+   "canonical_field": "doj",
+   "synonym_header": "Joining Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "doj"
+  },
+  {
+   "canonical_field": "doj",
+   "synonym_header": "Start Date",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "doj"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "Date of Exit",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "DOE",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "Leaving Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "Resignation Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "Termination Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "doe_discharge",
+   "synonym_header": "Last Working Date",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "dol"
+  },
+  {
+   "canonical_field": "designation_category",
+   "synonym_header": "Designation",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "designation"
+  },
+  {
+   "canonical_field": "designation_category",
+   "synonym_header": "Job Title",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "designation"
+  },
+  {
+   "canonical_field": "designation_category",
+   "synonym_header": "Position",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "designation"
+  },
+  {
+   "canonical_field": "designation_category",
+   "synonym_header": "Grade",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "designation"
+  },
+  {
+   "canonical_field": "department",
+   "synonym_header": "Department",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "department"
+  },
+  {
+   "canonical_field": "department",
+   "synonym_header": "Dept",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "department"
+  },
+  {
+   "canonical_field": "department",
+   "synonym_header": "Division",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "department"
+  },
+  {
+   "canonical_field": "department",
+   "synonym_header": "Business Unit",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "department"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Location Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Site Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Branch Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Office Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Plant Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "loc_code",
+   "synonym_header": "Unit Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "location_name"
+  },
+  {
+   "canonical_field": "pan_no",
+   "synonym_header": "PAN",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pan"
+  },
+  {
+   "canonical_field": "pan_no",
+   "synonym_header": "PAN No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pan"
+  },
+  {
+   "canonical_field": "pan_no",
+   "synonym_header": "PAN Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pan"
+  },
+  {
+   "canonical_field": "uan_no",
+   "synonym_header": "UAN",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "uan"
+  },
+  {
+   "canonical_field": "uan_no",
+   "synonym_header": "UAN No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "uan"
+  },
+  {
+   "canonical_field": "uan_no",
+   "synonym_header": "Universal Account Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "uan"
+  },
+  {
+   "canonical_field": "pf_no",
+   "synonym_header": "PF No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pf_no"
+  },
+  {
+   "canonical_field": "pf_no",
+   "synonym_header": "PF Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pf_no"
+  },
+  {
+   "canonical_field": "pf_no",
+   "synonym_header": "PF Account",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pf_no"
+  },
+  {
+   "canonical_field": "pf_no",
+   "synonym_header": "Provident Fund No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "pf_no"
+  },
+  {
+   "canonical_field": "esic_no",
+   "synonym_header": "ESIC No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "esi_no"
+  },
+  {
+   "canonical_field": "esic_no",
+   "synonym_header": "ESI No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "esi_no"
+  },
+  {
+   "canonical_field": "esic_no",
+   "synonym_header": "IP Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "esi_no"
+  },
+  {
+   "canonical_field": "esic_no",
+   "synonym_header": "Insurance Number",
+   "domain": "EMPLOYEE",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "esi_no"
+  },
+  {
+   "canonical_field": "aadhar_no",
+   "synonym_header": "Aadhaar",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "aadhaar_masked"
+  },
+  {
+   "canonical_field": "aadhar_no",
+   "synonym_header": "Aadhar",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "aadhaar_masked"
+  },
+  {
+   "canonical_field": "aadhar_no",
+   "synonym_header": "Aadhaar No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "aadhaar_masked"
+  },
+  {
+   "canonical_field": "curr_address",
+   "synonym_header": "Address",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "address"
+  },
+  {
+   "canonical_field": "curr_address",
+   "synonym_header": "Current Address",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "address"
+  },
+  {
+   "canonical_field": "curr_address",
+   "synonym_header": "Residential Address",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "address"
+  },
+  {
+   "canonical_field": "permanent_address",
+   "synonym_header": "Permanent Address",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "permanent_address"
+  },
+  {
+   "canonical_field": "salary_bank_name",
+   "synonym_header": "Bank Name",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_name"
+  },
+  {
+   "canonical_field": "salary_bank_name",
+   "synonym_header": "Salary Bank",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_name"
+  },
+  {
+   "canonical_field": "salary_bank_acc_no",
+   "synonym_header": "Bank Account No",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_account_masked"
+  },
+  {
+   "canonical_field": "salary_bank_acc_no",
+   "synonym_header": "Account Number",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_account_masked"
+  },
+  {
+   "canonical_field": "salary_bank_acc_no",
+   "synonym_header": "Bank A/C",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_account_masked"
+  },
+  {
+   "canonical_field": "ifsc",
+   "synonym_header": "IFSC",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_ifsc"
+  },
+  {
+   "canonical_field": "ifsc",
+   "synonym_header": "IFSC Code",
+   "domain": "EMPLOYEE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "bank_ifsc"
+  },
+  {
+   "canonical_field": "basic",
+   "synonym_header": "Basic",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_basic"
+  },
+  {
+   "canonical_field": "basic",
+   "synonym_header": "Basic Pay",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_basic"
+  },
+  {
+   "canonical_field": "basic",
+   "synonym_header": "Basic Salary",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_basic"
+  },
+  {
+   "canonical_field": "basic",
+   "synonym_header": "Basic Wages",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_basic"
+  },
+  {
+   "canonical_field": "da",
+   "synonym_header": "DA",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_da"
+  },
+  {
+   "canonical_field": "da",
+   "synonym_header": "Dearness Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_da"
+  },
+  {
+   "canonical_field": "da",
+   "synonym_header": "D.A.",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_da"
+  },
+  {
+   "canonical_field": "hra",
+   "synonym_header": "HRA",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_hra"
+  },
+  {
+   "canonical_field": "hra",
+   "synonym_header": "House Rent Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_hra"
+  },
+  {
+   "canonical_field": "hra",
+   "synonym_header": "H.R.A.",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_hra"
+  },
+  {
+   "canonical_field": "gross_earning",
+   "synonym_header": "Gross",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gross"
+  },
+  {
+   "canonical_field": "gross_earning",
+   "synonym_header": "Gross Salary",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gross"
+  },
+  {
+   "canonical_field": "gross_earning",
+   "synonym_header": "Gross Earnings",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gross"
+  },
+  {
+   "canonical_field": "gross_earning",
+   "synonym_header": "Gross Pay",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gross"
+  },
+  {
+   "canonical_field": "gross_earning",
+   "synonym_header": "Total Earnings",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "gross"
+  },
+  {
+   "canonical_field": "net_wages_paid_salary",
+   "synonym_header": "Net Pay",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "net_paid"
+  },
+  {
+   "canonical_field": "net_wages_paid_salary",
+   "synonym_header": "Net Salary",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "net_paid"
+  },
+  {
+   "canonical_field": "net_wages_paid_salary",
+   "synonym_header": "Take Home",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "net_paid"
+  },
+  {
+   "canonical_field": "net_wages_paid_salary",
+   "synonym_header": "Net Amount",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "net_paid"
+  },
+  {
+   "canonical_field": "net_wages_paid_salary",
+   "synonym_header": "In Hand",
+   "domain": "PAYROLL",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "net_paid"
+  },
+  {
+   "canonical_field": "provident_fund",
+   "synonym_header": "PF Deduction",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pf"
+  },
+  {
+   "canonical_field": "provident_fund",
+   "synonym_header": "Employee PF",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pf"
+  },
+  {
+   "canonical_field": "provident_fund",
+   "synonym_header": "PF Employee",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pf"
+  },
+  {
+   "canonical_field": "provident_fund",
+   "synonym_header": "EPF",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pf"
+  },
+  {
+   "canonical_field": "esic",
+   "synonym_header": "ESI Deduction",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_esi"
+  },
+  {
+   "canonical_field": "esic",
+   "synonym_header": "Employee ESI",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_esi"
+  },
+  {
+   "canonical_field": "esic",
+   "synonym_header": "ESIC",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_esi"
+  },
+  {
+   "canonical_field": "pt",
+   "synonym_header": "Professional Tax",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pt"
+  },
+  {
+   "canonical_field": "pt",
+   "synonym_header": "PT",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pt"
+  },
+  {
+   "canonical_field": "pt",
+   "synonym_header": "Prof Tax",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_pt"
+  },
+  {
+   "canonical_field": "income_tax",
+   "synonym_header": "TDS",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_tds"
+  },
+  {
+   "canonical_field": "income_tax",
+   "synonym_header": "Income Tax",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_tds"
+  },
+  {
+   "canonical_field": "income_tax",
+   "synonym_header": "Tax Deducted",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_tds"
+  },
+  {
+   "canonical_field": "total_ded",
+   "synonym_header": "Total Deductions",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "total_deductions"
+  },
+  {
+   "canonical_field": "total_ded",
+   "synonym_header": "Total Ded",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "total_deductions"
+  },
+  {
+   "canonical_field": "total_ded",
+   "synonym_header": "Deduction Total",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "total_deductions"
+  },
+  {
+   "canonical_field": "overtime_paid",
+   "synonym_header": "OT Amount",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_ot_wages"
+  },
+  {
+   "canonical_field": "overtime_paid",
+   "synonym_header": "Overtime",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_ot_wages"
+  },
+  {
+   "canonical_field": "overtime_paid",
+   "synonym_header": "OT Pay",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_ot_wages"
+  },
+  {
+   "canonical_field": "overtime_hours_worked",
+   "synonym_header": "OT Hours",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "ot_hours"
+  },
+  {
+   "canonical_field": "overtime_hours_worked",
+   "synonym_header": "Overtime Hours",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "ot_hours"
+  },
+  {
+   "canonical_field": "pay_days",
+   "synonym_header": "Paid Days",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_payable"
+  },
+  {
+   "canonical_field": "pay_days",
+   "synonym_header": "Payable Days",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_payable"
+  },
+  {
+   "canonical_field": "pay_days",
+   "synonym_header": "Working Days",
+   "domain": "PAYROLL",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "days_payable"
+  },
+  {
+   "canonical_field": "total_days_worked",
+   "synonym_header": "Days Worked",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_worked"
+  },
+  {
+   "canonical_field": "total_days_worked",
+   "synonym_header": "Present Days",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_worked"
+  },
+  {
+   "canonical_field": "date_of_pay",
+   "synonym_header": "Payment Date",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "payment_date"
+  },
+  {
+   "canonical_field": "date_of_pay",
+   "synonym_header": "Pay Date",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "payment_date"
+  },
+  {
+   "canonical_field": "date_of_pay",
+   "synonym_header": "Salary Date",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "payment_date"
+  },
+  {
+   "canonical_field": "statutory_bonus",
+   "synonym_header": "Bonus",
+   "domain": "PAYROLL",
+   "confidence": "MEDIUM",
+   "notes": null,
+   "records_target": "earn_bonus"
+  },
+  {
+   "canonical_field": "statutory_bonus",
+   "synonym_header": "Statutory Bonus",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_bonus"
+  },
+  {
+   "canonical_field": "leave_encashment_paid",
+   "synonym_header": "Leave Encashment",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_leave_encashment"
+  },
+  {
+   "canonical_field": "special_allowance",
+   "synonym_header": "Special Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_special"
+  },
+  {
+   "canonical_field": "special_allowance",
+   "synonym_header": "Spl Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_special"
+  },
+  {
+   "canonical_field": "conveyance_travelling_allowance",
+   "synonym_header": "Conveyance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_conveyance"
+  },
+  {
+   "canonical_field": "conveyance_travelling_allowance",
+   "synonym_header": "Travel Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_conveyance"
+  },
+  {
+   "canonical_field": "medical_allowance",
+   "synonym_header": "Medical Allowance",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "earn_medical_allowance"
+  },
+  {
+   "canonical_field": "fines",
+   "synonym_header": "Fine",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_fines"
+  },
+  {
+   "canonical_field": "fines",
+   "synonym_header": "Fines Deducted",
+   "domain": "PAYROLL",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "deduct_fines"
+  },
+  {
+   "canonical_field": "total_worked_days_mnth",
+   "synonym_header": "Total Present",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_worked"
+  },
+  {
+   "canonical_field": "total_worked_days_mnth",
+   "synonym_header": "Days Present",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "days_worked"
+  },
+  {
+   "canonical_field": "total_wo",
+   "synonym_header": "Weekly Off",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "weekly_offs"
+  },
+  {
+   "canonical_field": "total_wo",
+   "synonym_header": "WO Days",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "weekly_offs"
+  },
+  {
+   "canonical_field": "el_pl_hl_count_availed",
+   "synonym_header": "EL Availed",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_el"
+  },
+  {
+   "canonical_field": "el_pl_hl_count_availed",
+   "synonym_header": "Privilege Leave",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_el"
+  },
+  {
+   "canonical_field": "cl_count_availed",
+   "synonym_header": "CL Availed",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_cl"
+  },
+  {
+   "canonical_field": "cl_count_availed",
+   "synonym_header": "Casual Leave",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_cl"
+  },
+  {
+   "canonical_field": "sl_count_availed",
+   "synonym_header": "SL Availed",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_sl"
+  },
+  {
+   "canonical_field": "sl_count_availed",
+   "synonym_header": "Sick Leave",
+   "domain": "ATTENDANCE",
+   "confidence": "HIGH",
+   "notes": null,
+   "records_target": "leave_sl"
+  }
+ ],
+ "recognition": [
+  {
+   "id": "REC-001",
+   "act_category": "MW",
+   "register_type": "Wage Register",
+   "keywords": [
+    "minimum wages",
+    "wage register",
+    "register of wages"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "Days Worked",
+    "Basic Wages",
+    "DA",
+    "Gross Wages",
+    "Deductions",
+    "Net Wages",
+    "Signature"
+   ],
+   "optional": [
+    "HRA",
+    "OT Wages",
+    "ESI",
+    "PF",
+    "Professional Tax",
+    "TDS"
+   ],
+   "min_column_match_pct": 70.0,
+   "confidence_threshold": 0.75,
+   "header_row_expected": "5",
+   "notes": "Wage register is the most common upload. Maharashtra uses Form II (combined muster+wages)"
+  },
+  {
+   "id": "REC-002",
+   "act_category": "MW",
+   "register_type": "Muster Roll",
+   "keywords": [
+    "minimum wages",
+    "muster roll",
+    "attendance register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "Total Days Worked"
+   ],
+   "optional": [
+    "Token No",
+    "OT Hours",
+    "Father's Name"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": "Day columns 1-31 are the key fingerprint. Maharashtra Form II combines muster+wages"
+  },
+  {
+   "id": "REC-003",
+   "act_category": "MW",
+   "register_type": "Register of Fines",
+   "keywords": [
+    "minimum wages",
+    "register of fines",
+    "fine register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Act or Omission",
+    "Date",
+    "Amount of Fine",
+    "Realized"
+   ],
+   "optional": [
+    "Father's Name",
+    "Offence",
+    "Shown Cause"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-004",
+   "act_category": "MW",
+   "register_type": "Overtime Register",
+   "keywords": [
+    "minimum wages",
+    "overtime",
+    "ot register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Date",
+    "Normal Hours",
+    "OT Hours",
+    "OT Rate",
+    "OT Wages"
+   ],
+   "optional": [
+    "Designation",
+    "Spread Over",
+    "Ordinary Rate"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-005",
+   "act_category": "CLRA",
+   "register_type": "Register of Persons Employed",
+   "keywords": [
+    "contract labour",
+    "register of persons",
+    "employees"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "DOB",
+    "Sex",
+    "Address",
+    "Nature of Employment",
+    "Date of Commencement"
+   ],
+   "optional": [
+    "Father's Name",
+    "Designation",
+    "Signature",
+    "PF No",
+    "ESI No"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.75,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-006",
+   "act_category": "CLRA",
+   "register_type": "Muster Roll",
+   "keywords": [
+    "contract labour",
+    "muster roll",
+    "attendance"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "1",
+    "2",
+    "3",
+    "Total Days Worked"
+   ],
+   "optional": [
+    "Token No",
+    "OT Hours"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-007",
+   "act_category": "CLRA",
+   "register_type": "Wage Register",
+   "keywords": [
+    "contract labour",
+    "wage register",
+    "wages"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Days Worked",
+    "Basic",
+    "DA",
+    "Gross",
+    "PF",
+    "ESI",
+    "Net Wages",
+    "Signature"
+   ],
+   "optional": [
+    "OT Wages",
+    "Fines",
+    "Advance",
+    "Date of Payment"
+   ],
+   "min_column_match_pct": 70.0,
+   "confidence_threshold": 0.75,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-008",
+   "act_category": "CLRA",
+   "register_type": "Register of Contractors",
+   "keywords": [
+    "contract labour",
+    "register of contractors",
+    "contractor"
+   ],
+   "required": [
+    "SN",
+    "Contractor Name",
+    "Address",
+    "Nature of Work",
+    "License No",
+    "Max Workers"
+   ],
+   "optional": [
+    "PF Code",
+    "ESI Code",
+    "Contract Period"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": "Principal Employer maintains this. Key for CLRA audit."
+  },
+  {
+   "id": "REC-009",
+   "act_category": "S&E",
+   "register_type": "Wage/Muster Register",
+   "keywords": [
+    "shops establishments",
+    "wage register",
+    "muster roll"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "1",
+    "2",
+    "3",
+    "Total Days",
+    "Basic",
+    "Gross",
+    "Net Wages"
+   ],
+   "optional": [
+    "DA",
+    "HRA",
+    "PF",
+    "ESI",
+    "PT",
+    "LWF",
+    "TDS"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-010",
+   "act_category": "S&E",
+   "register_type": "Register of Employees",
+   "keywords": [
+    "shops establishments",
+    "register of employees",
+    "employment"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "DOB",
+    "Sex",
+    "Address",
+    "Designation",
+    "Date of Joining"
+   ],
+   "optional": [
+    "PF No",
+    "ESI No",
+    "UAN",
+    "Aadhaar"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-011",
+   "act_category": "S&E",
+   "register_type": "Leave Register",
+   "keywords": [
+    "shops establishments",
+    "leave register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Leave Type",
+    "From Date",
+    "To Date",
+    "Days",
+    "Balance"
+   ],
+   "optional": [
+    "CL",
+    "SL",
+    "EL",
+    "Sanctioned By"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.65,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-012",
+   "act_category": "Factories",
+   "register_type": "Muster Roll cum Wages",
+   "keywords": [
+    "factories act",
+    "muster roll",
+    "wage register",
+    "factory"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Ticket No",
+    "Department",
+    "Designation",
+    "1",
+    "2",
+    "3",
+    "Total Days",
+    "Basic",
+    "Gross",
+    "Net",
+    "Signature"
+   ],
+   "optional": [
+    "DA",
+    "HRA",
+    "PF",
+    "ESI",
+    "PT",
+    "OT Wages",
+    "Skill"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.75,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-013",
+   "act_category": "Factories",
+   "register_type": "Register of Adult Workers",
+   "keywords": [
+    "factories",
+    "adult workers",
+    "register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "DOB",
+    "Age",
+    "Sex",
+    "Nature of Work",
+    "Working Hours",
+    "Rest Interval",
+    "Weekly Off"
+   ],
+   "optional": [
+    "Department",
+    "Group",
+    "Relay",
+    "Shift"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-014",
+   "act_category": "Factories",
+   "register_type": "Accident Register",
+   "keywords": [
+    "factories",
+    "accident",
+    "dangerous occurrence"
+   ],
+   "required": [
+    "SN",
+    "Date",
+    "Time",
+    "Name of Injured",
+    "Nature of Injury",
+    "Cause",
+    "Days Lost"
+   ],
+   "optional": [
+    "Body Part",
+    "First Aid",
+    "Hospital",
+    "Compensation",
+    "Inspector Notified"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-015",
+   "act_category": "Factories",
+   "register_type": "Leave with Wages",
+   "keywords": [
+    "factories",
+    "leave with wages",
+    "earned leave"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Date of Joining",
+    "Days Worked",
+    "EL Earned",
+    "EL Availed",
+    "Balance"
+   ],
+   "optional": [
+    "Wages for Leave",
+    "Encashment"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.65,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-016",
+   "act_category": "Factories",
+   "register_type": "Overtime Register",
+   "keywords": [
+    "factories",
+    "overtime",
+    "factory ot"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Date",
+    "Normal Hours",
+    "OT Hours",
+    "OT Rate",
+    "OT Wages"
+   ],
+   "optional": [
+    "Authorization",
+    "Department"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-017",
+   "act_category": "BOCW",
+   "register_type": "Register of Building Workers",
+   "keywords": [
+    "bocw",
+    "building workers",
+    "construction worker"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "DOB",
+    "Sex",
+    "Address",
+    "Skill Category",
+    "Nature of Work",
+    "BOCW Card"
+   ],
+   "optional": [
+    "Nominee",
+    "PF No",
+    "ESI No",
+    "Wage Rate"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-018",
+   "act_category": "BOCW",
+   "register_type": "Muster Roll cum Wages",
+   "keywords": [
+    "bocw",
+    "muster roll",
+    "construction wages"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "1",
+    "2",
+    "3",
+    "Total Days",
+    "Basic",
+    "Gross",
+    "Net Wages"
+   ],
+   "optional": [
+    "DA",
+    "OT",
+    "PF",
+    "ESI",
+    "Welfare Cess"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-019",
+   "act_category": "ISMW",
+   "register_type": "Register of Migrant Workmen",
+   "keywords": [
+    "ismw",
+    "migrant",
+    "inter-state"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Home State",
+    "Home District",
+    "Address",
+    "Nature of Employment",
+    "Date of Recruitment"
+   ],
+   "optional": [
+    "Displacement Allowance",
+    "Journey Allowance",
+    "PF No",
+    "ESI No"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-020",
+   "act_category": "PoW",
+   "register_type": "Wage Register (PoW)",
+   "keywords": [
+    "payment of wages",
+    "pow",
+    "wage register"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Designation",
+    "Wage Period",
+    "Days Worked",
+    "Gross Wages",
+    "Deductions",
+    "Net Wages"
+   ],
+   "optional": [
+    "S.7 deductions breakdown",
+    "Mode of Payment"
+   ],
+   "min_column_match_pct": 65.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": "Can overlap with MW wage register. Check for S.7 deduction columns as differentiator."
+  },
+  {
+   "id": "REC-021",
+   "act_category": "Common",
+   "register_type": "Bonus Register",
+   "keywords": [
+    "bonus",
+    "form a",
+    "register of bonus"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Salary",
+    "Days Worked",
+    "Bonus %",
+    "Bonus Amount",
+    "Date of Payment"
+   ],
+   "optional": [
+    "Puja Bonus",
+    "Interim Bonus"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-022",
+   "act_category": "Common",
+   "register_type": "Maternity Register",
+   "keywords": [
+    "maternity benefit",
+    "register",
+    "form a"
+   ],
+   "required": [
+    "SN",
+    "Name",
+    "Date of Joining",
+    "Expected Delivery",
+    "Date of Delivery",
+    "Leave From",
+    "Leave To",
+    "Benefit Amount"
+   ],
+   "optional": [
+    "Medical Bonus",
+    "Bonus S.8"
+   ],
+   "min_column_match_pct": 60.0,
+   "confidence_threshold": 0.7,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-023",
+   "act_category": "Common",
+   "register_type": "POSH Complaints Register",
+   "keywords": [
+    "posh",
+    "sexual harassment",
+    "complaints",
+    "ic"
+   ],
+   "required": [
+    "SN",
+    "Date of Complaint",
+    "Complainant",
+    "Respondent",
+    "Nature",
+    "Finding",
+    "Action Taken"
+   ],
+   "optional": [
+    "IC Members",
+    "Appeal"
+   ],
+   "min_column_match_pct": 55.0,
+   "confidence_threshold": 0.65,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-024",
+   "act_category": "Common",
+   "register_type": "ESI Accident Book",
+   "keywords": [
+    "esi",
+    "accident",
+    "form 7"
+   ],
+   "required": [
+    "SN",
+    "Date",
+    "Time",
+    "Name of Injured",
+    "Nature of Injury",
+    "Cause",
+    "ESI No"
+   ],
+   "optional": [
+    "First Aid",
+    "Hospital",
+    "Days Absent"
+   ],
+   "min_column_match_pct": 55.0,
+   "confidence_threshold": 0.65,
+   "header_row_expected": "5",
+   "notes": null
+  },
+  {
+   "id": "REC-025",
+   "act_category": "Common",
+   "register_type": "Gratuity Nomination",
+   "keywords": [
+    "gratuity",
+    "nomination",
+    "form f"
+   ],
+   "required": [
+    "SN",
+    "Employee Name",
+    "Designation",
+    "Date of Joining",
+    "Nominee Name",
+    "Relationship",
+    "Share"
+   ],
+   "optional": [
+    "Witness"
+   ],
+   "min_column_match_pct": 50.0,
+   "confidence_threshold": 0.6,
+   "header_row_expected": "5",
+   "notes": null
+  }
+ ],
+ "component_master_columns": [
+  {
+   "column": "salary_head",
+   "required": true,
+   "type": "Text",
+   "description": "Exact head name from payroll export"
+  },
+  {
+   "column": "head_type",
+   "required": true,
+   "type": "Enum",
+   "description": "Earning/Deduction/Statutory"
+  },
+  {
+   "column": "is_regular",
+   "required": true,
+   "type": "Y/N",
+   "description": "Paid universally/regularly (risk indicator)"
+  },
+  {
+   "column": "pf_includible",
+   "required": true,
+   "type": "Enum",
+   "description": "Include/Exclude/Conditional/Review"
+  },
+  {
+   "column": "esi_includible",
+   "required": true,
+   "type": "Enum",
+   "description": "Include/Exclude/Conditional/Review"
+  },
+  {
+   "column": "mw_includible",
+   "required": true,
+   "type": "Enum",
+   "description": "Include/Exclude/Conditional/Review"
+  },
+  {
+   "column": "bonus_related",
+   "required": false,
+   "type": "Y/N",
+   "description": "If this head is bonus / ex-gratia"
+  },
+  {
+   "column": "leave_encashment",
+   "required": false,
+   "type": "Y/N",
+   "description": "If this head is leave encashment"
+  },
+  {
+   "column": "ot_related",
+   "required": false,
+   "type": "Y/N",
+   "description": "If this head is OT amount"
+  },
+  {
+   "column": "notes",
+   "required": false,
+   "type": "Text",
+   "description": "Interpretation notes / policy reference"
+  }
+ ]
+}

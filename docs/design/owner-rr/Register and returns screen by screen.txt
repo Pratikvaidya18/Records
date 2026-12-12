@@ -1,0 +1,1602 @@
+
+Registers and Returns
+
+
+Onboarding (Group → Companies → Locations → Profile → Policies)
+Scope Matrix (Location → Act → Registers/Returns/Records)
+Billing (Subscription + Credits + Usage + Invoices)
+Monthly Run Control Panel (Run Setup → Applicability → Templates → Upload Intake → Mapping → Middle → Resolve Location → Rules → Validate → Audit/Score/Anomalies → Preview → Register Viewer → Generate → Logs → Repository)
+Returns + Records evidence
+Admin Console (Library + Templates + Rules + Releases + Pricing)
+Ops Console (Queues + Assisted closure)
+
+0) Global UX rules (applies everywhere)
+
+0.1 Hierarchy (multi group, multi company, multi location)
+Tenant (Group) → many Companies (Legal Entities) → many Locations
+Each company has its own:
+scope version
+monthly runs
+outputs
+returns evidence
+Tenant-level vs company-level billing is configurable at tenant creation.
+
+0.2 Every action is auditable
+
+Any of these actions must write an activity_log row:
+scope generation / override / hold / exclude
+template mapping confirm
+mapping approval
+rule overrides
+run validations start/stop
+generation start/lock
+return marked filed / evidence upload
+billing purchase and credit consumption
+
+0.3 Button state rules
+
+A primary CTA is always disabled until required inputs are present. Disabled state must show tooltip explaining why.
+
+0.4 Credit gating rule
+Credits are reserved on generation start, deducted only on successful output generation.
+Skipped/failed registers do not consume credits.
+If credits insufficient: block generation and route to checkout.
+
+1) CLIENT APP — Onboarding Screens
+
+CL-AUTH-01 Login
+
+Route: /app/login
+Roles: All
+Goal: Authenticate
+
+Fields
+Email or Mobile
+Placeholder: name@company.com or 10-digit mobile
+Validation: required
+Error: “Enter a valid email or mobile number.”
+Send OTP button
+Disabled until Email/Mobile valid
+Success toast: “OTP sent.”
+OTP
+Placeholder: “Enter 6-digit OTP”
+Error: “OTP invalid.”
+Error: “OTP expired. Send OTP again.”
+
+Microcopy
+“Your login identity is used in audit trails.”
+
+CL-TEN-01 Tenant Switcher (Group selection)
+
+Route: /app/tenant/select
+Roles: Any user with >1 tenant
+Goal: Select group context
+
+UI
+List cards: Group Name | Your Role | Last used date
+Search: “Search groups”
+CTA: “Create new group” (role-gated)
+
+Empty state
+“No groups found. Create a group to manage one or more companies.”
+
+CL-TEN-02 Create Group (Tenant)
+
+Route: /app/tenant/create
+Role: Group Owner
+Goal: Create tenant + billing mode
+
+Fields
+Group Name*
+Placeholder: “ABC Group”
+Error: “Group name is required.”
+Billing Mode*
+Options:
+“Tenant-level billing (recommended for groups)”
+“Company-level billing”
+Helper: “Tenant billing means one wallet for all companies in the group.”
+Default Timezone (read-only: Asia/Kolkata)
+Default Currency (INR)
+
+Buttons
+Primary: “Create group”
+Secondary: “Cancel”
+
+Success
+“Group created. Add your first company.”
+
+CL-USR-01 Users & Roles
+
+Route: /app/settings/users
+Roles: Group Admin, Company Admin
+Goal: Invite users and assign roles
+
+Table columns
+User name
+Email
+Role (Group Admin / Company Admin / SPOC / Reviewer / View-only)
+Company access (All companies / selected)
+Location access (All locations / selected)
+Status (Invited / Active / Disabled)
+
+Actions
+Invite user
+Resend invite
+Disable access
+
+Invite modal
+Email*
+Role*
+Company access*
+Location scope (optional)
+Microcopy: “SPOC can upload/mapping/generate. Reviewer can approve/lock packs.”
+
+CL-COMP-01 Companies List
+
+Route: /app/companies
+Roles: Group Admin, Company Admin
+Goal: Manage legal entities
+
+Table columns
+Company Code
+Legal Name
+Common Name
+GSTIN
+Locations count
+Scope status (Not generated / Generated / Needs review)
+Subscription status (Active / Inactive)
+Credits mode (tenant wallet / company wallet)
+
+Filters
+State (from registered address)
+Scope status
+Subscription status
+
+Actions
+“Add company”
+“Bulk import” (optional)
+Row actions: Open | Edit | Disable
+
+Empty state
+“No companies added. Add a legal entity to start scope and runs.”
+
+CL-COMP-02 Add/Edit Company (KYC)
+
+Route: /app/companies/new and /app/companies/:companyId/edit
+Roles: Group Admin, Company Admin
+
+Fields
+Company Code*
+Placeholder: “ABC001”
+Validation: unique in group
+Error: “Company code already exists.”
+Company Legal Name*
+Placeholder: “ABC Private Limited”
+Error: “Legal name is required.”
+Company Common Name
+Placeholder: “ABC”
+PAN
+Placeholder: “ABCDE1234F”
+Error: “PAN format invalid.”
+GSTIN
+Placeholder: “27ABCDE1234F1Z5”
+Error: “GSTIN format invalid.”
+Registered Address*
+Placeholder: “Full address”
+Error: “Registered address required.”
+Signatory Name / Designation (optional)
+
+Compliance IDs (optional block)
+PF establishment code
+ESIC employer code
+Factory license number
+Shops & Establishments registration
+CLRA principal employer registration
+BOCW registration / cess details
+
+Buttons
+Primary: “Save company”
+Secondary: “Save & add locations”
+Secondary: “Save & build scope”
+
+CL-LOC-01 Locations List (Company-level)
+
+Route: /app/companies/:companyId/locations
+Roles: Company Admin, SPOC
+
+Table columns
+Location Code
+Location Name
+State / City
+Activity Type (Office/Factory/Warehouse/Store/Project)
+Establishment Type (S&E/Factory/Construction/Other)
+Scenario tags (PE/Contractor/BOCW)
+Headcount band (optional)
+Jurisdiction mapping (Mapped/Unmapped)
+Start date (optional)
+
+Actions
+Add location
+Bulk upload
+Export locations
+
+Empty state
+“No locations added. Upload your location universe to map state-wise registers.”
+
+CL-LOC-02 Bulk Upload Locations
+
+Route: /app/companies/:companyId/locations/upload
+Roles: Company Admin, SPOC
+
+Upload area
+Drag-drop: “Drop XLSX here”
+Button: “Download sample template”
+
+Required template columns
+Location Code*
+Location Name*
+Address*
+Pincode*
+State (optional if pincode resolves)
+City (optional)
+District (optional)
+Activity Type*
+Establishment Type*
+Start Date (recommended)
+Scenario tags (optional)
+Headcount band (optional)
+
+Errors
+“Missing required column: Location Code.”
+“Duplicate location code found: {code}.”
+“Invalid pincode in row {n}.”
+
+Success
+“Locations uploaded. Confirm jurisdiction mapping next.”
+
+CL-LOC-03 Location Detail
+
+Route: /app/companies/:companyId/locations/:locId
+Roles: Company Admin, SPOC
+
+Fields
+Location Code (read-only)
+Location Name
+Address + Pincode
+State / City / District (auto-fill from pincode, editable)
+Activity Type dropdown
+Establishment Type dropdown
+Scenario tags multi-select
+Start date
+Notes
+
+Jurisdiction block
+Suggested labour office/circle + confidence score
+Buttons: “Accept” | “Override”
+Override opens selector:
+State → District → Office
+Microcopy: “Jurisdiction improves due date accuracy and correct authority mapping.”
+
+CL-PROF-01 Compliance Profile (Company-level)
+
+Route: /app/companies/:companyId/profile
+Roles: Company Admin
+
+Fields
+Industry Tags* (multi-select)
+Helper: “Drives industry-specific registers and rules.”
+Appropriate Government default*
+Options: State / Central / Derived
+Helper: “Derived means system decides based on company/location attributes.”
+Scenario flags
+Principal Employer / Contractor / BOCW / Multi-state
+Headcount current + peak
+Validation: numeric only
+Error: “Headcount must be a number.”
+Women employees present (Y/N)
+
+Buttons
+Save profile
+Generate scope
+
+CL-POL-01 Policies
+
+Route: /app/companies/:companyId/policies
+Roles: Company Admin, SPOC
+
+Fields
+Weekly off pattern (default)
+Leave policy defaults (CL, SL, EL/PL)
+Location overrides grid
+
+Microcopy
+“Used for weekly off and leave anomaly checks.”
+
+2) CLIENT APP — Scope Screens
+
+CL-SCOPE-01 Scope Builder
+
+Route: /app/companies/:companyId/scope/build
+Goal: Compute scope matrix using latest library release
+
+Blocks
+Inputs summary (read-only): company profile + location count
+Library release selector (default latest): Release vX
+CTA: “Generate scope now”
+
+Warnings
+“Scope recomputation applies to next period unless you request retro recalculation.”
+
+CL-SCOPE-02 Scope Matrix (Location → Act → Obligations)
+
+Route: /app/companies/:companyId/scope/matrix
+Goal: show the full obligation universe per company
+
+Filters
+Location
+State
+Act
+Obligation type (Register/Return/Record)
+Frequency
+Template status (Mapped/Not found)
+Auto-generation (Y/N)
+
+Hierarchy view
+Location (expand)
+Act (expand)
+Obligations list (rows)
+
+Obligation row columns (exact from your tracker)
+Register Name
+Form ID
+Applicable Act
+State (derived)
+Frequency
+Appropriate Government
+Industry Tags
+Industry Sub-Categories
+Format Type
+Maintained By
+SLA (Days)
+Document Retention Period
+Regulatory Authority
+Labour Code Ready (Y/N)
+Auto-Generation in Pro (Y/N)
+Approved Template Link
+Remarks
+
+Row actions
+Why applicable
+Data required
+Hold/Exclude
+
+Hold modal
+Reason*
+Notes (required)
+Attachment optional
+“Hold remains in history.”
+
+Exclude modal
+Reason*
+Notes required
+Attachment required for “Exempt”
+“Exclude logged to audit trail.”
+
+3) CLIENT APP — Billing Screens (SaaS + Credits)
+
+CL-BILL-01 Plan & Subscription
+
+Route: /app/billing/plan
+Roles: Group Admin, Company Admin
+
+Plan cards
+Price/month
+Included credits
+Limits (companies, locations)
+Features (auto-gen, validations, exports)
+
+CTAs
+Start trial / Upgrade / Renew
+
+Hard block banner
+“Subscription inactive. You can view scope but cannot generate outputs.”
+
+CL-BILL-02 Credits Wallet
+
+Route: /app/billing/wallet
+
+Blocks
+Credits available
+Credits reserved
+Included credits remaining
+Expiry if any
+
+CTAs
+Buy credits
+View usage
+Download invoice
+
+Microcopy
+“Credits deduct only on successful generation.”
+
+CL-BILL-04 Checkout
+
+Route: /app/billing/checkout
+
+Fields
+Select credit pack (SKU)
+GSTIN (prefill)
+Billing address
+Payment method
+PO number (optional)
+
+Buttons
+Pay now
+Download proforma
+
+4) CLIENT APP — Monthly Run (Control Panel)
+
+Now the “harder-end” screens that match your Excel control panel.
+
+CL-RUN-01 Control Panel Home
+
+Route: /app/rr/control-panel
+Roles: Company Admin, SPOC
+
+Header
+Company selector (if group)
+Period selector (YYYY-MM)
+“Create new run” | “Resume run”
+Run ID shown after creation
+
+Step timeline (cards)
+Run Setup
+Applicability Config
+Template Resolver
+Upload Intake
+Mapping Manager
+Middle Layer
+Derive State/Location
+Rule Library
+Run Validations
+Audit + Score + Anomalies
+Register Preview
+Register Viewer
+Generate Pack
+Generation Log
+Repository
+
+Each card shows:
+status pill
+blocker reason tooltip
+CTA “Open”
+
+Button enable rules
+If run not created → only “Run Setup” enabled.
+If templates missing → “Preview/Generate” disabled, show “Resolve templates”.
+If credits insufficient → “Generate” disabled, show “Buy credits”.
+
+CL-RUN-02 Run Setup (exact from Run_Setup sheet)
+
+Route: /app/rr/run-setup
+
+The screen is a form generated from the sheet rows:
+
+Table layout: 3 columns
+Field | Value input | Notes (read-only from sheet)
+
+Fields
+company_code* (dropdown from onboarding)
+Error: “Select company_code.”
+period_month* (month picker)
+Error: “Select period_month.”
+appropriate_government* (Central/State/Both)
+Error: “Select appropriate government.”
+establishment_type* (S&E/Factory/Construction/Other)
+Error: “Select establishment type.”
+scenario_type* (Principal Employer/Contractor/BOCW/Multi-site)
+Error: “Select scenario type.”
+generate_mode (Clean only / With exceptions)
+run_id (read-only auto)
+
+Credit estimate banner
+“Estimated credits needed: {X}”
+“Wallet balance: {Y}”
+If Y < X: “Buy credits” button
+
+Buttons
+Save and continue
+Save draft
+
+On save writes
+Creates rr_run doc and rr_run_steps
+
+CL-RUN-03 Applicability Config (exact from Config_Applicability sheet)
+
+Route: /app/rr/applicability
+
+Table columns (exact)
+register_key
+state_scope
+applicable_act
+register_name
+form_id
+appropriate_government
+establishment_type_inferred
+scenario_type_inferred
+frequency
+format_type
+maintained_by
+sla_days
+retention_period
+labour_code_ready
+auto_generation_pro
+template_status
+match_confidence
+match_score
+template_file
+template_zip_path
+data_domains_required
+remarks
+effective_from
+effective_to
+
+Filters
+State scope (Common/Central/State)
+Template status (NOT_FOUND/LOW/REVIEW/HIGH)
+Frequency
+Act
+Domain required (Employee/Earnings/AttLeave/Accident)
+Auto-gen Pro (Y/N)
+
+Row actions
+Include toggle
+Exclude (modal)
+Resolve template (opens template resolver pre-filtered)
+View requirements (drawer)
+
+Exclude modal
+Reason*
+Notes*
+Attachment required if reason = Exempt
+Confirm exclude
+
+CTA
+“Finalize applicability” (enabled when no unresolved required fields)
+
+CL-RUN-04 Template Resolver (uses ZIP folder tree)
+
+Route: /app/rr/template-resolver
+
+Left list
+Items with template_status NOT_FOUND/LOW/REVIEW
+Columns: register_name | form_id | state_scope | act | match_score
+
+Right panel tabs
+Suggested matches (top 5)
+Browse library (folder tree)
+Confirm mapping
+
+Browse library
+Folder tree: Common/ Central/ State folders (from ZIP)
+Search: “Search by Form ID or Register Name”
+File preview:
+XLSX: show first sheet snapshot
+DOCX: show file name + “preview not available”
+
+Confirm mapping
+register_key (read-only)
+chosen template file path
+“Mark as approved for this register_key” (checkbox)
+Save
+
+Hard rule
+If template remains NOT_FOUND for included items → Preview/Generate blocked.
+
+CL-RUN-05 Upload Intake (exact from Upload_Intake sheet)
+
+Route: /app/rr/upload-intake
+
+Upload block
+Multi-file drag/drop
+Supported: XLSX/CSV
+“Upload and classify”
+
+Table columns (exact)
+file_path
+file_name
+file_type
+detected_data_type
+site_tags
+auto_process_eligible(Y/N)
+ocr_needed(Y/N)
+notes
+
+Per-row actions
+Override detected_data_type
+Add site tags
+Mark as ignore (if junk file)
+
+Hard rule
+Cannot proceed to mapping until all required packs for run are uploaded OR explicitly waived.
+
+CL-RUN-06 Config Synonyms (exact from Config_Synonyms sheet)
+
+Route: /app/rr/synonyms
+
+Table columns
+canonical_field
+synonym_header
+data_type
+notes
+
+Actions
+Add synonym row
+Bulk import
+Export
+
+CL-RUN-07 Mapping Manager (exact from Mapping_Manager sheet)
+
+Route: /app/rr/mapping-manager
+
+Tabs
+Employee / Earnings / AttLeave / Accident
+
+Grid columns (exact)
+company_code
+data_type
+source_file
+source_sheet
+source_column
+canonical_field
+transform
+is_mandatory(Y/N)
+mapping_version
+effective_from(YYYY-MM)
+
+Transform drawer
+Trim
+Date parser
+Split
+Merge
+Lookup mapping table
+
+Approve mapping gate
+Shows: “Mandatory mapped: X/Y”
+Conflicts: X
+Button “Approve mapping vN” disabled until:
+all mandatory fields mapped
+no conflicts
+mapping version saved
+
+CL-RUN-08..11 Middle Layer Viewers (Employee/Earnings/AttLeave/Accident)
+
+Routes
+/app/rr/middle/employee
+/app/rr/middle/earnings
+/app/rr/middle/attleave
+/app/rr/middle/accident
+
+Each screen has
+Summary tiles
+Grid (virtual scroll)
+“Show missing required only” filter
+Export standardized Excel
+“View lineage” (source file/column reference)
+
+CL-RUN-12 Derive State/Location (exact from Derive_State_Location sheet)
+
+Route: /app/rr/derive-location
+
+Table columns
+company_code
+loc_code
+state
+city
+zone
+source(onboarding/upload/manual)
+remarks
+
+Hard rule
+If any required register needs state templates and state missing → run blocked until resolved.
+
+CL-RUN-13 Rule Library (run override, aligned to rules library)
+
+Route: /app/rr/rules
+
+Table columns (match your Rule_Library sheet)
+rule_id
+rule_group
+exception_bucket
+state_scope
+act_scope
+severity
+active_flag
+stop_run_flag
+register_blocking_flag
+applies_to
+condition_type
+fields_used
+logic
+message
+fix_hint
+notes
+
+Actions
+Toggle active
+Toggle stop-run
+Toggle blocking
+Reset to defaults
+
+CL-RUN-14 Run Validations
+
+Route: /app/rr/run-validations
+
+Controls
+Run validations now
+Include warnings (toggle)
+Stop on critical (toggle)
+
+Outputs
+Audit issues created
+Compliance score updated
+Anomaly report generated
+Recommendations generated
+Tasks created (optional auto)
+
+CL-RUN-15 Audit Report (exact from Audit_Report sheet)
+
+Route: /app/rr/audit-report
+
+Table columns
+run_id
+company_code
+period_month
+severity
+rule_id
+rule_group
+entity_key(emp_code/loc)
+issue_summary
+recommended_fix
+status(Open/Closed)
+
+Row actions
+View impacted rows
+Create task
+Mark closed (requires comment for critical)
+Dispute (note + attachment)
+
+CL-RUN-16 Register Preview (exact from Register_Preview sheet)
+
+Route: /app/rr/register-preview
+
+Columns
+run_id
+register_key
+state_scope
+applicable_act
+register_name
+form_id
+template_path
+readiness(Ready/Not Ready)
+missing_fields
+generate_mode
+notes
+
+CL-RUN-17 Register Viewer (proper display)
+
+Route: /app/rr/registers/viewer
+
+Binder tree
+Company → Month → Location → Act → Registers
+
+Modes
+PDF mode (page thumbnails + viewer)
+Table mode (grid)
+Compliance overlay (highlight impacted rows)
+
+Metadata rail
+template asset path
+mapping version
+domains used
+exceptions count
+
+CL-RUN-18 Generate Pack (credit gated)
+
+Route: /app/rr/generate-pack
+
+Pre-check banner
+Credits required estimate
+Wallet balance
+If insufficient: Buy credits
+
+Options
+Generate all Ready
+Select registers
+Include index page
+Include exceptions appendix
+Output naming
+
+CL-RUN-19 Generation Log (exact from Generation_Log sheet)
+
+Route: /app/rr/generation-log
+
+Columns
+run_id
+register_key
+template_path
+output_file
+status(Generated/Skipped)
+reason
+exceptions_count
+generated_at
+
+Continuing — now I’m covering the remaining Client screens first (Repository → Returns → Records → Tasks → Insights → Billing deep), then the Admin console (Library/Templates/Rules/Releases/Pricing), then the Ops console (queues + assisted closure). Same licensing-grade format: layout + blocks + every field + validations + errors + button states + what gets saved.
+
+I’m grounding this in your files:
+Tracker: 404 obligations, columns = Register Name, Form ID, Applicable Act, State, Frequency, Appropriate Government, Industry Tags, Industry Sub-Categories, Format Type, Maintained By, SLA (Days), Document Retention Period, Regulatory Authority, Labour Code Ready, Auto-Generation in Pro, Approved Template Link, Remarks.
+Templates: 355 unique templates in ZIP; tracker coverage 233; missing 171; templates unmapped 73.
+Rules: 102 rules, 16 columns with this structure:
+rule_id, rule_group, exception_bucket, state_scope, act_scope, severity, active_flag, stop_run_flag, register_blocking_flag, applies_to, condition_type, fields_used, logic, message, fix_hint, notes.
+
+5) CLIENT APP — Repository, Returns, Records, Tasks, Insights (deep)
+
+CL-REP-01 Repository Home (Inspection Binder)
+
+Route: /app/rr/repository
+Roles: Company Admin, SPOC, Reviewer, View-only (download permissions configurable)
+Purpose: Find and download any month’s registers/returns evidence; lock packs; maintain audit-ready binder.
+
+Layout
+Top: Tenant → Company selector, Month range filter, Location filter
+Left: Filters panel (collapsible)
+Main: Pack cards list (or table view toggle)
+Right: “Binder summary” rail
+
+Filters panel (left)
+Company* (if group context)
+Placeholder: “Select company”
+Error: “Select company to view repository.”
+Period range
+Options: “This month”, “Last 3 months”, “FY to date”, “Custom”
+Location (multi-select)
+State (multi-select)
+Act (searchable dropdown)
+Pack type
+Options: Registers Pack / Returns Evidence / Records Evidence / Combined Binder
+Status
+Options: Draft / Generated / Locked / Archived
+Generated by (user)
+Contains exceptions (toggle)
+
+Pack card fields (main)
+Pack Name (auto naming: CompanyCommonName_YYYY-MM_[Registers|Returns|Binder])
+Company Code + Period Month
+Locations covered count
+Acts covered count
+Registers generated count / skipped count
+Exceptions count
+Status: Draft / Generated / Locked
+Generated at timestamp
+Locked by + locked timestamp (if locked)
+
+Primary actions (per card)
+Download Pack PDF (enabled when Generated or Locked)
+Download Index (enabled when Generated or Locked)
+Download Exception Summary (enabled if exceptions_count > 0)
+Download Audit Report (enabled when validations completed)
+Open Register Viewer (routes to CL-REP-02)
+Lock pack as final (enabled only for Company Admin/Reviewer and only if Generated)
+
+Empty state
+“No packs found for selected filters. Generate your first month pack from Control Panel.”
+
+Lock modal (hard)
+
+Title: “Lock pack as final”
+Body: “Locking makes this pack inspection-ready and immutable. Any changes will create a new version.”
+Fields:
+Checkbox*: “I confirm this pack is final for this month.”
+Comment*: placeholder “Why are you locking now? (optional for audit but recommended)”
+Buttons:
+Cancel
+Lock pack
+Errors:
+“Confirmation checkbox required.”
+“Comment required for exception-mode packs.” (only if generate_mode = With exceptions)
+
+Button enable rules
+Lock enabled only if:
+pack_status = Generated
+user role = Admin/Reviewer
+no generation job currently running for same run_id
+
+System writes
+output_packs.status = LOCKED
+output_packs.locked_by, locked_at, lock_comment
+activity_log entry
+
+CL-REP-02 Register Viewer (Proper Display, Drilldown)
+
+Route: /app/rr/registers/viewer?companyId=&period=YYYY-MM&locationId=
+Roles: Company Admin, SPOC, Reviewer, View-only (read)
+Purpose: Display registers in a binder-style UX, act-wise and location-wise, with table mode + PDF mode + compliance overlay.
+
+Layout
+Left: Binder tree (Company → Period → Location → Act → Register)
+Main: Viewer area (tabs)
+Right: Metadata + Actions rail
+
+Left binder tree
+
+Controls:
+Search box: placeholder “Search register name / Form ID / Act”
+Filters row:
+Status: Ready/Generated/Blocked/Skipped
+Act filter dropdown
+Location filter dropdown (quick switch)
+Tree nodes show:
+Location node label + badge counts (Generated/Blocked)
+Under each location:
+Act node label + register count
+Under each act:
+Register name + Form ID + status pill
+
+Main viewer tabs
+PDF View
+
+Page thumbnails left (within main pane)
+Page viewer right
+Zoom controls: 50%, 75%, 100%, Fit width
+“Download PDF” button
+“Download this register only” button
+
+Table View (when render supports table output)
+
+Grid with sticky header + row numbers
+Column chooser (show/hide columns)
+Search inside table
+Export: CSV / XLSX
+“Show source lineage” toggle per cell (shows source file + mapped field)
+
+Compliance Overlay
+
+Toggle: “Highlight impacted rows”
+Filter by severity: Critical/High/Medium/Low
+Clicking highlight opens Finding drawer (links to Audit issue)
+Microcopy: “Highlights are based on your uploaded data and rule library for this run.”
+
+Right metadata rail
+Register metadata:
+Register name
+Form ID
+Act
+State scope (Common/Central/State)
+Frequency
+Maintained by
+Retention period
+Authority
+Template metadata:
+Template asset path (ZIP path)
+Template version
+Template status (HIGH/LOW)
+Data readiness:
+Domains required: Employee/Earnings/AttLeave/Accident with ✅/❌
+Missing fields list (if blocked)
+Run metadata:
+Run ID
+Mapping versions used (Employee vX, Earnings vY, AttLeave vZ)
+Generated at
+Exceptions count
+
+Errors / empty states
+If register blocked: “This register cannot be generated due to missing required fields or blocking rules.”
+If PDF not available: “PDF not generated yet. Generate pack or generate this register.”
+
+System writes
+None (read-only), except “download events” optional.
+
+CL-RET-01 Returns Calendar (Due dates + workflow status)
+
+Route: /app/rr/returns/calendar
+Roles: Company Admin, SPOC, Reviewer, Karma Ops (if assisted)
+Purpose: Track returns due dates, status, evidence, and filing completeness.
+
+Layout
+Top: Period selector + Company selector + Location selector
+Tabs: Calendar View | List View | Overdue View
+
+List view table columns
+Return Name
+Form ID
+Location
+Act
+Due date
+Authority
+Filing Mode (Online/Offline/Hybrid)
+Status: Not started / In progress / Ready to file / Filed / Evidence pending / Overdue
+Evidence required (Y/N)
+Evidence uploaded (Y/N)
+CTA: Open workspace
+
+Filters
+Status
+Due date range
+Act
+Location
+“Overdue only” toggle
+
+Empty state
+“No returns configured for this period. Check scope or library settings.”
+
+Button rules
+“Mark Filed” is not on calendar; only inside workspace with evidence requirements enforced.
+
+System writes
+None; reads from return_instances.
+
+CL-RET-02 Return Workspace (Generate/Upload + Evidence + Mark filed)
+
+Route: /app/rr/returns/:returnInstanceId
+Roles: SPOC, Admin, Karma Ops; Reviewer can view/verify
+Purpose: One return instance lifecycle.
+
+Layout
+Header: Return Name + Location + Due date
+Left: Steps sidebar (Draft → Ready → Filed → Evidence Verified)
+Main: Filing workspace form
+Right: Evidence rail
+
+Header summary block
+Return Name + Form ID
+Location + State
+Due date (computed)
+Authority
+Portal link (if configured)
+Status pill
+
+Filing workspace blocks
+Inputs checklist (read-only)
+
+“This return requires data from: Employee ✅, Earnings ✅, Attendance ✅”
+“Missing required inputs: {list}” (if any)
+
+Generate Return Document (if auto-gen enabled)
+
+Button: “Generate return PDF”
+Button: “Generate return Excel”
+Disabled if required inputs missing
+Microcopy: “Generated return is a draft. Filing must be done on the portal or as per process.”
+
+Upload Prepared Return (manual mode)
+
+Upload field: “Upload prepared return file”
+Allowed: PDF/XLSX
+Error: “Upload required to proceed.”
+
+Filing details
+
+Filing date (date picker)
+Filed by (dropdown of users)
+Portal reference number / acknowledgment number (text)
+Notes (optional)
+
+Evidence rail (right)
+Upload Acknowledgment PDF* (required to mark filed if evidence_required = Y)
+Upload Challan / payment proof (optional or required based on return settings)
+Upload email confirmation (optional)
+Evidence list with:
+file name
+uploaded by
+timestamp
+download link
+
+Actions (footer)
+“Save draft”
+“Mark as Filed”
+“Reopen”
+“Request verification by Karma” (optional; creates ops task)
+
+Validation rules
+If Mark as Filed:
+Filing date required
+Acknowledgment PDF required if evidence_required = Y
+Reference no required if configured
+Error messages:
+“Acknowledgment PDF is required before marking as filed.”
+“Filing date is required.”
+
+System writes
+return_instances.status
+return_instances.filing_details
+evidence_files linked
+activity_log
+
+CL-REC-01 Records / Notices Workspace (Maintain-only compliance)
+
+Route: /app/rr/records
+Roles: Admin, SPOC, Karma Ops
+Purpose: Track record/notice/display items which are “maintain only” or “display only” and store evidence.
+
+Layout
+Filters (left)
+Records list (table)
+Evidence drawer (right)
+
+Table columns
+Record/Notice Name
+Act
+Location
+Frequency (if any)
+Retention period
+Evidence status: Missing / Uploaded / Expiring / Expired
+Last uploaded
+Next review date (optional)
+CTA: Upload/Replace evidence
+
+Upload evidence modal
+
+Fields:
+Evidence file* (PDF/JPG/PNG)
+Evidence type dropdown:
+Photograph
+Scan copy
+Signed policy
+Display proof
+Notes (optional)
+Buttons:
+Upload
+Cancel
+Errors:
+“Evidence file required.”
+
+Binder download
+Button: “Download records binder (ZIP)”
+Includes folder structure: Location/Act/RecordName
+Microcopy: “Useful for inspections.”
+
+System writes
+records_instances
+evidence_files
+activity_log
+
+CL-TASK-01 Tasks & Chasers (Action cockpit)
+
+Route: /app/tasks
+Roles: Admin, SPOC, Karma Ops, Reviewer (view)
+Purpose: Every gap becomes a task: missing data, mapping unresolved, template missing, audit issue fix, returns evidence pending.
+
+Layout
+Top: Company + Period filter
+Tabs: My Tasks | All Tasks | Overdue | By Run
+Table main
+
+Table columns
+Task title
+Task type: Data gap / Mapping / Template / Audit fix / Return evidence / Billing
+Severity: Critical/High/Medium/Low
+Company
+Period
+Location (if applicable)
+Linked object: Run ID / register_key / return_instance
+Owner
+Due date
+Status: New / In progress / Waiting / Done
+CTA: Open
+
+Task detail drawer
+
+Blocks:
+Task summary (auto-generated)
+What is needed (checklist)
+Attachments
+Comments thread
+Status change dropdown
+“Upload here” quick link if file required
+
+Auto-close rules
+If task type = “Upload missing attendance” and upload validated → auto mark Done
+If task type = “Resolve template” and template_status HIGH → auto mark Done
+
+Errors
+“Only owner or admin can close this task.”
+
+System writes
+tasks updates
+activity_log
+
+6) CLIENT APP — Insights: Compliance Score, Anomaly/Variance, Recommendations
+
+CL-INS-01 Compliance Score Dashboard (0–100)
+
+Route: /app/rr/insights/score
+Roles: Admin, SPOC, Reviewer
+Purpose: Give a defensible compliance score by month, and drill down.
+
+Score model (default, admin configurable)
+Start = 100
+Deduct:
+Critical issue open: -10
+High open: -5
+Medium open: -2
+Low open: -1
+If “stop-run failed” and unresolved: score max capped at 40 (optional cap)
+Separate scores:
+Company score
+Location score
+Act score
+Domain score (Employee/Earnings/Attendance)
+
+Layout
+Top: Score tile + trend sparkline (last 6 months)
+Middle: Breakdown cards
+Bottom: Drilldown table
+
+Breakdown cards
+By severity (pie)
+By rule_group (bar list top 10)
+By location (top 10 risk)
+By act (top 10 risk)
+
+Drilldown table columns
+Entity type (Location / Act / Domain)
+Entity name
+Score
+Open critical count
+Open high count
+Trend vs last month
+CTA: “View issues”
+
+Microcopy
+“Score is calculated only on uploaded data. Missing data reduces score through integrity rules.”
+
+System writes
+none (reads from compliance_scores snapshot per run/period)
+
+CL-INS-02 Anomaly / Variance Report
+
+Route: /app/rr/insights/anomalies
+Roles: Admin, SPOC, Reviewer
+Purpose: Variance report based on client data: attendance vs payroll, weekly offs, MW deltas, OT mismatch, etc.
+
+Anomaly buckets (default)
+Weekly off anomalies
+Minimum wage variance
+Attendance vs payroll mismatch
+OT hours vs OT wages mismatch
+Leave balance inconsistencies
+PF/ESI base anomalies (if fields available)
+Contractor headcount vs wage sheet mismatch (if contractor data available)
+
+Layout
+Filters top: Period, Company, Location, Severity
+Left: Anomaly category list with counts
+Main: Anomaly cards list
+Right: “Impact summary” rail
+
+Anomaly card fields
+Category + severity pill
+“What we found” (plain language)
+Impacted employees count
+Impacted locations count
+Estimated exposure range (optional, if config allows)
+“Recommended fix” short line
+CTAs:
+View impacted rows
+Create tasks
+Mark as acknowledged
+
+Impacted rows view (modal)
+Table with:
+emp_code
+employee_name
+location_code
+relevant fields (e.g., wage payable vs wage paid)
+rule_id reference
+Export CSV
+Microcopy: “Use this report to correct payroll/attendance and regenerate registers.”
+
+System writes
+anomaly_reports snapshot per run
+
+CL-INS-03 Recommendations (Fix plan)
+
+Route: /app/rr/insights/recommendations
+Roles: Admin, SPOC
+Purpose: Auto-generated fix list with priorities and owner assignment.
+
+Layout
+Top: “Fix priority dashboard”
+Main: Recommendation list (sortable)
+Right: Quick create tasks
+
+Recommendation list fields
+Priority: P0/P1/P2 (derived from severity + coverage)
+Recommendation type:
+Data mapping fix
+Missing upload
+Policy mismatch
+Wage correction required
+OT correction required
+Return evidence pending
+Template mapping missing
+Title (plain language)
+Linked issue(s): rule_id(s)
+Target location(s)
+Suggested owner role: SPOC/HR/Payroll/Admin
+Suggested due date (based on due date rules)
+CTA: “Create task” / “Assign owner”
+
+Buttons
+“Create tasks for all P0 items”
+“Export recommendations (Excel)”
+
+System writes
+tasks created
+activity_log
+
+7) CLIENT APP — Billing Deep (Subscription + Credits + Invoices)
+
+CL-BILL-03 Usage & Consumption
+
+Route: /app/billing/usage
+Roles: Billing Admin, Group Admin
+Purpose: full audit of credits and invoices.
+
+Table columns
+Date/time
+Run ID
+Company
+Period
+Registers attempted
+Registers generated
+Registers skipped
+Credits reserved
+Credits deducted
+Credits refunded (if any)
+Invoice link
+
+Filters
+Company
+Period range
+Transaction type: reserve/deduct/refund/purchase
+
+Microcopy
+“Reserved credits release automatically if a job fails.”
+
+CL-BILL-05 Invoices & GST
+
+Route: /app/billing/invoices
+Roles: Billing Admin, Group Admin
+
+Table columns
+Invoice number
+Invoice date
+Amount
+GST breakup
+Status: Unpaid/Paid/Cancelled
+Download PDF
+Payment receipt link
+
+Actions
+Download invoice
+Download receipt
+Raise billing query (creates ops billing task)
+
+8) ADMIN CONSOLE — Library + Templates + Rules + Releases + Pricing (deep)
+
+(These are mandatory because your RR engine depends entirely on the 404 tracker + 355 templates + 102 rules.)
+
+ADM-LIB-01 Master Obligation Library (404 rows)
+
+Route: /admin/library/obligations
+Roles: Super Admin, Maker, Checker
+Purpose: Master truth for obligations.
+
+Table columns (exact tracker columns)
+Register Name
+Form ID
+Applicable Act
+State (Common/Central/StateName)
+Frequency
+Appropriate Government
+Industry Tags
+Industry Sub-Categories
+Format Type
+Maintained By
+SLA (Days)
+Document Retention Period
+Regulatory Authority
+Labour Code Ready (Y/N)
+Auto-Generation in Pro (Y/N)
+Approved Template Link
+Remarks
+
+Filters
+State
+Act
+Frequency
+Auto-gen
+Template mapped/unmapped
+Industry tag
+
+Row actions
+Edit obligation
+Assign template
+Assign rule pack
+Retire (effective dated)
+
+Bulk actions
+Bulk assign templates
+Bulk assign rule packs
+Export
+
+Maker-checker
+“Submit for approval”
+“Approve and publish in next release”
+
+ADM-TPL-01 Template Asset Library (ZIP ingest)
+
+Route: /admin/library/templates/assets
+Roles: Super Admin, Maker, Checker
+Purpose: ingest ZIP, index 355 templates, show unmapped 73.
+
+Upload ZIP panel
+Upload ZIP
+Parse folders (Common/Central/State)
+Show asset count and inferred metadata
+
+Asset table columns
+asset_id
+zip_path
+file_name
+inferred_state
+inferred_act
+inferred_form_id
+file_type (xlsx/docx)
+status: active/retired
+linked_register_key (if mapped)
+
+Filters
+Unmapped only
+State folder
+Form ID search
+File type
+
+ADM-TPL-02 Template Resolver Rules (matching engine)
+
+Route: /admin/templates/matching
+Purpose: tune match score and confidence thresholds
+
+Fields:
+Match score weights: form_id match weight, name similarity weight, state folder weight, act similarity weight
+Thresholds:
+HIGH if score ≥ X
+REVIEW if between Y and X
+LOW if below Y
+Save config
+
+ADM-RULE-01 Rules Master Library (102 rules)
+
+Route: /admin/library/rules
+Purpose: manage rule catalog and defaults
+
+Table columns (from your rules sheet)
+rule_id
+rule_group
+exception_bucket
+state_scope
+act_scope
+severity
+active_flag (default)
+stop_run_flag (default)
+register_blocking_flag (default)
+applies_to (domain)
+condition_type
+fields_used
+logic
+message
+fix_hint
+notes
+
+Actions
+Edit rule
+Clone rule
+Disable rule
+Assign rule to pack
+
+ADM-REL-01 Release Manager
+
+Route: /admin/releases
+Purpose: publish “library release versions” so runs are reproducible.
+
+Blocks
+Draft changes list
+Impact preview (# obligations changed, templates changed, rules changed)
+Release notes
+Approve (checker)
+Publish release
+
+ADM-PRC-01 Pricing Engine (Plans + Credits)
+
+Route: /admin/billing/pricing
+Purpose: define subscription plans and credit weights.
+
+Plan editor fields
+Plan name
+Monthly price
+Included credits
+Limits: max companies, max locations
+Features toggles
+
+Credit SKU editor
+SKU name
+Credit quantity
+Price
+GST category
+
+Credit consumption rules
+Per register per location base credits
+Multipliers: complexity, domains required, auto-gen pro
+Returns credits per return instance
+
+9) OPS CONSOLE — Assisted Delivery Queues (deep)
+
+OPS-CC-01 Control Center
+
+Route: /ops/control-center
+Purpose: one screen to see stuck runs and fix.
+
+Widgets:
+Runs blocked by template NOT_FOUND
+Runs blocked by mapping not approved
+Runs blocked by stop-run validation failures
+Runs with low compliance score
+Credits insufficient runs
+Returns overdue
+
+Actions:
+Open run
+Assign owner
+Send chase
+Create internal note
+
+OPS-TPL-01 Template Resolver Queue
+
+Route: /ops/templates/queue
+Shows:
+company, run_id, register_key, template_status, match_score
+Actions:
+Resolve template mapping
+Push update to client
+Add note
+
+OPS-MAP-01 Mapping Approval Queue
+
+Route: /ops/mapping/queue
+Shows:
+company, data_type, mapping_version, mandatory mapped count
+Actions:
+Approve mapping
+Send back with comment
+
+OPS-VAL-01 Stop-run Failures Queue
+
+Route: /ops/validations/stop-run
+Shows:
+rule_id, severity, impacted count, company/run
+Actions:
+Create client task
+Add advisory
+
+OPS-RISK-01 High Risk Findings Queue
+
+Route: /ops/risk/findings
+Shows:
+MW gaps, weekly off gaps, OT anomalies
+Actions:
+Generate advisory note
+Escalate to reviewer
+Tag as “client confirmation needed”
+
+

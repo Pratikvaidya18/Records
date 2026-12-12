@@ -1,0 +1,2485 @@
+{
+  "scope": "Paths relative to the supplied application snapshot; no file contents or local machine paths are recorded.",
+  "excluded": [
+    {
+      "path": "frontend/dist/index.html",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/assets/index-C4Wg26BX.js",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/assets/index-3yJ3GMFN.css",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/downloads/leave.csv",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/downloads/attendance.csv",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/downloads/payroll.csv",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/downloads/starter.xlsx",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "frontend/dist/downloads/master.csv",
+      "reason": "Generated build output or installed dependencies."
+    },
+    {
+      "path": "backend/vendor/modules.txt",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgservicefile/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgservicefile/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgservicefile/pgservicefile.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgpassfile/.travis.yml",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgpassfile/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgpassfile/pgpass.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgpassfile/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/tracer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/large_objects.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/tx.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/named_args.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/rows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/.golangci.yml",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/.gitignore",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/CONTRIBUTING.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/derived_types.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/Rakefile",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/CHANGELOG.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/values.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/copy_from.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/extended_query_builder.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/conn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/batch.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/tracer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/tx.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/rows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/stat.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/pool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/batch_results.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgxpool/conn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/config.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/errors.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/auth_scram.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/defaults.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/pgconn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/krb5.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/defaults_windows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/float8.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/tid.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/date.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/bool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/ltree.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/register_default_pg_types_disabled.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/composite.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/numeric.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/range.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/convert.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/integration_benchmark_test_gen.sh",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/range_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/box.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/point.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/timestamptz.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/array.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/pgtype.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/text.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/macaddr.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/float4.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/bytea.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/integration_benchmark_test.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/multirange.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/uuid.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/hstore.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/register_default_pg_types.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/bits.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/lseg.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/int_test.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/int.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/uint32.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/array_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/int.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/interval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/builtin_wrappers.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/jsonb.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/xml.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/record_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/uint64.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/enum_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/pgtype_default.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/qchar.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/path.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/json.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/time.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/line.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/polygon.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/circle.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/timestamp.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/text_format_only_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgtype/inet.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/bind_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/row_description.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_ok.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/frontend.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/backend.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/query.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/password_message.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_gss.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/execute.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/close_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/function_call_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/chunkreader.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/command_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/startup_message.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_gss_continue.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/ssl_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_md5_password.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/gss_enc_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/backend_key_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/pgproto3.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl_final.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/close.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/sync.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/terminate.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/gss_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/big_endian.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/no_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_in_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/sasl_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/parameter_description.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/trace.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/cancel_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/function_call.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/notification_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/sasl_initial_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_fail.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_done.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl_continue.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/parse_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/empty_query_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/portal_suspended.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/bind.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/flush.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/parameter_status.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/data_row.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/error_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/describe.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/notice_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_out_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_cleartext_password.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/copy_both_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgproto3/ready_for_query.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/ctxwatch/context_watcher.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/pgconn/internal/bgreader/bgreader.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/stmtcache/unlimited_cache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/stmtcache/stmtcache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/stmtcache/lru_cache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/sanitize/benchmmark.sh",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/sanitize/sanitize.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/pgio/write.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/pgio/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/pgio/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/pgx/v5/internal/iobufpool/iobufpool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/resource_list.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/nanotime.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/log.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/pool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/CHANGELOG.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/internal/genstack/gen_stack.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/github.com/jackc/puddle/v2/internal/genstack/stack.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/sync/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/sync/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/crypto/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/crypto/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/sync/semaphore/semaphore.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/crypto/pbkdf2/pbkdf2.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/width.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/kind_string.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/width/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/internal.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/runes/cond.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/runes/runes.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/info.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/map.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/cases.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/icu.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/cases/fold.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/coverage.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/language/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/transform/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/bidi.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/bracket.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/core.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/prop.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/bidi/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/readwriter.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/normalize.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/iter.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/composition.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/trie.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/forminfo.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/input.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/unicode/norm/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/bidirule/bidirule.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/bidirule/bidirule9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/bidirule/bidirule10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/profiles.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/profile.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/nickname.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/transformer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/class.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/options.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/secure/precis/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/tag/tag.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/common.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/lookup.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/coverage.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compose.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact/compact.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/golang.org/x/text/internal/language/compact/parents.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/interim-registers/storage/repository.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/interim-registers/storage/legacy.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/interim-registers/storage/schema.sql",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/vendor/interim-registers/storage/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/modules.txt",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgservicefile/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgservicefile/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgservicefile/pgservicefile.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgpassfile/.travis.yml",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgpassfile/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgpassfile/pgpass.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgpassfile/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/tracer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/large_objects.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/tx.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/named_args.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/rows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/.golangci.yml",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/.gitignore",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/CONTRIBUTING.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/derived_types.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/Rakefile",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/CHANGELOG.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/values.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/copy_from.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/extended_query_builder.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/conn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/batch.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/tracer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/tx.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/rows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/stat.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/pool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/batch_results.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgxpool/conn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/config.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/errors.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/auth_scram.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/defaults.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/pgconn.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/krb5.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/defaults_windows.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/float8.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/tid.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/date.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/bool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/ltree.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/register_default_pg_types_disabled.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/composite.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/numeric.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/range.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/convert.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/integration_benchmark_test_gen.sh",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/range_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/box.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/point.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/timestamptz.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/array.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/pgtype.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/text.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/macaddr.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/float4.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/bytea.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/integration_benchmark_test.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/multirange.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/uuid.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/hstore.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/register_default_pg_types.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/bits.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/lseg.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/int_test.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/int.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/uint32.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/array_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/int.go.erb",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/interval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/builtin_wrappers.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/jsonb.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/xml.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/record_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/uint64.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/enum_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/pgtype_default.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/qchar.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/path.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/json.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/time.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/line.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/polygon.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/circle.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/timestamp.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/text_format_only_codec.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgtype/inet.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/bind_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/row_description.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_ok.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/frontend.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/backend.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/query.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/password_message.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_gss.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/execute.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/close_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/function_call_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/chunkreader.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/command_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/startup_message.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_gss_continue.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/ssl_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_md5_password.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/gss_enc_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/backend_key_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/pgproto3.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl_final.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/close.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/sync.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/terminate.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/gss_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/big_endian.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/no_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_in_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/sasl_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/parameter_description.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/trace.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/cancel_request.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/function_call.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/notification_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/sasl_initial_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_fail.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_done.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl_continue.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_data.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/parse_complete.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/empty_query_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/portal_suspended.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/bind.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/flush.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/parameter_status.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_sasl.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/data_row.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/error_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/describe.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/notice_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_out_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/authentication_cleartext_password.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/copy_both_response.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgproto3/ready_for_query.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/ctxwatch/context_watcher.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/pgconn/internal/bgreader/bgreader.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/stmtcache/unlimited_cache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/stmtcache/stmtcache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/stmtcache/lru_cache.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/sanitize/benchmmark.sh",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/sanitize/sanitize.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/pgio/write.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/pgio/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/pgio/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/pgx/v5/internal/iobufpool/iobufpool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/resource_list.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/nanotime.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/log.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/pool.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/CHANGELOG.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/README.md",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/internal/genstack/gen_stack.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/github.com/jackc/puddle/v2/internal/genstack/stack.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/sync/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/sync/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/crypto/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/crypto/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/PATENTS",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/LICENSE",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/sync/semaphore/semaphore.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/crypto/pbkdf2/pbkdf2.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/width.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/kind_string.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/width/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/internal.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/runes/cond.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/runes/runes.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/info.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/map.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/cases.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/icu.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/cases/fold.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/coverage.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/language/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/transform/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/bidi.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/bracket.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/core.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/prop.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/bidi/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/readwriter.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/normalize.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/iter.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/composition.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/trie.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/forminfo.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/transform.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/input.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/unicode/norm/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/bidirule/bidirule.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/bidirule/bidirule9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/bidirule/bidirule10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables12.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/profiles.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/profile.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/nickname.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/transformer.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables11.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/context.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables9.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables15.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/class.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/trieval.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/options.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables13.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/doc.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/secure/precis/tables10.0.0.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/tag/tag.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/common.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/match.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/lookup.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/coverage.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compose.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/parse.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact/compact.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact/tables.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact/tags.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact/language.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "backend/storage/vendor/golang.org/x/text/internal/language/compact/parents.go",
+      "reason": "Dependency source supplied by the retained Go module manifests; licences copied separately."
+    },
+    {
+      "path": "qa/register-layout-builder/restart-verification.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/records-layout-dev",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/backend-tests.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/live-health.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/frontend-tests.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/frontend-dom-regression.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/restart-before.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/run_verification.sh",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/frontend-tests-final.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/backend-vet.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/live-data-dir.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/live-api.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/generate_catalogue.py",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/frontend-build.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder/live-api-final.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/source-evidence-ui/FINAL_FRONTEND_TEST_BUILD_RECEIPT.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/source-evidence-ui/FINAL_SOURCE_SHA256.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/FINAL_REPORT.md",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/frontend-focused.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/backend-focused.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/launch-failure.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/live-ui.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/live-api.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/frontend-build.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/mapping-synonyms-author/REPORT.md",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-named-live-tests.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/RENDERED_BROWSER_QA_INCOMPLETE.md",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/preview-loopback.mjs",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/records-ui-review-api",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/RENDERED_REVIEW_HANDOFF.md",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/launch-rendered-review.sh",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-live-tests.initial-failed.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-all-tests.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/browser-frontend.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-build.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-lockfile-match.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/browser-health.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/browser-api.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/launch-smoke.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/ui-api.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/wide-input/frontend-verification-sha256.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/restart-verification.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/records-layout-dev",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/live-health.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/restart-before.json",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/run_verification.sh",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/frontend-tests-final.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/backend-vet.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/live-data-dir.txt",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/frontend-build.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/backend-regressions.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/live-api-final.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/register-layout-builder-v1.1/frontend-regressions.log",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    },
+    {
+      "path": "qa/connected-review/HANDOFF.md",
+      "reason": "Historical operational logs, screenshots, build binaries or environment-specific handoff/results."
+    }
+  ]
+}

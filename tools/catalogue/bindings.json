@@ -1,0 +1,2628 @@
+{
+ "schema": "records-binding-dictionary-v1",
+ "notes": [
+  "Ordered rules: the first rule whose 'match' regex (Python re, case-insensitive) matches the normalised label wins.",
+  "Labels are normalised before matching: lower case, curly quotes made straight, whitespace collapsed, trailing ':' '-' '.' removed.",
+  "Optional 'group' / 'not_group' regexes test the parent (merged) heading; optional 'title' / 'not_title' test the entry title and file name.",
+  "confidence 0.9 = exact or near-exact statutory label; 0.6 = weaker or generic label. Anything not matched stays unbound (binding \"\").",
+  "Binding key grammar is documented in backend/workforce/types.go and enforced by tools/catalogue/build_catalogue.py and backend/library.",
+  "'blank_by_design' marks a column that is filled by hand on the printed register (e.g. the Inspector's remarks, a photograph). The renderer leaves it blank and does NOT report it as a missing fact. Use it only where the column is truly hand-filled; every such rule carries its reason in 'note'.",
+  "'prev' / 'next' regexes test the normalised label of the neighbouring column (used where a generic label such as 'Total' or 'Other' is only unambiguous by position).",
+  "'needs_review' lists unbound labels deliberately left unbound, with the reason; REPORT.md prints them with their current counts."
+ ],
+ "column_rules": [
+  {
+   "match": "^(no\\.? of )?days worked( in (the )?year)?$",
+   "title": "\\bbonus\\b",
+   "binding": "calc.year_days_worked",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - sum of days worked over the accounting year; blank unless every month in employment is supplied"
+  },
+  {
+   "match": "^(total )?salary/wages( earned)?$",
+   "title": "\\bbonus\\b",
+   "binding": "calc.year_salary_wage",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - salary or wage (Bonus Act s.2(21): basic + DA) summed over the accounting year; blank unless every month is supplied"
+  },
+  {
+   "match": "^bonus ?(%|percentage)$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.percentage",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^(amount of bonus|bonus amount)$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.amount",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^puja bonus/interim bonus paid$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.puja_interim_paid",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^balance payable$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.net_payable",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of payment$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.payment_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^eligible$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.eligible",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^remarks$",
+   "title": "\\bbonus\\b",
+   "binding": "bonus.remarks",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^home state$",
+   "title": "\\bismw\\b",
+   "binding": "emp.home_state",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^home district$",
+   "title": "\\bismw\\b",
+   "binding": "emp.home_district",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^home state/district$",
+   "title": "\\bismw\\b",
+   "binding": "calc.home_state_district",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^local/work-site address$",
+   "title": "\\bismw\\b",
+   "binding": "emp.address",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of recruitment$",
+   "title": "\\bismw\\b",
+   "binding": "emp.recruitment_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^displacement allowance paid \\(y/n\\)$",
+   "title": "\\bismw\\b",
+   "binding": "calc.displacement_paid",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^journey allowance paid \\(y/n\\)$",
+   "title": "\\bismw\\b",
+   "binding": "calc.journey_paid",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^amount$",
+   "title": "\\bismw\\b",
+   "prev": "^displacement allowance paid",
+   "binding": "emp.displacement_allowance",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^amount$",
+   "title": "\\bismw\\b",
+   "prev": "^journey allowance paid",
+   "binding": "emp.journey_allowance",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of displacement$",
+   "title": "\\bismw\\b",
+   "binding": "emp.displacement_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^50% ?of monthly wages \\(displacement allowance\\)$",
+   "title": "\\bismw\\b",
+   "binding": "emp.displacement_allowance",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of payment$",
+   "title": "displacement allowance",
+   "binding": "emp.displacement_paid_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of payment$",
+   "title": "journey allowance",
+   "binding": "emp.journey_paid_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^from \\(home\\)$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_from",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^to \\(work-site\\)$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_to",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^mode of travel$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_mode",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^outward journey fare$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_outward_fare",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^return journey fare$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_return_fare",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^total journey allowance$",
+   "title": "\\bismw\\b",
+   "binding": "emp.journey_allowance",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^name and address of the principal employer$",
+   "title": "\\bismw\\b",
+   "binding": "loc.principal_employer",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^name and address of the establishment$",
+   "title": "\\bismw\\b",
+   "binding": "loc.name",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of birth/age$",
+   "binding": "emp.dob",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^recovery type \\(damage/loss/fine/advance/loans\\)?$",
+   "title": "register of loan",
+   "binding": "event.recoveries.type",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^particulars$",
+   "title": "register of loan",
+   "binding": "event.recoveries.particulars",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of damage/loss\\*?$",
+   "title": "register of loan",
+   "binding": "event.recoveries.date",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - date of the damage/loss, fine or advance of the entry"
+  },
+  {
+   "match": "^amount$",
+   "title": "register of loan",
+   "binding": "event.recoveries.amount",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^explanation heard in presence of\\*?$",
+   "title": "register of loan",
+   "binding": "event.recoveries.heard_by",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^number of instal?ments$",
+   "title": "register of loan",
+   "binding": "event.recoveries.installment",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^first month/year$",
+   "title": "register of loan",
+   "binding": "event.recoveries.first_recovery",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^last month/year$",
+   "title": "register of loan",
+   "binding": "event.recoveries.last_recovery",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of complete recovery$",
+   "title": "register of loan",
+   "binding": "event.recoveries.realised_on",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^el earned$",
+   "title": "\\beoc\\b",
+   "binding": "leave.EL.earned",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^el availed$",
+   "title": "\\beoc\\b",
+   "binding": "leave.EL",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^el balance$",
+   "title": "\\beoc\\b",
+   "binding": "leave.EL.closing",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^sl earned$",
+   "title": "\\beoc\\b",
+   "binding": "leave.SL.earned",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^sl availed$",
+   "title": "\\beoc\\b",
+   "binding": "leave.SL",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^sl balance$",
+   "title": "\\beoc\\b",
+   "binding": "leave.SL.closing",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^cl earned$",
+   "title": "\\beoc\\b",
+   "binding": "leave.CL.earned",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^cl availed$",
+   "title": "\\beoc\\b",
+   "binding": "leave.CL",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^cl balance$",
+   "title": "\\beoc\\b",
+   "binding": "leave.CL.closing",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^wages for leave period$",
+   "title": "\\beoc\\b",
+   "binding": "earn.leave_wages",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^no\\.? of days worked in the year$",
+   "title": "\\beoc\\b",
+   "binding": "calc.cal_year_days_worked",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - days worked summed over the calendar year; blank unless every month in employment is supplied"
+  },
+  {
+   "match": "^surname$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.surname",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^father'?s?/mother'?s?[/ ] ?s?pouse'?s? name$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.father_or_spouse",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^father'?s?/spouse'?s? name$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.father_or_spouse",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^place of birth$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.place_of_birth",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^nationality$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.nationality",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^\\[?education leve?l?$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.education_level",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^\\[?category\\b.*\\bhs/s/ ?s ?s/u ?s\\)",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.skill_category",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - HS/S/SS/US = highly skilled / skilled / semi-skilled / unskilled"
+  },
+  {
+   "match": "^category \\(unskilled, semi-skilled, skilled",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.skill_category",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^type of employ-?ment\\b|^type of employees/worker$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.nature",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^details of posting$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.posting_details",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^(pay|scale of pay)$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.pay_scale",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - pay / scale of pay as recorded in the employee register (not a wage-month amount)"
+  },
+  {
+   "match": "^promotion$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.promotion_details",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^mobile( number| no\\.?)?$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.mobile",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^pan$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.pan",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^nominees?(\\(s\\))?( name)?$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.nominee",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^details of family$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.family_details",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^eps/nps$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.pension_scheme",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^servi?c?e book no\\.?$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.service_book_no",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^aadhaa?r( card)? (no\\.?|number)$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.aadhaar_masked",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - printed masked (the full number is never held)"
+  },
+  {
+   "match": "^universal account number",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.uan",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^esic ip insurance no$|^e esic ip$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.esi_no",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^dateof birth$|^date of birt$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.dob",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - OCR spacing of 'Date of Birth'"
+  },
+  {
+   "match": "^desig[ -]?natio ?n$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.designation",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - OCR/hyphenated 'Designation'"
+  },
+  {
+   "match": "^\\[permanent address$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.permanent_address",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^\\[?specimen signature/thum[bk] impression$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "sign.employee",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^\\.?on \\.(ls|rs|is)$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "calc.serial",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - 'Sl. No.' printed mirrored in the pack sheet"
+  },
+  {
+   "match": "^employee code number$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.code",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^bank account number$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.bank_account_masked",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^(sr|sl)\\.? no\\.? in employee register/employee code$|^sl\\.? number in employees? register$|^sl\\.? no\\.? in the register of workers$",
+   "binding": "emp.code",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - serial number in the employee register: the employee's register reference (employee code)"
+  },
+  {
+   "match": "^duration of payment of wages",
+   "binding": "month.wage_period_kind",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^wage period from-to$|^period \\(from-to\\)$",
+   "binding": "calc.period_from_to",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^total no\\.? of days worked( during the wage period)?$",
+   "binding": "month.days_worked",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^summary no\\.? of days$",
+   "title": "\\beoc\\b",
+   "binding": "month.days_worked",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^basic$",
+   "group": "^rate of wages$",
+   "binding": "rate.basic",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^da$",
+   "group": "^rate of wages$",
+   "binding": "rate.da",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^allowances$",
+   "group": "^rate of wages$",
+   "binding": "rate.allowances",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^allowances$",
+   "group": "^amount of wages earned$",
+   "binding": "calc.allowances",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - sum of the allowance earnings supplied (HRA, conveyance, special, other, washing, medical)"
+  },
+  {
+   "match": "^total wages earned$|^amount of wages earned$",
+   "binding": "month.gross",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^society$",
+   "group": "deduct",
+   "binding": "deduct.society",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^insurance$",
+   "group": "deduct",
+   "binding": "deduct.insurance",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^recovery of fines?$",
+   "group": "deduct",
+   "binding": "deduct.fines",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^recovery on account of damages?/loss(es)?$",
+   "group": "deduct",
+   "binding": "deduct.damage",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^fines$",
+   "title": "register of wages",
+   "prev": "^esic?$",
+   "binding": "deduct.fines",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of payment$",
+   "title": "register of wages, overtime",
+   "binding": "month.payment_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^receipt by employees?/bank transaction id$",
+   "binding": "month.payment_ref",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^nature of acts and omissions for which fine imposed with date$",
+   "binding": "event.fines.particulars_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^damage or loss caused to the employer by neglect or default of the employee$",
+   "binding": "event.damages.particulars",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^shift$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "month.shift",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^place of work/(section/department|department/section)$",
+   "title": "\\bcode_(wages|ss|oshwc|ir)\\b|\\b(eoc|ismw)\\b",
+   "binding": "emp.department",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^([1-9]|[12][0-9]|3[01]) in$",
+   "group": "^date (and time of attendance|\\(in/out\\)|and timings of in and out)$",
+   "binding": "att.in:{1}",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^([1-9]|[12][0-9]|3[01]) out$",
+   "group": "^date (and time of attendance|\\(in/out\\)|and timings of in and out)$",
+   "binding": "att.out:{1}",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^total (number|no\\.?) of overtime hours worked$",
+   "binding": "month.ot_hours",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^brief details of tour or assignment outside the work place",
+   "binding": "month.tour_details",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^\\**signature of (the )?register keeper\\**$",
+   "binding": "sign.employer",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - register keeper signs for the employer (signature column, left blank)"
+  },
+  {
+   "match": "^name of (the )?establishment$",
+   "title": "register (of|for) women employees?",
+   "binding": "loc.name",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^insurance no\\.? ?\\(in case covered under esic\\)$",
+   "binding": "emp.esi_no",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^provident fund registration no\\.? ?\\(in case covered under epfo\\)$",
+   "binding": "emp.pf_no",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - the member's PF account number"
+  },
+  {
+   "match": "^mature of work$",
+   "title": "register (of|for) women employees?",
+   "binding": "emp.designation",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - OCR of 'Nature of work'"
+  },
+  {
+   "match": "^dates? with month and year in which she is employed, laid off and not( ?employed)?$",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.laid_off",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - employment calendar of the woman (dates employed, laid off and not employed)"
+  },
+  {
+   "match": "^date of birth of (the )?child$",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.child_birth_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date with the amount of bon ?us,? if paid,? under section ?6\\d",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.bonus",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - medical bonus: SS Code s.64 (Maternity Benefit Act s.8)"
+  },
+  {
+   "match": "^date with the amount of wages? paid on account of'? leave under .*\\([1l]\\)",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.leave_s9",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - leave for miscarriage / MTP / tubectomy: SS Code s.65(1),(3) (MB Act ss.9, 9A)"
+  },
+  {
+   "match": "^date with the amount of wages? paid on account of'? leave under .*6[56] ?\\([1l]\\)",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.leave_s9",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date with the amount of wages? paid on account of'? leave under .*\\(2\\)",
+   "title": "register (of|for) women employees?",
+   "binding": "mat.leave_s10",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - leave for illness arising out of pregnancy etc.: SS Code s.65(2) (MB Act s.10), with period"
+  },
+  {
+   "match": "^remarks column for the[ -]use of (the )?inspector-cum-facilitator$",
+   "title": "register (of|for) women employees?",
+   "binding": "blank_by_design",
+   "confidence": 1.0,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - blank by design: completed by the Inspector-cum-Facilitator by hand during inspection"
+  },
+  {
+   "match": "^number of days the injured person was absent from work$",
+   "title": "accident",
+   "binding": "acc.days_absent",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^name of injured/deceased person \\(if any\\)$",
+   "title": "accident",
+   "binding": "emp.name",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of report to inspector-cum-facilitator$",
+   "title": "accident",
+   "binding": "acc.report_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^deductions$",
+   "next": "^net payment$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - between the amount earned and the net payment: the total deducted"
+  },
+  {
+   "match": "^total attendance/unit of work$",
+   "binding": "month.days_worked",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream) - same as 'total attendance/units of work actually done' (piece-rated units are not printed here)"
+  },
+  {
+   "match": "^ot rate \\(2x\\)$",
+   "binding": "month.ot_rate",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^branch ?\\(ifsc\\)$",
+   "binding": "emp.bank_ifsc",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^sex \\(m/f\\)$",
+   "binding": "emp.gender",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^dob/age$",
+   "binding": "emp.dob",
+   "confidence": 0.6,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of accident$",
+   "title": "accident",
+   "binding": "acc.date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^date of report to inspector-? ?cum-? ?facilitator$",
+   "title": "accident",
+   "binding": "acc.report_date",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^sn$",
+   "binding": "calc.serial",
+   "confidence": 0.9,
+   "note": "added by Karma-pack binding pass 2026-10-19 (catalogue-binding workstream)"
+  },
+  {
+   "match": "^other allowances?$",
+   "binding": "earn.other_allowance",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^(designation\\s*/\\s*)?nature of work( done)?$|^designation\\s*/\\s*nature of work done$",
+   "binding": "emp.designation",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^daily rate of wages\\s*/\\s*piece rate$|^normal rate$|^rate of remuneration paid$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^category of workers?$",
+   "binding": "emp.skill_category",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^current address$|^present address$",
+   "binding": "emp.address",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^wage period$",
+   "binding": "calc.period",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^deductions?,? if any$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^earnings during a wage period$",
+   "binding": "month.gross",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^sl\\.?\\s*no\\.?\\s*in register of workmen$",
+   "binding": "emp.code",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^(payable\\s+(minimum\\s+)?wages\\s*\\(?\\s*)?basic\\s*\\+\\s*d\\.?\\s*a\\.?\\s*(\\+\\s*v\\.?\\s*d\\.?\\s*a\\.?)?\\s*\\)?$",
+   "binding": "calc.basic_da",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^payable minimum wages \\(basic \\+ d\\.?a\\.?\\)$",
+   "binding": "calc.basic_da",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^gross\\s*ded(uctions?|n)?\\.?$|^total deductions? made,? if any$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^gross\\s*wages?$",
+   "binding": "month.gross",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^actual net wages paid$",
+   "binding": "month.net_paid",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^hra payable$",
+   "binding": "earn.hra",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^basic salary of wages$",
+   "binding": "earn.basic",
+   "confidence": 0.6,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^(s\\.?\\s*no|sl\\.?\\s*no|sr\\.?\\s*no|serial\\s*(no|number)|sno|s\\.?\\s*no\\.?|sl|sr)\\b\\.?$",
+   "binding": "calc.serial",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sl|sr|s)\\.?\\s*no\\.?$",
+   "binding": "calc.serial",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(emp(loyee)?\\.?\\s*(code|id|no|number)|empcode|empid|emp id|token\\s*(no|number)?|employee number|ticket\\s*no)$",
+   "binding": "emp.code",
+   "confidence": 0.9
+  },
+  {
+   "match": "\\buan\\b",
+   "binding": "emp.uan",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(pf|epf|p\\.f\\.?)\\s*(a/?c\\.?\\s*)?(no|number|account\\s*(no|number))\\.?$",
+   "binding": "emp.pf_no",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(esi|esic|e\\.s\\.i\\.?)\\s*(insurance\\s*)?(no|number|ip\\s*no)\\.?$",
+   "binding": "emp.esi_no",
+   "confidence": 0.9
+  },
+  {
+   "match": "^insurance (no|number)$",
+   "binding": "emp.esi_no",
+   "confidence": 0.6
+  },
+  {
+   "match": "father'?s?\\s*/\\s*husband'?s?|father'?s?\\s*(or|/)\\s*husband|husband'?s?\\s*/\\s*father|father'?s? name|fathers/husbands",
+   "not_group": "nominee",
+   "binding": "emp.father_or_spouse",
+   "confidence": 0.9
+  },
+  {
+   "match": "^name (of )?(the )?woman",
+   "binding": "emp.name",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(full\\s+)?name (and surname )?of (the )?(employee|workman|worker|workmen|person|building worker|employee/workman|the employee)$",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(full\\s+)?name of (the )?(employee|workman|worker)s?\\b(?!.*(father|husband|address|nominee|witness))",
+   "binding": "emp.name",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(emp(loyee)?\\.?\\s*name|employee'?s? name|name|name of the employee|workman'?s? name|worker'?s? name)$",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^name and surname of (the )?(workman|worker|employee)",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sex|gender|male\\s*/\\s*female|m\\s*/\\s*f)$",
+   "binding": "emp.gender",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of birth|dob|d\\.o\\.b)$",
+   "binding": "emp.dob",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of joining|doj|d\\.o\\.j|date of entry into service|date of appointment|date of employment|date of commencement of employment|joining date)$",
+   "binding": "emp.doj",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of (leaving|exit|termination( of employment)?|separation)|dol|date of termination of employment)$",
+   "binding": "emp.dol",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(designation|designation\\s*/\\s*department|designation\\s*/\\s*nature of (work|employment)|nature of (work|employment)\\s*/\\s*designation|occupation|designation\\s*/\\s*category|category\\s*/\\s*designation)$",
+   "binding": "emp.designation",
+   "confidence": 0.9
+  },
+  {
+   "match": "^nature of (work|employment)$",
+   "not_title": "equal remuneration|maternity",
+   "binding": "emp.designation",
+   "confidence": 0.6
+  },
+  {
+   "match": "^department$",
+   "binding": "emp.department",
+   "confidence": 0.9
+  },
+  {
+   "match": "^department in which employed$",
+   "binding": "emp.department",
+   "confidence": 0.9
+  },
+  {
+   "match": "^permanent (home ?)?address",
+   "binding": "emp.permanent_address",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream): permanent home address was bound to emp.address (present address); now its own canonical field"
+  },
+  {
+   "match": "^(address of (the )?(employee|workman)|home address)",
+   "binding": "emp.address",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(rate of wages|wages fixed|fixed wages|rate of wage|wage rate|rate of pay|minimum rate of wages( payable)?|wages fixed including vda|normal rate of wages|rate of wages/piece rate)$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(rate of wages|wages fixed|fixed wages|rate of minimum wages|minimum wages|wage rate)\\b",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(days worked|days of work|days present|worked days|present days)$",
+   "binding": "month.days_worked",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(payable days|days payable|paid days)$",
+   "binding": "month.days_payable",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(weekly offs?|weekly holidays?)$",
+   "binding": "month.weekly_offs",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(wo|w\\.o|weekly off)$",
+   "binding": "month.weekly_offs",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(h|nh|nfh|holidays?|national (and|&) festival holidays?)$",
+   "binding": "month.holidays",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(p|present)$",
+   "binding": "month.days_worked",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(el|pl|earned leave|privilege leave)$",
+   "binding": "leave.EL",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(cl|casual leave)$",
+   "binding": "leave.CL",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sl|sick leave)$",
+   "binding": "leave.SL",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(ml|maternity leave)$",
+   "binding": "leave.ML",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total\\s*)?(overtime|ot)\\s*hours( worked)?$|^total (ot|overtime) hours worked$|^(total )?overtime worked$",
+   "binding": "month.ot_hours",
+   "confidence": 0.9
+  },
+  {
+   "match": "^total overtime (hours )?worked",
+   "binding": "month.ot_hours",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(basic|basic wages?|basic pay|basic salary|basic wage of salary|basic wage or salary)$",
+   "binding": "earn.basic",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(da|d\\.a\\.?|vda|dearness allowance|variable dearness allowance|special allowance \\(vda\\))$",
+   "binding": "earn.da",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(hra|h\\.r\\.a\\.?|house rent allowance)$",
+   "binding": "earn.hra",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(conveyance|conv-? ?eyance|conveyance allowance)$",
+   "binding": "earn.conveyance",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(special all(owance)?|spl\\.? all(owance)?)$",
+   "binding": "earn.special",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(ot|overtime|overtime wages|overtime earnings|ot wages|ot earnings|ot amount|overtime amount)$",
+   "group": "earn|wage|allowance|^$",
+   "binding": "earn.ot_wages",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(overtime|ot) (earnings|wages)",
+   "binding": "earn.ot_wages",
+   "confidence": 0.6
+  },
+  {
+   "match": "^bonus$",
+   "binding": "earn.bonus",
+   "confidence": 0.9
+  },
+  {
+   "match": "^arrears?$",
+   "binding": "earn.arrears",
+   "confidence": 0.9
+  },
+  {
+   "match": "^incentives?$",
+   "binding": "earn.incentive",
+   "confidence": 0.9
+  },
+  {
+   "match": "^leave encashment$",
+   "binding": "earn.leave_encashment",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(other allowances?|others)$",
+   "group": "earn|allowance|wages",
+   "binding": "earn.other_allowance",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(pf|epf|p\\.f\\.?|provident fund|employees provident fund)$",
+   "group": "deduct",
+   "binding": "deduct.pf",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(esi|esic|e\\.s\\.i\\.?|employees state insurance)$",
+   "group": "deduct",
+   "binding": "deduct.esi",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(pt|p\\.t\\.?|p\\.\\s*tax|professional tax|prof\\.? tax)$",
+   "binding": "deduct.pt",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(lwf|mlwf|labour welfare fund)$",
+   "group": "deduct",
+   "binding": "deduct.lwf",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(tds|income tax|i\\.\\s*tax|income tax/tds|tds/income tax)$",
+   "binding": "deduct.tds",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(advance|advances|salary advance|recovery of advances?)$",
+   "group": "deduct",
+   "binding": "deduct.advance",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(fine|fines)$",
+   "group": "deduct",
+   "binding": "deduct.fines",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(damage|damages|damage or loss|damages\\s*/\\s*loss|damage/loss|deduction for damage or loss)$",
+   "group": "deduct",
+   "binding": "deduct.damage",
+   "confidence": 0.9
+  },
+  {
+   "match": "^canteen",
+   "group": "deduct",
+   "binding": "deduct.canteen",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(others|other|other deductions?)$",
+   "group": "deduct",
+   "binding": "deduct.other",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(pf|epf|provident fund)$",
+   "binding": "deduct.pf",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(esi|esic)$",
+   "binding": "deduct.esi",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(lwf|mlwf)$",
+   "binding": "deduct.lwf",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total|gross|total earnings|gross wages|gross earnings|gross salary|total wages)$",
+   "group": "earn|wages|allowance",
+   "binding": "month.gross",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(total|total deductions?|gross deductions?)$",
+   "group": "deduct",
+   "binding": "month.total_deductions",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(gross wages payable|gross wages|gross earnings|gross salary|total earnings|gross|total gross|gross wages paid|total amount of wages earned)$",
+   "binding": "month.gross",
+   "confidence": 0.9
+  },
+  {
+   "match": "^gross wages",
+   "binding": "month.gross",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total deductions?|gross deductions?|total amount of deductions?)$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(net amount paid|net wages|net wages paid|net payable|net pay|net salary|net amount of wages paid|actual wages paid|net amount payable|net wages payable|net amount|net payment|net paid)$",
+   "binding": "month.net_paid",
+   "confidence": 0.9
+  },
+  {
+   "match": "^net (amount|wages)",
+   "binding": "month.net_paid",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(date of payment|date of payment of wages|payment date|date of payment of wages/salary)$",
+   "not_title": "advance",
+   "binding": "month.payment_date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(mode of payment|mode of payment cash/cheque no|payment mode)",
+   "binding": "month.payment_mode",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of offence$",
+   "title": "fine",
+   "binding": "event.fines.date",
+   "confidence": 0.6
+  },
+  {
+   "match": "^act (or|/) omission for which fine (is )?imposed$|^act\\s*/\\s*commission for which fine imposed$",
+   "binding": "event.fines.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^amount of (the )?fines? imposed$",
+   "binding": "event.fines.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^particulars of damage(/| or )loss$|^damage/loss caused$",
+   "binding": "event.damages.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of damage( or loss|/loss)?$",
+   "binding": "event.damages.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of damage or loss$",
+   "binding": "event.damages.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(amount of deduction( imposed)?|total amount of deduction imposed)$",
+   "title": "damage|loss|deduction",
+   "binding": "event.damages.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(amount of advance( given| made)?|advance amount)$",
+   "binding": "event.advances.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of advance( given)?$",
+   "binding": "event.advances.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^purposes? for which (the )?advance (was )?(made|given)",
+   "binding": "event.advances.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments by which (the )?advance",
+   "binding": "event.advances.installment",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments",
+   "title": "advance",
+   "not_title": "damage|fine",
+   "binding": "event.advances.installment",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments",
+   "title": "damage|loss",
+   "not_title": "advance",
+   "binding": "event.damages.installment",
+   "confidence": 0.6
+  },
+  {
+   "match": "signature\\s*(/|or)\\s*thumb|thumb impression|signature of (the )?(employee|workman|worker)|employee signature|^signature$",
+   "binding": "sign.employee",
+   "confidence": 0.9
+  },
+  {
+   "match": "initials? of (the )?(employer|contractor|paymaster|manager)|signature of (the )?(employer|contractor|paymaster|manager)",
+   "binding": "sign.employer",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(remarks?|remarks if any|remarks\\.|remark)$",
+   "binding": "month.remarks",
+   "confidence": 0.9,
+   "title": "wage|muster|slip|attendance"
+  },
+  {
+   "match": "^(remarks?|remarks if any|remarks\\.|remark)$",
+   "binding": "month.remarks",
+   "confidence": 0.6
+  },
+  {
+   "match": "^dates? \\(with month and year\\) on which she is laid off",
+   "binding": "mat.laid_off",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total days employed in the$",
+   "binding": "mat.days_employed",
+   "confidence": 0.6,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which (the )?woman gives notice under section ?6",
+   "binding": "mat.notice_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^notice under section 6 of the maternity benefit act",
+   "binding": "mat.notice_date",
+   "confidence": 0.6,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of discharge/dismissals?,? if any$",
+   "binding": "mat.discharge_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of production of proof o[fr] pregnancy",
+   "binding": "mat.proof_pregnancy_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of birth of child$",
+   "binding": "mat.child_birth_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of production of proof of delivery",
+   "binding": "mat.proof_delivery_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of production of proof of illness",
+   "binding": "mat.proof_illness_date",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date with (the )?amount of maternity benefit paid in advance",
+   "binding": "mat.advance",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^where the maternity benefit .*paid in advance",
+   "binding": "mat.advance",
+   "confidence": 0.6,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date with the amount of subsequent payment of maternity benefit|^date on which subsequent payment of maternity benefit is made and the amount",
+   "binding": "mat.subsequent",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date with the amount of bonus,? if paid under section 8|^where the medical bonus is paid,? ?the date on which it is paid and the amount",
+   "binding": "mat.bonus",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date with the amount of wages paid on account of leave under section 9",
+   "binding": "mat.leave_s9",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date with the amount of wages paid on account of leave under section 10",
+   "binding": "mat.leave_s10",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name of the person nominated by the '?woman",
+   "binding": "mat.nominee",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^if the woman dies,? the date of her death",
+   "binding": "mat.death_details",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^if the woman dies,? and the child survives",
+   "binding": "mat.child_survives_details",
+   "confidence": 0.9,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^remarks column for the use of (the )?inspector$",
+   "binding": "blank_by_design",
+   "confidence": 1.0,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream) - blank by design: completed by the Inspector by hand during inspection"
+  },
+  {
+   "match": "^name employee$",
+   "binding": "emp.name",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^location$",
+   "binding": "loc.name",
+   "confidence": 0.6,
+   "title": "matern|form[ -]?10\\b|form[ -]?a\\b|register (of|for) women employees?",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^dat[ae] of notice$",
+   "binding": "acc.notice_date",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^time of notice$",
+   "binding": "acc.notice_time",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name and address of (the )?injur(y|ed) person$",
+   "binding": "calc.name_address",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^shift,? ?department ?& ?occupation of the employee$",
+   "binding": "acc.shift_dept_occupation",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date$",
+   "binding": "acc.date",
+   "confidence": 0.9,
+   "group": "^injury$",
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^time$",
+   "binding": "acc.time",
+   "confidence": 0.9,
+   "group": "^injury$",
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^place$",
+   "binding": "acc.place",
+   "confidence": 0.9,
+   "group": "^injury$",
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^cause of injury$",
+   "binding": "acc.cause",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^nature of injury$",
+   "binding": "acc.nature",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^what exactly was the injured person doing at the time of injury$",
+   "binding": "acc.activity",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name,? occupation,? address & sign,? ?or thum[bp] impression of the person giving notice$",
+   "binding": "acc.notice_by",
+   "confidence": 0.6,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^signature & designation of the person who makes the e+ntry$",
+   "binding": "sign.employer",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name,? address,? occupation of two witnesses$",
+   "binding": "acc.witnesses",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name of injured person \\(if any\\)$",
+   "binding": "emp.name",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of accident or dangerous occurrence$",
+   "binding": "acc.date",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of report \\(or form 24\\) to inspector$",
+   "binding": "acc.report_date",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^nature of accident or dangerous occurrence$",
+   "binding": "acc.nature",
+   "confidence": 0.6,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of return of injured person to work$",
+   "binding": "acc.return_date",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^number of days injured person was absent from work$",
+   "binding": "acc.days_absent",
+   "confidence": 0.9,
+   "title": "accident",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^age$",
+   "binding": "calc.age",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^brief description of work$",
+   "binding": "emp.nature_of_work",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^no\\.? of men employed$",
+   "binding": "calc.count_men",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^no\\.? of women employed$",
+   "binding": "calc.count_women",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^cash value (of )?c(on|onf)?essional supply of essential commodities$",
+   "binding": "earn.concessional_supply",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^whether (workman|employee|building worker) showed cause against fine",
+   "binding": "event.fines.showed_cause",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^whether (workman|employee|building worker) showed cause against deduction",
+   "binding": "event.damages.showed_cause",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name of (the )?person in whose presen+c+e (employees?|building worker)'?s? explanation was heard$",
+   "binding": "event.fines.heard_by",
+   "confidence": 0.9,
+   "title": "\\bfines?\\b",
+   "not_title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name of (the )?person in whose presen+c+e (employees?|building worker)'?s? explanation was heard$",
+   "binding": "event.damages.heard_by",
+   "confidence": 0.9,
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of recovery of first instalment$",
+   "binding": "event.damages.first_recovery",
+   "confidence": 0.9,
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of recovery of last instalment$",
+   "binding": "event.damages.last_recovery",
+   "confidence": 0.9,
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^first instalment$",
+   "binding": "event.damages.first_recovery",
+   "confidence": 0.9,
+   "group": "^date of recovery$",
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^last instalment$",
+   "binding": "event.damages.last_recovery",
+   "confidence": 0.9,
+   "group": "^date of recovery$",
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which fine (is |was )?reali[sz]ed$",
+   "binding": "event.fines.realised_on",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which total amount (realised|paid)$",
+   "binding": "event.advances.realised_on",
+   "confidence": 0.9,
+   "title": "advance",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which total amount realised$",
+   "binding": "event.damages.realised_on",
+   "confidence": 0.9,
+   "title": "deduct|damage|loss",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which amount repaid$",
+   "binding": "event.advances.realised_on",
+   "confidence": 0.6,
+   "title": "advance",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^wage periods? and wages payable$",
+   "binding": "calc.period_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date and amou?n?t of advance (made|given)$",
+   "binding": "event.advances.date_amount",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^amount of instalments repaid with dates of postponements granted$|^date and amount of each instalment (was )?repaid$",
+   "binding": "event.advances.repaid",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which last instalment was repaid$",
+   "binding": "event.advances.last_recovery",
+   "confidence": 0.9,
+   "title": "advance",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date and amount of fine imposed$",
+   "binding": "event.fines.date_amount",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date and amount of deduction imposed$",
+   "binding": "event.damages.date_amount",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^damage or loss caused with date$",
+   "binding": "event.damages.particulars_date",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^nature and date of the offence for which fine imposed$",
+   "binding": "event.fines.particulars_date",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^purpose\\(s\\) for which advance made$",
+   "binding": "event.advances.particulars",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^dates? on which overtime (was )?(worked|work was put in)$",
+   "binding": "month.ot_dates",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date on which overtime (payment made|wages paid)$",
+   "binding": "month.ot_payment_date",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^overtime rate( of wages)?$",
+   "binding": "month.ot_rate",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^normal hours$",
+   "binding": "month.normal_hours",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^extent of overtime on each occasion$",
+   "binding": "month.ot_extent",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^amount of overtime hours and wages$",
+   "binding": "calc.ot_hours_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total hours of overtime worked$",
+   "binding": "month.ot_hours",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^overtime earned$|^payments overtime$",
+   "binding": "earn.ot_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total$",
+   "binding": "month.gross",
+   "confidence": 0.9,
+   "next": "^pf$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^other$",
+   "binding": "deduct.other",
+   "confidence": 0.6,
+   "next": "^deductions",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^deductions,? if any \\(indicate nature\\)$",
+   "binding": "month.total_deductions",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^units of work done$|^no\\.? of units worked in case of piece ?rate workers$|^total production in case of piece rate$",
+   "binding": "month.units_worked",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^other all$",
+   "binding": "earn.other_allowance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^other ded$|^other deductions? ?(\\(indicate nature\\)?)?$",
+   "binding": "deduct.other",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^i\\.?t\\.?$|^inc\\.? ?tax$",
+   "binding": "deduct.tds",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^other arr(ears)?$|^da arrears$",
+   "binding": "earn.arrears",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total ded$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^deductions$",
+   "binding": "month.total_deductions",
+   "confidence": 0.6,
+   "next": "^nett? wages paid$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total attendance/units of work actually done$",
+   "binding": "month.days_worked",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^washing allowance$",
+   "binding": "earn.washing_allowance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^esci$|^employees' state insurance$",
+   "binding": "deduct.esi",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^actual rates? of wages (payable|paid)$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^wages paid$",
+   "binding": "month.net_paid",
+   "confidence": 0.9,
+   "next": "^date of payment$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^nett? wages paid$",
+   "binding": "month.net_paid",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^inital of contractor or his representative$|^contractor or his representative$",
+   "binding": "sign.employer",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^initial of authorised representative of principal employer$",
+   "binding": "blank_by_design",
+   "confidence": 1.0,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream) - blank by design: initialled by hand by the principal employer's representative (not the employer of the workman)"
+  },
+  {
+   "match": "^signat\\w* or thumb im\\w*ion of the employees?$",
+   "binding": "sign.employee",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^signature of the authorised person$",
+   "binding": "sign.employer",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^signature with date or thumb/impression/cheque no and date in case of payment through bank",
+   "binding": "sign.employee",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^pf account#?$",
+   "binding": "emp.pf_no",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^previous (leave )?balance$",
+   "binding": "month.leave_opening",
+   "confidence": 0.6,
+   "next": "^earned",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^previous leave bal",
+   "binding": "month.leave_opening",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^earned leave during the month$|^earned during the month( the month)?$",
+   "binding": "month.leave_earned",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^availed (leave )?during the month( the month)?$",
+   "binding": "leave.EL",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^balance (leave )?at (the )?end of (the )?month$",
+   "binding": "month.leave_closing",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^h\\.?r\\.?a\\.? payable$|^payable h\\.?r\\.?a$",
+   "binding": "earn.hra",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^special allow(ance)?$|^special_allowance$",
+   "binding": "earn.special",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^leave_encashment$",
+   "binding": "earn.leave_encashment",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^conv$",
+   "binding": "earn.conveyance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^medical all(owance)?$",
+   "binding": "earn.medical_allowance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^medical$",
+   "binding": "earn.medical_allowance",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^maternity benefit$",
+   "binding": "earn.maternity_benefit",
+   "confidence": 0.9,
+   "group": "earned wages",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^service weightage$",
+   "binding": "earn.service_weightage",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^subsis- ?tence all(owance)? if any$",
+   "binding": "earn.subsistence_allowance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^adv st bon$|^advance statutory bonus$",
+   "binding": "earn.bonus",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^sal\\.? adv$",
+   "binding": "deduct.advance",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^fines \\(if any\\)$",
+   "binding": "deduct.fines",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^dearness allowanceb>$",
+   "binding": "earn.da",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total number of days worked( during the week/fn/month)?$",
+   "binding": "month.days_worked",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^daily rated/piece rated/monthly rated$",
+   "binding": "month.rate_basis",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^monthly/daily rate of wages/piece rate$|^monthly or weekly rate of pay of wages$|^rates of wages$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^wages rate \\(with particulars of unit, in case of piece-work\\)$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^name of (the )?person employed$",
+   "binding": "emp.name",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^wage period-week/fn/month$",
+   "binding": "calc.period",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total days$|^tot$",
+   "binding": "month.days_payable",
+   "confidence": 0.6,
+   "next": "^remarks$|^$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^bank a/c no\\.?$|^bank acc\\. no$|^bank a/c number$",
+   "binding": "emp.bank_account_masked",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^bank name$|^bank$",
+   "binding": "emp.bank_name",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^ifsc code$|^branch \\(ifsc\\)$",
+   "binding": "emp.bank_ifsc",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^aadhaar$",
+   "binding": "emp.aadhaar_masked",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^date of birth#?$",
+   "binding": "emp.dob",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^father's/spouse name$",
+   "binding": "emp.father_or_spouse",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^present addres+$|^local address$",
+   "binding": "emp.address",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^permanent$",
+   "binding": "emp.permanent_address",
+   "confidence": 0.6,
+   "prev": "^present addres",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^permanent home ?address of work(man|men)",
+   "binding": "emp.permanent_address",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^reasons? for (termination( of employment)?|exit)$",
+   "binding": "emp.termination_reason",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^mark of identification$",
+   "binding": "emp.identification_marks",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^esic ip$",
+   "binding": "emp.esi_no",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^e-pehchaan card/ip #$",
+   "binding": "emp.esi_no",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^type of employment$",
+   "binding": "emp.nature",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^category address\\* \\(hs/s/ss/us\\)$",
+   "binding": "emp.skill_category",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^photo$",
+   "binding": "blank_by_design",
+   "confidence": 1.0,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream) - blank by design: photograph affixed by hand"
+  },
+  {
+   "match": "^age (and|&) sex$",
+   "binding": "calc.age_sex",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^nature of work destination \\(designation\\)$|^nature of work and designation$",
+   "binding": "emp.designation",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^si\\.? no$",
+   "binding": "calc.serial",
+   "confidence": 0.9,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^(s\\.?no\\.?|sl\\.? no\\.?) in (the )?(employee register|register of workmen employed)$|^sr\\.? no\\.? in the register of adults?/child workers$",
+   "binding": "emp.code",
+   "confidence": 0.6,
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^from$",
+   "binding": "emp.doj",
+   "confidence": 0.6,
+   "title": "service certificate",
+   "next": "^to$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^to$",
+   "binding": "emp.dol",
+   "confidence": 0.6,
+   "title": "service certificate",
+   "prev": "^from$",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  }
+ ],
+ "header_rules": [
+  {
+   "match": "^name (and|&) address of (the )?employer\\s*:?$",
+   "binding": "org.name",
+   "note": "added after binding audit 2026-10-18"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?name (and|&) father'?s?|^(\\d+\\.\\s*)?name of (the )?(employee|workman|worker) with father",
+   "binding": "emp.name"
+  },
+  {
+   "match": "principal employer",
+   "binding": "loc.principal_employer"
+  },
+  {
+   "match": "(name and address of|name & address of|name of)( the)? (sub-? ?)?contractor|employer/contractor",
+   "binding": "loc.contractor"
+  },
+  {
+   "match": "^nature and location of work|^nature of work|^location of work",
+   "binding": "loc.nature_of_work"
+  },
+  {
+   "match": "^(name (and|&) address of (the )?(establishment|factory|shop))",
+   "binding": "loc.name"
+  },
+  {
+   "match": "^name of (the )?(establishment|factory|shop)",
+   "binding": "loc.name"
+  },
+  {
+   "match": "^(address|address of (the )?(establishment|factory))$",
+   "binding": "loc.address"
+  },
+  {
+   "match": "^name of (the )?(employer|occupier|owner)",
+   "binding": "org.name"
+  },
+  {
+   "match": "^(month|period|wage period|month ending|for the month of|month and year|for the month ending|register for the month of|month of|for the period|month/year)$",
+   "binding": "calc.period"
+  },
+  {
+   "match": "^(for the month|wage period|month ending|for the month ending)",
+   "binding": "calc.period"
+  },
+  {
+   "match": "^(registration no|registration number|reg\\.? no)",
+   "domain": "se",
+   "binding": "loc.registrations.se"
+  },
+  {
+   "match": "^(licen[cs]e no|licen[cs]e number)",
+   "domain": "clra",
+   "binding": "loc.registrations.clra_licence"
+  },
+  {
+   "match": "^(licen[cs]e no|registration no)",
+   "domain": "factories",
+   "binding": "loc.registrations.factory_licence"
+  },
+  {
+   "match": "^(pf code|epf code|pf establishment code)$",
+   "binding": "loc.registrations.pf_code"
+  },
+  {
+   "match": "^(esi code|esic code)$",
+   "binding": "loc.registrations.esi_code"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?name of (the )?(workman|employee|worker|person)$",
+   "binding": "emp.name"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?name and address of (the )?(workman|employee)$",
+   "binding": "emp.name"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?father'?s?\\s*/\\s*husband'?s?\\s*name",
+   "binding": "emp.father_or_spouse"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?(nature of employment\\s*/\\s*designation|designation)$",
+   "binding": "emp.designation"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?date of (joining|entry into service)$",
+   "binding": "emp.doj"
+  },
+  {
+   "match": "^location$",
+   "binding": "loc.address"
+  },
+  {
+   "match": "^total number of workers employed$",
+   "binding": "loc.headcount"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?(age or date of birth|date of birth)$",
+   "binding": "emp.dob"
+  },
+  {
+   "match": "^identification marks?$",
+   "binding": "emp.identification_marks",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^authorised signatory$",
+   "binding": "sign.employer",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total number of men workers employed$",
+   "binding": "calc.count_men",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^total number of women workers employed$",
+   "binding": "calc.count_women",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^age of employee/d\\.?o\\.?b\\.?$",
+   "binding": "emp.dob",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^blood group$",
+   "binding": "emp.blood_group",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^aadha+r( card)? no\\.?$",
+   "binding": "emp.aadhaar_masked",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^approved signature$",
+   "binding": "sign.employer",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?wage rate \\(with particulars of unit",
+   "binding": "month.rate_of_wages",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?serial number in the register of workmen employed$",
+   "binding": "emp.code",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  }
+ ],
+ "needs_review": [
+  {
+   "match": "^normal (earnings|wages)$",
+   "reason": "overtime registers: earnings at the normal rate for the period are not a canonical fact; gross minus OT wages would also include allowances, bonus and arrears"
+  },
+  {
+   "match": "^wages of overtime on each occasion$",
+   "reason": "per-occasion overtime wages are not modelled (only month totals: ot_hours, earn.ot_wages, ot_dates, ot_extent)"
+  },
+  {
+   "match": "^other cash payments|^other allowances/cash payment|^\\*others$",
+   "reason": "may include incentives, arrears or reimbursements; binding to earn.other_allowance would understate or mislabel"
+  },
+  {
+   "match": "minimum rates? of wages payable|^rate minimum wages",
+   "reason": "the notified minimum rate is not the rate paid (month.rate_of_wages); it belongs to the compliance parameter tables. NOTE: an older rule binds '^minimum rate of wages( payable)?$' to month.rate_of_wages - review that rule too"
+  },
+  {
+   "match": "^date on which woman gives payment period$|^date on which wages on account of leave are paid and amount thereof$",
+   "reason": "Maharashtra MB Form 10 variants: the label is garbled / does not say whether leave is under section 9 or 10"
+  },
+  {
+   "match": "^actual (number|no\\.?) of days worked$|^total wages (earned by (the )?workman during the period|actually paid)$|^period of employment$",
+   "reason": "service certificate / employment card: totals over the whole employment period, not a wage-month fact; needs a cross-period aggregate"
+  },
+  {
+   "match": "show ?cause notice|show cause issued",
+   "reason": "whether a show-cause notice was served (employer action) is not the same fact as whether the worker showed cause (event.*.showed_cause)"
+  },
+  {
+   "match": "^(from|to|to \\(date\\)|from \\(date\\)|from-to \\(date\\)|applied from|leave granted from|leave availed (from|to)|date of appli|date of application|date application|date of applied|no\\.? of days|no of days|balance|balance due|availed|reasons?|whether|nature of leave|leave |accumulat|at credit|earned|year|month|monthly earned|kind of leave|festival|casual|sick|total leave|total no\\.? of days|number of days|balance |if refused|if leave refused|refusal|payment for leave|date of discharge|date and amount of payment made in lieu|period of leave|holidays with wages|calendar year|total cols|total of cols|cash equivalent|date of amount of payment|amount of leave requested|accumulated|adult/child|sickness|authorised leave|lock- out|involuntary|others$|date from which|(empty))",
+   "reason": "leave-application / annual leave-account registers (S&E leave books, Factories Form 20): need a leave-application model (applied on, from, to, days, granted/refused, reason, yearly balances), which is not in the canonical data yet"
+  },
+  {
+   "match": "^(date of payment|amount paid|no\\.? of installments to be recovered|date on which recovery completed|date of which deduction completed|act or omission|date on which fine recovery completed|recovery type|particulars|date of damage/loss|amount|explanation heard in presence of|number of instalments|first month/year|last month/year|date of complete recovery|postponements? (granted|grounds)|absence from duty with date|fine and deduction on account of damage|deduction advances fines damages)",
+   "reason": "combined advances/damages/fines registers with labels that are one-off or ambiguous (Tamil Nadu Chennai format and others); the EoC/Gujarat Form C layout is bound to event.recoveries.*"
+  },
+  {
+   "match": "^(society|insurance|lta|cca|edu\\.allo|shift allowance|flexi|vpf|education cess|loan|recoveries|hold salary|house rent|atten- dance bonus|special basic|leave wages|rate of h\\.?r\\.?a|rate h\\.r\\.a|conveyance or any other allowance payable|employer share pf|receipt by employee|total unpaid amounts accumulated|wages paid)",
+   "reason": "earning/deduction components with no canonical key; adding a key needs a Code on Wages s.2(y) classification decision"
+  },
+  {
+   "match": "^(deposited on|12% a/c|8\\.33% a/c|3\\.67% a/c|pf - total|0\\.75% ee|3\\.25% er|esi - total|lwf emplo|bank acc)",
+   "reason": "statement of statutory deductions and remittances: remittance facts belong to the returns workstream"
+  },
+  {
+   "match": "hours|interval|^w$|^co$|^plh$|time|^date$|^form$|^to$|relay|letter of groups|certificat",
+   "reason": "establishment working hours / shifts / daily time records and Factories adult-worker register particulars are not modelled"
+  },
+  {
+   "match": "^(surname|nationality|mobile|pan|servie book no|education level|date of joining vendor|date of deputation|permanent resident|date of termination/resignation|bank account details|salary break up|bank name & bank account|if the building worker is/was beneficiary|please mention the date of suspension|units of work done/number of days worked|daily hours of work done|5|form 15|remark s|highly skilled|skilled|semi skilled|unskilled|total number of maternity leave availed)",
+   "reason": "one-off employee-master or layout labels (some are mis-detected headings); not yet in the canonical model"
+  },
+  {
+   "match": "^column\\d+$|^\\(?\\d+\\)?$|^\\(\\d+\\)( \\(\\d+l?\\))+$|^\\(29\\)|^date and timings of in and out$|^category addres$",
+   "reason": "Karma pack: the sheet prints placeholder headings (Excel 'ColumnN', bare column numbers) or a garbled heading; the real heading is not in the pack. Check the format against the official PDF"
+  },
+  {
+   "match": "^salary/wages for bonus calc",
+   "reason": "bonus: salary or wage after the s.12 ceiling is a computation, not a recorded fact; not computed"
+  },
+  {
+   "match": "^monthly wages$",
+   "reason": "ISMW Form XI: the monthly wages on which the displacement allowance was worked out at recruitment; the wage-month gross is a different fact"
+  },
+  {
+   "match": "^ppf no",
+   "reason": "unclear identifier (PPF / PF?) in the Andaman SS employee register"
+  },
+  {
+   "match": "^deductions$|^fines$",
+   "reason": "wage register printing PF, ESI, Fines, Deductions, Net wages: 'Deductions' may be other deductions or the total; ambiguous"
+  },
+  {
+   "match": "^allow-?ances$",
+   "reason": "placeholder-heading sheets: whether 'Allowances' is a rate or an amount earned is not stated"
+  },
+  {
+   "match": "^place of work\\*?$",
+   "reason": "EoC Form D: place of work may be the establishment or a section; not stated"
+  },
+  {
+   "match": "^remarks no\\.? of hours$",
+   "reason": "garbled heading (remarks / number of hours)"
+  },
+  {
+   "match": "^(opening balance|added|rest not allowed|rest availed|leave availed|closing balance)$",
+   "reason": "annual rest/leave register (EoC Form E for Mines / Sales Promotion / Working Journalists): yearly balances; the canonical leave account is per month"
+  },
+  {
+   "match": "^date with the amount of wages paid on account of leave under section$",
+   "reason": "truncated heading: does not say which sub-section of s.65 (illness vs miscarriage/tubectomy leave)"
+  },
+  {
+   "match": "^(employer|employee|date of agreement|initial of competent authority|reference (to )?orders? rectifying( the ?register)?|date of registration|registration|if yes \\(registration no\\.?\\)|employer name/establishment name|employee name/employee id/aadhar card no/mobile no)$",
+   "reason": "register of agreements / registration (Code on Social Security): the agreement and registration particulars are not in the canonical model"
+  }
+ ]
+}

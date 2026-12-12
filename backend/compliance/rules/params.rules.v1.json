@@ -1,0 +1,1044 @@
+{
+ "version": "params.rules.v1",
+ "note": "Effective-dated parameters for the rule catalogue (workstream F). Same schema as params.v1.json. No entry claims official_verified: official sites were not reachable. Owner thresholds are owner_supplied_unverified.",
+ "parameters": [
+  {
+   "key": "arith.rounding_tolerance",
+   "value": "1.00",
+   "unit": "INR",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value)",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "dob.max_plausible_age",
+   "value": "80",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value)",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "attendance.half_day_max_hours",
+   "value": "5",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value)",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "hours.weekly_holiday_window_days",
+   "value": "7",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.52; OSH&WC Code 2020 s.26 (a whole day's holiday in each week). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "hours.spread_over_max",
+   "value": "10.5",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.56 (secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view)",
+    "status": "corroborated_secondary",
+    "note": "Chief Inspector may extend to 12 h with written reasons. OSH Code spread-over is not loaded."
+   },
+   "effective_to": "2025-11-20",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.daily_max",
+   "value": "9",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.54 (secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20",
+   "category": "factory",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.daily_max",
+   "value": "8",
+   "unit": "hours",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC Code 2020 s.25(1)(a); MoLE FAQ https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020",
+    "status": "corroborated_secondary",
+    "note": "Extendable with consent at twice the wage rate for overtime."
+   },
+   "category": "factory",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.weekly_max",
+   "value": "48",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.51; OSH&WC Code 2020 s.25(1) (MoLE FAQ)",
+    "status": "corroborated_secondary"
+   },
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.max_continuous",
+   "value": "5",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.55(1) (text: https://tilakmarg.com/acts/factories-act-1948-chapter-vi-working-hours-of-adults/)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.min_rest_interval",
+   "value": "0.5",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.55(1)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.owner_factory_daily_max",
+   "value": "9",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule STAT-108 (Latest/validation_rules.xlsx): factory working hours from–to above 9 h",
+    "status": "owner_supplied_unverified",
+    "note": "The owner applies 9 h to the in–out span; the Factories Act s.56 spread-over limit is 10.5 h (see hours.spread_over_max)."
+   },
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "hours.owner_se_daily_max",
+   "value": "10.5",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule STAT-108 (Latest/validation_rules.xlsx): S&E working hours from–to above 10.5 h",
+    "status": "owner_supplied_unverified"
+   },
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  },
+  {
+   "key": "wage_payment.deadline_days",
+   "value": "7",
+   "unit": "days after the wage period",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.5 (secondary: https://hrylabour.gov.in/content/payment_wages ; https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/)",
+    "status": "corroborated_secondary",
+    "note": "Fewer than 1,000 persons employed."
+   },
+   "effective_to": "2025-11-20",
+   "category": "lt1000"
+  },
+  {
+   "key": "wage_payment.deadline_days",
+   "value": "10",
+   "unit": "days after the wage period",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.5 (secondary: https://hrylabour.gov.in/content/payment_wages ; https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/)",
+    "status": "corroborated_secondary",
+    "note": "1,000 or more persons employed."
+   },
+   "effective_to": "2025-11-20",
+   "category": "ge1000"
+  },
+  {
+   "key": "wage_payment.deadline_days",
+   "value": "7",
+   "unit": "days after the wage period",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages 2019 s.17(1) (text reproduced: https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ ; https://www.taxmanagementindia.com/visitor/detail_act.asp?ID=37238)",
+    "status": "corroborated_secondary",
+    "note": "Monthly wages: before the expiry of the seventh day of the succeeding month."
+   },
+   "category": "monthly"
+  },
+  {
+   "key": "wage_payment.large_headcount",
+   "value": "1000",
+   "unit": "persons",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.5 (secondary: https://hrylabour.gov.in/content/payment_wages ; https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "wage_payment.final_settlement_days",
+   "value": "2",
+   "unit": "working days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.5(2); Code on Wages 2019 s.17(2) (tilakmarg.com)",
+    "status": "corroborated_secondary",
+    "note": "Applied as calendar days: working days are not modelled."
+   }
+  },
+  {
+   "key": "deductions.max_pct",
+   "value": "50",
+   "unit": "percent of wages",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.7(3); Code on Wages 2019 s.18(2) (secondary: https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/ ; https://www.lawrbit.com/hr-and-labour/code-on-wages-2019-wages-payment-bonus-procedure/)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "deductions.max_pct_cooperative",
+   "value": "75",
+   "unit": "percent of wages",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.7(3) proviso (co-operative society deductions)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "fines.max_pct",
+   "value": "3",
+   "unit": "percent of wages",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.8(5); Code on Wages 2019 s.19 (https://www.advocatekhoj.com/library/bareacts/paymentofwages/8.php ; https://www.advocatekhoj.com/library/bareacts/codeonwages/19.php)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "fines.min_age",
+   "value": "15",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.8(5); Code on Wages 2019 s.19",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "fines.recovery_days",
+   "value": "90",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Wages Act 1936 s.8(6) (amended; older copies read sixty)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "epf.coverage_headcount",
+   "value": "20",
+   "unit": "persons",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "EPF & MP Act 1952 s.1(3)(b) (secondary: https://wisemonk.io/blogs/payroll-tax-in-india)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "epf.eps_age_limit",
+   "value": "58",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Employees' Pension Scheme 1995 (membership ceases at 58; secondary: https://www.scribd.com/document/528295482/EPF-RULES)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "epf.edli_rate",
+   "value": "0.5",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "EDLI Scheme 1976 / EPFO contribution rates (docs/research/parameters.json epf.edli_rate; EPFO FAQ listed, not fetched)",
+    "status": "corroborated_secondary",
+    "note": "Rounding to the rupee is an engineering default."
+   }
+  },
+  {
+   "key": "esi.coverage_headcount",
+   "value": "10",
+   "unit": "persons",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "ESI Act 1948 s.1(4)-(5) and state notifications (secondary: https://alp.consulting/?p=24185)",
+    "status": "corroborated_secondary",
+    "note": "Some states use 20 for shops; reported as a warning."
+   }
+  },
+  {
+   "key": "esi.contribution_period_start_month",
+   "value": "4",
+   "unit": "month",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "ESI contribution periods 1 Apr–30 Sep and 1 Oct–31 Mar (https://www.taxclue.in/rate-chart/esi-contribution-rates)",
+    "status": "corroborated_secondary"
+   },
+   "category": "first"
+  },
+  {
+   "key": "esi.contribution_period_start_month",
+   "value": "10",
+   "unit": "month",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "ESI contribution periods 1 Apr–30 Sep and 1 Oct–31 Mar (https://www.taxclue.in/rate-chart/esi-contribution-rates)",
+    "status": "corroborated_secondary"
+   },
+   "category": "second"
+  },
+  {
+   "key": "pt.levied",
+   "value": "0",
+   "unit": "flag (1 = levied)",
+   "effective_from": "",
+   "jurisdiction": "Haryana",
+   "provenance": {
+    "source": "docs/research/parameters.json pt.haryana (housing.com; indmoney; calcguru; one outlier says levied)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "pt.levied",
+   "value": "1",
+   "unit": "flag (1 = levied)",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "provenance": {
+    "source": "docs/research/PARAMETERS.md professional tax table",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "pt.levied",
+   "value": "1",
+   "unit": "flag (1 = levied)",
+   "effective_from": "",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "docs/research/PARAMETERS.md professional tax table",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "pt.levied",
+   "value": "1",
+   "unit": "flag (1 = levied)",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "provenance": {
+    "source": "docs/research/PARAMETERS.md professional tax table",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "pt.annual_max",
+   "value": "2500",
+   "unit": "INR per year",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Constitution of India Art. 276(2) (secondary: https://en.wikipedia.org/wiki/Professional_Tax)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "bonus.eligibility_salary_max",
+   "value": "21000",
+   "unit": "INR per month",
+   "effective_from": "2014-04-01",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.2(13)",
+    "status": "corroborated_secondary",
+    "note": "Applied by accounting-year end. Code on Wages threshold 'as notified' is not loaded."
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.calc_ceiling",
+   "value": "7000",
+   "unit": "INR per month (or the minimum wage, if higher)",
+   "effective_from": "2014-04-01",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.12",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.min_pct",
+   "value": "8.33",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.10",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.max_pct",
+   "value": "20",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.11",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.min_amount",
+   "value": "100",
+   "unit": "INR",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.10",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.min_days_worked",
+   "value": "30",
+   "unit": "working days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.8",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "bonus.payment_months",
+   "value": "8",
+   "unit": "months after the accounting year",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Bonus Act 1965 as amended 2015 (secondary: https://greythr.com/blog/payment-of-bonus-act-applicability-calculation-eligibility ; https://www.zoho.com/in/payroll/academy/payroll-laws/central/payment-of-bonus-act.html) s.19",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "gratuity.min_service_years",
+   "value": "5",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.4(1)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "gratuity.fixed_term_min_years",
+   "value": "1",
+   "unit": "years",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) (Code on Social Security s.53(1) proviso)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "gratuity.days_per_year",
+   "value": "15",
+   "unit": "days' wages per completed year",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.4(2)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "gratuity.month_days",
+   "value": "26",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.4(2) (15/26 formula)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "gratuity.ceiling",
+   "value": "2000000",
+   "unit": "INR",
+   "effective_from": "2018-03-29",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.4(3) as notified 29 Mar 2018",
+    "status": "corroborated_secondary",
+    "note": "Code ceiling 'to be notified' — not loaded."
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "gratuity.payment_days",
+   "value": "30",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.7(3)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "gratuity.interpretation_days",
+   "value": "240",
+   "unit": "days in the fifth year",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Payment of Gratuity Act 1972; Code on Social Security 2020 ss.53-58 (secondary: https://employmentlaw.lkslaw.com/gratuity-guide-2025 ; https://calcguru.in/?p=4242) s.2A (case law)",
+    "status": "corroborated_secondary",
+    "note": "Interpretation, not statute text."
+   }
+  },
+  {
+   "key": "maternity.min_days",
+   "value": "80",
+   "unit": "days in the 12 months before delivery",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.5(2)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "maternity.max_weeks",
+   "value": "26",
+   "unit": "weeks",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.5(3)",
+    "status": "corroborated_secondary",
+    "note": "12 weeks for a woman with two or more surviving children (not modelled)."
+   }
+  },
+  {
+   "key": "maternity.prenatal_weeks",
+   "value": "8",
+   "unit": "weeks",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.5(3)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "maternity.medical_bonus",
+   "value": "3500",
+   "unit": "INR",
+   "effective_from": "2011-12-01",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.8 (Rs 3,500 per notification of Dec 2011; Code s.64)",
+    "status": "corroborated_secondary",
+    "note": "Exact notification date not obtained; 1 Dec 2011 used as the start."
+   }
+  },
+  {
+   "key": "maternity.creche_headcount",
+   "value": "50",
+   "unit": "employees",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.11A",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "maternity.post_delivery_payment_days",
+   "value": "2",
+   "unit": "days (48 hours)",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Maternity Benefit Act 1961; Code on Social Security 2020 ss.59-83 (secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx ; https://taxguru.in/?p=50002) s.6(5) (https://lawgist.in/states/maharashtra/maternity-benefit-act-1961/6)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "leave.el_days_per_day_earned",
+   "value": "20",
+   "unit": "days worked per day of leave",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.79 (https://www.advocatekhoj.com/library/bareacts/factories/79.php); OSH&WC Code 2020 s.32 (https://acuitylaw.co.in/md/faqs/faqs-on-the-occupational-safety-health-and-working-conditions-code-2020-and-the-occupational-safety-health-and-working-conditions-central-rules-2026/)",
+    "status": "corroborated_secondary"
+   },
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "leave.el_carry_forward_max",
+   "value": "30",
+   "unit": "days",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.79 (https://www.advocatekhoj.com/library/bareacts/factories/79.php); OSH&WC Code 2020 s.32 (https://acuitylaw.co.in/md/faqs/faqs-on-the-occupational-safety-health-and-working-conditions-code-2020-and-the-occupational-safety-health-and-working-conditions-central-rules-2026/)",
+    "status": "corroborated_secondary"
+   },
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "leave.ka_el_days_per_day",
+   "value": "20",
+   "unit": "days worked per day of leave",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "provenance": {
+    "source": "Karnataka Shops and Commercial Establishments Act 1961 s.15(1) (https://sooperkanoon.com/act/60628/shops-and-commercial-establishments-act-1961-section-15), read 10 Dec 2026; owner rule STAT-106 (Latest/validation_rules.xlsx)",
+    "status": "corroborated_secondary",
+    "note": "Act text read from a secondary copy: one day for every twenty days of work; no minimum-days threshold."
+   },
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  },
+  {
+   "key": "leave.mh_el_days_per_day",
+   "value": "20",
+   "unit": "days worked per day of leave",
+   "effective_from": "",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act 2017 s.18(3) (https://indiankanoon.org/doc/58904765/), read 10 Dec 2026; owner instruction (Pratik Vaidya, 10 Dec 2026)",
+    "status": "corroborated_secondary",
+    "note": "Act text read from a secondary copy: 1 day per 20 days worked after 240 days in a year. s.18(4) (≤5 days per 60 days worked for those employed ≥3 months) is not checked. Supersedes leave.mh_el_days_per_year = 21 (owner rule STAT-107, Latest/validation_rules.xlsx: MH S&E 21 days/year), which is removed. The owner's Leave Policy Matrix separately lists Maharashtra EL as 5 days per 60 days worked — that figure is not used."
+   },
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
+  },
+  {
+   "key": "ot.quarterly_max",
+   "value": "50",
+   "unit": "hours per quarter",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.64(4)(iv) (secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view)",
+    "status": "corroborated_secondary",
+    "note": "s.65(3)(iv) exemptions allow 75; several states raised the limit."
+   },
+   "effective_to": "2025-11-20",
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "ot.owner_quarterly_max",
+   "value": "75",
+   "unit": "hours per quarter",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule STAT-109 (Latest/validation_rules.xlsx): OT > 75 h in a quarter (factory limit)",
+    "status": "owner_supplied_unverified",
+    "note": "Conflicts with ot.quarterly_max (50, s.64(4)(iv)); both are reported."
+   },
+   "applies_to": [
+    "factory"
+   ]
+  },
+  {
+   "key": "women.night_start",
+   "value": "19",
+   "unit": "hour of day",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.66(1)(b); OSH&WC Code 2020 s.43 (MoLE FAQ)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "women.night_end",
+   "value": "6",
+   "unit": "hour of day",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Factories Act 1948 s.66(1)(b); OSH&WC Code 2020 s.43 (MoLE FAQ)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "child.min_age",
+   "value": "14",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Child and Adolescent Labour (P&R) Act 1986 (https://www.advocatekhoj.com/library/bareacts/childandadolescentlabour/7.php) ss.2, 3",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "child.factories_min_age",
+   "value": "15",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule INTE-020 (age at joining < 15); Factories Act 1948 s.2(c) child = under 15",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "key": "adolescent.max_age",
+   "value": "18",
+   "unit": "years",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Child and Adolescent Labour (P&R) Act 1986 (https://www.advocatekhoj.com/library/bareacts/childandadolescentlabour/7.php) s.2(i)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "adolescent.night_start",
+   "value": "19",
+   "unit": "hour of day",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Child and Adolescent Labour (P&R) Act 1986 (https://www.advocatekhoj.com/library/bareacts/childandadolescentlabour/7.php) s.7(4)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "adolescent.night_end",
+   "value": "8",
+   "unit": "hour of day",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Child and Adolescent Labour (P&R) Act 1986 (https://www.advocatekhoj.com/library/bareacts/childandadolescentlabour/7.php) s.7(4)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "adolescent.max_spread_hours",
+   "value": "6",
+   "unit": "hours",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Child and Adolescent Labour (P&R) Act 1986 (https://www.advocatekhoj.com/library/bareacts/childandadolescentlabour/7.php) s.7(3)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "clra.licence_threshold",
+   "value": "20",
+   "unit": "contract workers",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "CLRA 1970 s.1(4); OSH&WC Code 2020 (MoLE FAQ https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://ksandk.com/employment-law/guides/osh-code/)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "clra.licence_threshold",
+   "value": "50",
+   "unit": "contract workers",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "CLRA 1970 s.1(4); OSH&WC Code 2020 (MoLE FAQ https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://ksandk.com/employment-law/guides/osh-code/)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "ismw.displacement_pct",
+   "value": "50",
+   "unit": "percent of monthly wages",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Inter-State Migrant Workmen Act 1979 s.14 (https://invest.meghalaya.gov.in/Documents/Rules/Interstate_Migrant_Workmen_Act_%201979.pdf)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "ismw.displacement_min",
+   "value": "75",
+   "unit": "INR",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Inter-State Migrant Workmen Act 1979 s.14 (https://invest.meghalaya.gov.in/Documents/Rules/Interstate_Migrant_Workmen_Act_%201979.pdf)",
+    "status": "corroborated_secondary"
+   },
+   "effective_to": "2025-11-20"
+  },
+  {
+   "key": "anomaly.gross_change_pct",
+   "value": "25",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "anomaly.headcount_drop_pct",
+   "value": "20",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.ot_hours_per_present_day_max",
+   "value": "4",
+   "unit": "hours per day present",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.basic_gross_min_pct",
+   "value": "50",
+   "unit": "percent (aligned with the Code on Wages s.2(y) one-half test)",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.low_basic_pct",
+   "value": "50",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.pattern_share",
+   "value": "50",
+   "unit": "percent of employees",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.esi_band_pct",
+   "value": "5",
+   "unit": "percent below the ESI ceiling",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.mw_unmapped_share_max",
+   "value": "25",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.monthly_bonus_share",
+   "value": "50",
+   "unit": "percent of employees",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "risk.cash_headcount_min",
+   "value": "20",
+   "unit": "employees",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering tolerance (not a legal value): owner rule says 'many/large/high' without a number",
+    "status": "engineering_default"
+   }
+  },
+  {
+   "key": "completeness.address_missing_max_pct",
+   "value": "20",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule threshold (Latest/validation_rules.xlsx DATA-121..125)",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "key": "completeness.nominee_missing_max_pct",
+   "value": "30",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule threshold (Latest/validation_rules.xlsx DATA-121..125)",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "key": "completeness.attendance_missing_max_pct",
+   "value": "10",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule threshold (Latest/validation_rules.xlsx DATA-121..125)",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "key": "completeness.hours_missing_max_pct",
+   "value": "50",
+   "unit": "percent",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Owner rule threshold (Latest/validation_rules.xlsx DATA-121..125)",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "key": "min_wage.vda_cycle_months",
+   "value": "6",
+   "unit": "months",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering default: most states revise the variable dearness allowance on 1 April and 1 October; a state with a longer cycle can load its notifications into MW_Rate_Master.",
+    "status": "engineering_default"
+   },
+   "effective_to": ""
+  }
+ ]
+}

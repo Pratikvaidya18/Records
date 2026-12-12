@@ -1,0 +1,153 @@
+
+Complete Site Map of Registers and returns (Client + Admin + Ops)
+
+
+A) Client App Site Map v1.1
+
+A1) Authentication and Tenant
+CL-AUTH-01 Login / OTP
+CL-TEN-01 Tenant Switcher (Group selector)
+CL-TEN-02 Create Group (Tenant)
+CL-USR-01 Users and Roles (RBAC, company + location access)
+CL-NTF-01 Notifications Center (system + ops + billing alerts)
+CL-ACT-01 Activity Log (who did what, audit trail)
+
+A2) Company Setup (Multi-company under one Group)
+CL-COMP-01 Companies List (legal entities)
+CL-COMP-02 Add/Edit Company (KYC + statutory IDs)
+CL-COMP-03 Company Settings (AG overrides policy, evidence requirements, approvals)
+
+A3) Locations and Jurisdiction
+CL-LOC-01 Locations List (per company)
+CL-LOC-02 Bulk Upload Locations
+CL-LOC-03 Location Detail (activity, establishment type, scenario tags, start date)
+CL-LOC-04 Jurisdiction Mapping Screen (accept/override labour office/circle)
+CL-LOC-05 Location Mapping Resolver (raw loc_code → known location, for messy files)
+
+A4) Compliance Profile and Policies (Inputs that drive scope + audits)
+CL-PROF-01 Compliance Profile (industry tags, headcount, scenario flags, default AG)
+CL-PROF-02 Thresholds and Applicability Inputs (women count, contractors, wage bands)
+CL-POL-01 Policies (weekly off + leave policy + location overrides)
+CL-POL-02 Wage Structure Notes (basic %, allowances, special wage heads) (optional but helps audits)
+
+A5) Scope and Obligation Matrix (Location → Act → Obligations)
+CL-SCOPE-01 Scope Builder (generate scope_version from library release)
+CL-SCOPE-02 Scope Matrix (Location → Act → Registers/Returns/Records)
+CL-SCOPE-03 Obligation Detail (register/return metadata from tracker)
+DRW-WHY-01 Why Applicable Drawer (act-rule + triggers + variant)
+DRW-REQ-01 Data Required Drawer (domains + required middle fields)
+CL-SCOPE-04 Scope Overrides (Hold/Exclude list with reasons/evidence)
+CL-SCOPE-05 Scope Change Requests (client disputes + Karma review workflow)
+
+A6) Monthly Runs (Registers Engine Control Panel) — aligned to your Excel tabs
+CL-RUN-00 Instructions / How to Use (maps to INSTRUCTIONS sheet)
+CL-RUN-01 Control Panel Home (HOME sheet)
+CL-RUN-02 Run Setup (Run_Setup sheet)
+CL-RUN-03 Applicability Config (Config_Applicability sheet)
+CL-RUN-04 Template Resolver (needed due to template_status NOT_FOUND/LOW/REVIEW)
+CL-RUN-05 Upload Intake (Upload_Intake sheet)
+CL-RUN-06 Synonyms Dictionary (Config_Synonyms sheet)
+CL-RUN-07 Mapping Manager (Mapping_Manager sheet)
+CL-RUN-08 Middle Layer – Employee (Middle_Employee sheet)
+CL-RUN-09 Middle Layer – Earnings (Middle_Earnings sheet)
+CL-RUN-10 Middle Layer – Attendance/Leave (Middle_AttLeave sheet)
+CL-RUN-11 Middle Layer – Accident (Middle_Accident sheet)
+CL-RUN-12 Derive State/Location (Derive_State_Location sheet)
+CL-RUN-13 Rule Library (Run Overrides) (Rule_Library sheet)
+CL-RUN-14 Run Validations (execute rules + generate outputs)
+CL-RUN-15 Audit Report (Audit_Report sheet)
+CL-RUN-16 Register Preview (Register_Preview sheet)
+CL-RUN-17 Register Preview Detail (single register readiness + preview)
+CL-RUN-18 Generate Pack (credit-gated)
+CL-RUN-19 Generation Log (Generation_Log sheet)
+CL-RUN-HIS-01 Run History (all months/runs, statuses, reopen, clone) (must-have)
+
+Additional run support screens (production-grade)
+CL-DQ-01 Data Quality and Reconciliation Report (before validations; blockers vs warnings)
+CL-EVD-01 Evidence Vault (raw uploads + parse status + mapping version + lineage) (must-have)
+CL-MAP-LIB-01 Mapping Templates Library (per company per domain, versions, edit/clone) (must-have)
+
+A7) Register Display and Repository
+CL-REP-01 Repository (packs by month/location, lock as final)
+CL-REP-02 Register Viewer (binder tree, PDF/table/overlay)
+CL-REP-03 Pack Review and Approval (if reviewer gate enabled)
+CL-REP-04 Binder Export Center (download registers + returns + records evidence zip)
+
+A8) Returns and Filing Evidence
+CL-RET-01 Returns Calendar (due dates + statuses)
+CL-RET-02 Return Workspace (generate/upload, filing details, evidence, mark filed)
+CL-RET-03 Returns Evidence Vault (acknowledgements/challans searchable)
+CL-RET-04 Returns Summary Dashboard (overdue, filed, pending evidence)
+
+A9) Records / Notices / Displays (Maintain-only)
+CL-REC-01 Records Workspace (list of maintain-only obligations)
+CL-REC-02 Upload/Replace Evidence (versioned)
+CL-REC-03 Records Binder Download (ZIP)
+
+A10) Insights (Score, Variance, Recommendations)
+CL-INS-01 Compliance Score Dashboard (company/location/act/domain)
+CL-INS-02 Anomaly/Variance Report (MW, weekly off, attendance vs payroll, OT, leave)
+CL-INS-03 Recommendations (fix plan + task creation)
+CL-INS-04 Trends and Benchmarking (month-over-month, risk hotspots)
+
+A11) Tasks and Chasers
+CL-TASK-01 Tasks Home (my tasks/all tasks/by run)
+CL-TASK-02 Task Detail + Comments + Attachments
+CL-TASK-03 SLA and Escalations (auto chasers, overdue rules)
+
+A12) Billing (SaaS + Credits)
+CL-BILL-01 Plan and Subscription
+CL-BILL-02 Credits Wallet
+CL-BILL-03 Usage and Consumption Report
+CL-BILL-04 Checkout (buy credits / upgrade)
+CL-BILL-05 Invoices and GST (download invoice/receipt)
+CL-BILL-06 Payment Status and Receipts
+CL-BILL-07 Billing Settings (POs, billing contacts, cost centers)
+
+B) Karma Admin Console Site Map v1.1 (Library + Templates + Rules + Pricing)
+
+B1) Library and Releases
+ADM-DASH-01 Admin Dashboard (coverage, missing templates, pending releases)
+ADM-REL-01 Release Manager (draft → review → publish)
+ADM-AUD-01 Change Log (who changed what, rollback)
+
+B2) Obligation Universe (from tracker)
+ADM-LIB-01 Master Obligation Library (404 rows)
+ADM-LIB-02 Obligation Editor (act, state_scope, domains, scenario, thresholds)
+ADM-VAR-01 Variant Builder (state/city/AG/scenario, effective dates)
+ADM-SCOPE-01 Scope Rule Config (what triggers inclusion)
+
+B3) Template Universe (ZIP)
+ADM-TPL-01 Template Asset Library (ZIP ingest, tree browse)
+ADM-TPL-02 Template Matching Engine Config (scores/thresholds)
+ADM-TPL-03 Template Mapping Studio (middle fields → template)
+ADM-TPL-04 Template Test Bench (render test with sample middle data)
+ADM-TPL-05 Template Versioning and Retirement
+
+B4) Rules and Scoring
+ADM-RULE-01 Rules Master Library (102 rules)
+ADM-RULE-02 Rule Pack Assignment (act/scenario packs)
+ADM-SCORE-01 Compliance Score Config (weights, caps, severities)
+ADM-ANOM-01 Anomaly Categories Config (variance buckets)
+
+B5) Billing and Pricing
+ADM-PRC-01 Plans and Subscription Config
+ADM-PRC-02 Credit SKU Manager
+ADM-PRC-03 Credit Consumption Rules (multipliers, per-register weights)
+ADM-INV-01 Invoice Config (GST, numbering, templates)
+
+C) Karma Ops Console Site Map 
+OPS-CC-01 Control Center Dashboard
+OPS-ONB-01 Onboarding Queue (companies stuck)
+OPS-SCOPE-01 Scope Exceptions Queue (disputes/holds)
+OPS-TPL-01 Template Resolver Queue (NOT_FOUND/LOW)
+OPS-MAP-01 Mapping Approval Queue
+OPS-DATA-01 Data Gap Chaser Queue (missing packs)
+OPS-VAL-01 Stop-Run Failures Queue
+OPS-RISK-01 High Risk Findings Queue (MW/weekly off/OT)
+OPS-RET-01 Returns Overdue Queue (pending evidence)
+OPS-BILL-01 Billing Support Queue
+OPS-CLIENT-01 Client Timeline and Notes
+OPS-QA-01 QA and Reproduction (rerun validations, test templates)
+
+

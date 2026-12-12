@@ -1,0 +1,96 @@
+{
+ "NotoSansBengali-Regular.ttf": {
+  "from": "noto-sans-bengali-bengali-400-normal.woff2",
+  "sha256": "6307d044a1f42fb83f631440c0e6fe1610f230dc690d7d567ba9c1d688c3562e",
+  "source_sha256": "adb805ae2eb639cc5d7276ee0e3798a8092fbfe02a6e5a0e19d82587680b528c"
+ },
+ "NotoSansBengali-Bold.ttf": {
+  "from": "noto-sans-bengali-bengali-700-normal.woff2",
+  "sha256": "33ed7a6063cadf9f52af907a0ab305e2accb9840bbdc401c1d5f5cd72398b5ca",
+  "source_sha256": "67ffaf548d85c2022569374b5401cd8d296a2434c2df4b57399c31f9118ce8c3"
+ },
+ "NotoSansDevanagari-Regular.ttf": {
+  "from": "noto-sans-devanagari-devanagari-400-normal.woff2",
+  "sha256": "d2ad30ba347f2e56688bfb8dd806c4577e056df3ef9879dc4770d45cc064fbad",
+  "source_sha256": "f86f14cbd1004f5795689ee9cc70d5d87d915f5135b30283525c1c7b8f0eb192"
+ },
+ "NotoSansDevanagari-Bold.ttf": {
+  "from": "noto-sans-devanagari-devanagari-700-normal.woff2",
+  "sha256": "3241415d134c0bb11860e0acb85c770a07dcda48c9a0067dadfac83b56fb133c",
+  "source_sha256": "6a68069c959d7f3c02f4062dd9be85327448b5d753e95455b1c0320f37f68fc1"
+ },
+ "NotoSansGujarati-Regular.ttf": {
+  "from": "noto-sans-gujarati-gujarati-400-normal.woff2",
+  "sha256": "43852e5659e902ac71449840406e8adcba30aa84ad4ab91dec1363e8136a7a9a",
+  "source_sha256": "6490241c73f384a2462c13ce37381aa836c59a3e5b303d21a39eb52ed4d9a1d7"
+ },
+ "NotoSansGujarati-Bold.ttf": {
+  "from": "noto-sans-gujarati-gujarati-700-normal.woff2",
+  "sha256": "6902e943cf868be6da7b9aa4b962c68d8ce6244b223c67980aa29768bde8efa6",
+  "source_sha256": "14e3750270cb3fcc24381dbe3f4a0dc34be37fd2027c2466cc6fdfadee115ef7"
+ },
+ "NotoSansGurmukhi-Regular.ttf": {
+  "from": "noto-sans-gurmukhi-gurmukhi-400-normal.woff2",
+  "sha256": "fb5cb1b26bab411b3c8561d3e65aa57aa7c47503e2e5748aac354d11b7264581",
+  "source_sha256": "a66c5f026e9dec312d62e65328b0522efd0235e10f1b36a72e5b803f459f56d2"
+ },
+ "NotoSansGurmukhi-Bold.ttf": {
+  "from": "noto-sans-gurmukhi-gurmukhi-700-normal.woff2",
+  "sha256": "584d0f5ac245b2f1eb6724efee7060f924aeb3d94e02710219b2830623a0f896",
+  "source_sha256": "3141c980e01b6be011bd1d56293e302a4ab2fa888bf515f46f8777e6479cefbe"
+ },
+ "NotoSansMalayalam-Regular.ttf": {
+  "from": "noto-sans-malayalam-malayalam-400-normal.woff2",
+  "sha256": "f728cd780b16deca91d96fb33852fc1574cc34ee90e9370a1b44811a2f7f036c",
+  "source_sha256": "4b0f383b9ebf2e7ecc82a06dc5e40efec4bd6d7a4f1a090652028ab856412dfe"
+ },
+ "NotoSansMalayalam-Bold.ttf": {
+  "from": "noto-sans-malayalam-malayalam-700-normal.woff2",
+  "sha256": "ad8313d3d089a93d8e63c33aa09b231a50ee633bb487fe92a85743aa8c7e591c",
+  "source_sha256": "efa8853223b300f62694dd5bd36066742e9bb556297db983deae3e88329ea503"
+ },
+ "NotoSansOriya-Regular.ttf": {
+  "from": "noto-sans-oriya-oriya-400-normal.woff2",
+  "sha256": "5f382bf951bdb983280a44a5dcbd7f5c769f6f5780b87552c667717e4a559298",
+  "source_sha256": "7a8423c635edff22719ec5ec3e49cb2e9dfa048011b1b1f7b2295b15beac57b9"
+ },
+ "NotoSansOriya-Bold.ttf": {
+  "from": "noto-sans-oriya-oriya-700-normal.woff2",
+  "sha256": "91b73fe822871fe94c27453ceff2b5c69978939cc1bca3e9dfd4917d7a233b0b",
+  "source_sha256": "59e0a342b281aa6d290c6cf84d5fbf17445e542391d3434c8351cbabe757db8f"
+ },
+ "NotoSansTamil-Regular.ttf": {
+  "from": "noto-sans-tamil-tamil-400-normal.woff2",
+  "sha256": "4cb02cb29379fd15b94f417af14adb8b98478fedfabd17f85c2a9cd0020eccf4",
+  "source_sha256": "6b240e875a16a2e0c1c918f9927531c3bf27874768bdaef9f204da88270275c8"
+ },
+ "NotoSansTamil-Bold.ttf": {
+  "from": "noto-sans-tamil-tamil-700-normal.woff2",
+  "sha256": "cb440a4ca5ca883759ca65e73c04db6ca50e83e3d7825f0d8366dc01d1ebf33a",
+  "source_sha256": "2ec87bed050fbedcb2a3c167d8fd961d37d9aceb8db5d6ca47bbff794115b967"
+ },
+ "NotoSansTelugu-Regular.ttf": {
+  "from": "noto-sans-telugu-telugu-400-normal.woff2",
+  "sha256": "254ef4f50ccafe3363c4fc2557e2ed51dc62ff3c3481c1370c8512f9efb4537d",
+  "source_sha256": "98b86e85da4f346bad6585b1e8b695696e38d002ed0e874da26c762f488f3d57"
+ },
+ "NotoSansTelugu-Bold.ttf": {
+  "from": "noto-sans-telugu-telugu-700-normal.woff2",
+  "sha256": "1314f05322cb337477244dbd5a0148a2752db954e07354ea24c08d3048eefdc8",
+  "source_sha256": "cdffe38832fb6308a2a391087845c1920462bd608c4e65d9798d1df707e7cb41"
+ },
+ "NotoSansKannada-Regular.ttf": {
+  "from": "noto-sans-kannada-kannada-400-normal.woff2",
+  "sha256": "c26d698fe90385b2952fc5be01c8cee6d37a40738421b3d1cd736fd475cca45c",
+  "source_sha256": "34bf66abc80e683d140f2109f703a546662f932a285ee4ef69cf4462e6df34dd",
+  "package": "@fontsource/noto-sans-kannada@5.3.0 (sha512-mcZlaZfzFIwrjah3hze5W6JnFMk8+bXtw0aKOneeuM/sadyV/F6nIgFiJc9/d9yHeecpVfANt+dWf8VSXDf+3Q==)",
+  "licence": "SIL Open Font License 1.1, LICENSE-OFL-noto-sans-kannada.txt"
+ },
+ "NotoSansKannada-Bold.ttf": {
+  "from": "noto-sans-kannada-kannada-700-normal.woff2",
+  "sha256": "8c6683208548cc6e141c9acc80f8751b576dcb0c17cdd7a170b0844fbf6b657e",
+  "source_sha256": "c686004d6aff1c797b4a241cf8e92a1b486ae27a7bcaba12c7ff9b48f869004c",
+  "package": "@fontsource/noto-sans-kannada@5.3.0 (sha512-mcZlaZfzFIwrjah3hze5W6JnFMk8+bXtw0aKOneeuM/sadyV/F6nIgFiJc9/d9yHeecpVfANt+dWf8VSXDf+3Q==)",
+  "licence": "SIL Open Font License 1.1, LICENSE-OFL-noto-sans-kannada.txt"
+ }
+}
