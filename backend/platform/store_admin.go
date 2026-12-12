@@ -145,6 +145,8 @@ type adminState struct {
 	Security SecuritySettings `json:"security,omitempty"`
 	// per-organisation DPDP policy (dpdp.go)
 	DPDP map[string]DPDPPolicy `json:"dpdp,omitempty"`
+	// per-organisation MySpace packs and custom knowledge (myspace_config.go)
+	MySpace map[string]MySpaceConfig `json:"myspace_configs,omitempty"`
 	// FreshDesk is set after the invented companies have been removed once.
 	FreshDesk bool `json:"fresh_desk,omitempty"`
 }

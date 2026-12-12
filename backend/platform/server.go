@@ -216,6 +216,8 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/myspace/conversation", "workspace.read", s.handleGetConversation)
 	rt.addCap("POST", "/myspace/messages", "workspace.read", s.handlePostMessage)
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
+	// MySpace packs and per-organisation configuration (myspace_config.go)
+	s.registerMySpaceConfigRoutes(rt)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
 	s.registerServiceRoutes()      // phase 2 C: managed service and return workbench (service.go, workbench.go)
