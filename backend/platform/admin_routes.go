@@ -49,6 +49,7 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	// Admin Settings: session-cookie flags (system administrator only)
 	rt.addCap("GET", "/admin/security-settings", "security.manage", s.handleGetSecuritySettings)
 	rt.addCap("PUT", "/admin/security-settings", "security.manage", s.handlePutSecuritySettings)
+	s.registerDPDPRoutes(rt) // DPDP policy and data subject requests (dpdp.go)
 	// ADM04 privacy, retention and legal hold
 	rt.addCap("GET", "/privacy", "privacy.manage", s.handlePrivacy)
 	rt.addCap("PUT", "/privacy/retention", "privacy.manage", s.handlePutRetention)

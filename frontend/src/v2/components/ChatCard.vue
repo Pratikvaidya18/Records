@@ -206,6 +206,10 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
       <div v-if="card.choices?.length" class="r-cc-chips" role="group" aria-label="Choose a part of the portal">
         <button v-for="c in card.choices" :key="c.journey" type="button" class="r-chip" @click="emit('ask', {text: c.label, intent: 'portal', ref: {journey: c.journey}})">{{ c.label }}</button>
       </div>
+      <ul v-if="card.links?.length" class="r-cc-links" data-test="cc-links">
+        <li v-for="l in card.links" :key="l.href"><RLink v-if="l.href.startsWith('/')" :to="l.href">{{ l.label }}</RLink><a v-else :href="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }}</a></li>
+      </ul>
+      <p v-if="card.note" class="r-xs r-muted r-m0" data-test="cc-note">{{ card.note }}</p>
     </div>
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>

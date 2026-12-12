@@ -7,6 +7,12 @@
 //
 // Pure module: no API, no Vue, no DOM, so it is unit-tested directly
 // (tests/v2-assistant.test.js). chat.js turns a parse into real API calls.
+//
+// Beyond India: the organisation's MySpace packs (myspace-packs.js, loaded
+// from GET /myspace/config) add intent aliases, switch intents off, and add
+// knowledge answers. With the default packs (global-core + in-labour) the
+// parse is exactly the India behaviour above.
+import {aliasTermsFor, intentDisabled, packState, ORG_PACK} from './myspace-packs.js';
 
 // ---------------------------------------------------------------------------
 // The rule table
@@ -16,6 +22,12 @@ export const LEXICON = {
   // Multi-word terms match as consecutive words. Words of 5+ letters tolerate
   // small typos (see fuzzyEq). Highest score wins; ties go to the earlier intent.
   intents: [
+    // Direct navigation and explainers that share words with the status intents
+    // ("calendar" with returns, "approval" with approvals): listed first and
+    // weighted above them so "Open the holiday calendar" and "What is the
+    // download approval gate?" are not read as a returns or approvals query.
+    {id: 'holiday', terms: {'holiday calendar': 9, 'holiday list': 8, 'holiday calender': 9, holidays: 6, holiday: 6, 'public holidays': 3, 'national holidays': 3, 'festival holidays': 3, chhutti: 4, 'chhutti ki list': 4}},
+    {id: 'gate', terms: {'approval gate': 12, 'download gate': 12, 'download approval': 11, 'approval-gated': 12, 'gated download': 11, 'download gated': 11, 'release gate': 11}},
     // phase 2 B: approvals and missing-information requests (chat-review.js)
     {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
     {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},
@@ -330,14 +342,40 @@ function matchList(tokens, list, key) {
   return out;
 }
 
+/** Weight of one pack alias (a configured synonym for a canonical intent). */
+export const ALIAS_WEIGHT = 6;
+/** Weight of one knowledge keyword phrase. */
+export const KNOWLEDGE_WEIGHT = 6;
+
 function scoreIntents(tokens) {
   const scores = {};
   for (const it of LEXICON.intents) {
     let s = 0;
     for (const [term, w] of Object.entries(it.terms)) if (findPhrase(tokens, words(term)) >= 0) s += w;
-    scores[it.id] = s;
+    for (const term of aliasTermsFor(it.id)) if (findPhrase(tokens, words(normalise(term))) >= 0) s += ALIAS_WEIGHT;
+    scores[it.id] = intentDisabled(it.id) ? 0 : s;
   }
   return scores;
+}
+
+/**
+ * The best knowledge entry from the active packs and the organisation's own
+ * entries for these tokens, or null. Org entries win ties, then entries for
+ * the organisation's default country.
+ */
+export function matchKnowledge(tokens) {
+  const st = packState();
+  if (intentDisabled('knowledge')) return null;
+  let best = null;
+  for (const k of st.knowledge) {
+    const matched = (k.keywords || []).filter(kw => { const ph = words(normalise(kw)); return ph.length && findPhrase(tokens, ph) >= 0; });
+    if (!matched.length) continue;
+    let score = matched.length * KNOWLEDGE_WEIGHT;
+    if (k.pack_id === ORG_PACK) score += 2;
+    if (k.country_scope && k.country_scope === st.config.default_country) score += 1;
+    if (!best || score > best.score) best = {entry: k, score, matched};
+  }
+  return best;
 }
 
 /**
@@ -372,6 +410,14 @@ export function parse(text, ctx = {}) {
 
   // A bare inspection or register request ("sept ka PF pack", "muster roll for Pune") is preparation.
   if (intent === 'unknown' && (inspection || registers.length) && (period || loc.ids.length)) intent = 'prepare';
+  // Pack knowledge fills gaps: when nothing else matched, or when the only
+  // match is a generic explainer with no rules-library topic or date (which
+  // would just ask "which rule?"). The organisation's own entries may also
+  // override a weaker built-in intent.
+  const knowledge = matchKnowledge(all);
+  const bareExplain = intent === 'explain' && !topic && !date;
+  const useKnowledge = knowledge && (intent === 'unknown' || bareExplain || (knowledge.entry.pack_id === ORG_PACK && knowledge.score > best));
+  if (useKnowledge) intent = 'knowledge';
   // "what changed on 17 Sep" with no topic is still an explainer
   if (intent === 'explain' && !topic && !date && !period) intent = 'explain';
 
@@ -380,6 +426,7 @@ export function parse(text, ctx = {}) {
     locationIds: loc.ids, allLocations: loc.all, places: loc.matched,
     zones, inspection, acts, registers, topic,
   };
+  if (useKnowledge) entities.knowledgeId = knowledge.entry.id;
   return {text: String(text || ''), norm, tokens, intent, scores, entities, understood: understoodChips(intent, entities)};
 }
 

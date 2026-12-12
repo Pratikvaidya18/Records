@@ -112,6 +112,8 @@ export function demoReturns() {
  */
 export function createMockApi(opts = {}) {
   const state = {
+    myspace: opts.myspace || null, // MySpace config (null: defaults)
+    myspaceCanEdit: opts.myspaceCanEdit,
     authed: opts.authed ?? true,
     user: {id: 'u1', name: 'Priya Rao', email: 'priya@example.test'},
     org: {id: 'org-1', name: 'Rao Textiles', kind: opts.orgKind || 'company'},
@@ -264,6 +266,23 @@ export function createMockApi(opts = {}) {
       return json(201, m);
     },
     'DELETE /myspace/conversation': () => { state.chat = []; return json(204, null); },
+    // MySpace packs (myspace_config.go): a small catalogue, default India + global
+    'GET /myspace/config': () => json(200, mockMySpaceView(state)),
+    'GET /myspace/packs': () => json(200, {packs: MOCK_PACKS}),
+    'PUT /myspace/config': ({body}) => {
+      const cfg = {...mockMySpaceConfig(state)};
+      if (body?.reset) Object.assign(cfg, MOCK_DEFAULT_CONFIG());
+      for (const k of ['default_country', 'default_locale', 'assistant_mode', 'custom_prompts', 'disabled_intents']) if (body && k in body) cfg[k] = body[k];
+      if (body?.enabled_packs) {
+        const bad = body.enabled_packs.find(id => !MOCK_PACKS.some(p => p.id === id));
+        if (bad) return json(422, {error: 'Unknown pack ' + bad, code: 'validation_failed', fields: {enabled_packs: 'Unknown pack ' + bad}});
+        cfg.enabled_packs = ['global-core', ...body.enabled_packs.filter(id => id !== 'global-core')];
+      }
+      if (body?.custom_knowledge) cfg.custom_knowledge = body.custom_knowledge.map((k, i) => ({...k, id: k.id || 'org-' + (i + 1), country_scope: k.country_scope || 'GLOBAL'}));
+      cfg.updated_by = 'priya@example.com';
+      state.myspace = cfg;
+      return json(200, mockMySpaceView(state));
+    },
     'GET /templates/input.xlsx': () => json(200, 'XLSX'),
     ...(opts.routes || {}),
   };
@@ -312,4 +331,31 @@ export function createMockApi(opts = {}) {
     };
   };
   return {fetch, calls, state, handle};
+}
+
+
+// ---- MySpace packs (mirrors backend/platform/myspace_config.go, trimmed) ----
+export const MOCK_DEFAULT_CONFIG = () => ({enabled_packs: ['global-core', 'in-labour'], default_country: 'IN', default_locale: 'en-IN', assistant_mode: 'rule_based', provider_enabled: false, fallback_to_rules: true, custom_prompts: [], custom_knowledge: [], disabled_intents: []});
+export const MOCK_PACKS = [
+  {id: 'global-core', country_code: 'GLOBAL', domain: 'general', name: 'Global core', locale: 'en', currency: '', engine: 'core', always_on: true, starter: false, quick_prompts: ['How do I use this portal?'], intent_aliases: {},
+    knowledge_entries: [{id: 'gc-legal', keywords: ['legal advice', 'is this advice'], title: 'Is this legal advice?', answer: 'No. MySpace explains what Records holds.', country_scope: 'GLOBAL', pack_id: 'global-core'}]},
+  {id: 'in-labour', country_code: 'IN', domain: 'labour_compliance', name: 'India: labour compliance and registers', locale: 'en-IN', currency: 'INR', engine: 'lexicon', starter: false, quick_prompts: ['What is the PF wage ceiling?'], intent_aliases: {}, knowledge_entries: []},
+  {id: 'ae-labour', country_code: 'AE', domain: 'labour_compliance', name: 'UAE: employment records (starter)', locale: 'en-AE', currency: 'AED', engine: 'knowledge', starter: true, quick_prompts: ['What is WPS?'],
+    intent_aliases: {upload: ['salary sheet']},
+    knowledge_entries: [{id: 'ae-wps', keywords: ['wps', 'wage protection'], title: 'Wage Protection System (WPS)', answer: 'In the UAE many private-sector salaries are paid through the Wage Protection System (WPS). Records does not create or submit WPS salary files.', country_scope: 'AE', pack_id: 'ae-labour'}]},
+  {id: 'uk-employment', country_code: 'GB', domain: 'hr_ops', name: 'United Kingdom: employment records (starter)', locale: 'en-GB', currency: 'GBP', engine: 'knowledge', starter: true, quick_prompts: ['What is RTI payroll reporting?'], intent_aliases: {},
+    knowledge_entries: [{id: 'uk-rti', keywords: ['rti', 'real time information'], title: 'Real Time Information (RTI)', answer: 'UK employers report pay to HMRC through RTI from their payroll software.', country_scope: 'GB', pack_id: 'uk-employment'}]},
+];
+function mockMySpaceConfig(state) { return state.myspace || MOCK_DEFAULT_CONFIG(); }
+export function mockMySpaceView(state) {
+  const cfg = mockMySpaceConfig(state);
+  const packs = cfg.enabled_packs.map(id => MOCK_PACKS.find(p => p.id === id)).filter(Boolean);
+  const aliases = {};
+  for (const p of packs) for (const [k, v] of Object.entries(p.intent_aliases)) aliases[k] = [...(aliases[k] || []), ...v];
+  return {config: cfg, packs, catalog: MOCK_PACKS,
+    quick_prompts: packs.filter(p => p.engine === 'knowledge').flatMap(p => p.quick_prompts), custom_prompts: cfg.custom_prompts,
+    knowledge: [...packs.flatMap(p => p.knowledge_entries), ...cfg.custom_knowledge.map(k => ({...k, pack_id: 'org'}))],
+    intent_aliases: aliases, disabled_intents: cfg.disabled_intents, locale: cfg.default_locale,
+    currency: (packs.find(p => p.country_code === cfg.default_country) || {}).currency || '', engine: 'rules', provider_status: 'rules_only',
+    can_edit: state.myspaceCanEdit !== false, limits: {custom_prompts: 12, custom_knowledge: 50}};
 }

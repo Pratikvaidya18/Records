@@ -3,6 +3,13 @@ name: CI
 # Build, vet and test every push to main and every pull request.
 # Known failures on main are listed in .github/ci/quarantine-*.txt; CI fails
 # only on a failure that is not in those lists (see CONTRIBUTING.md).
+#
+# Layer 1 quality and security gate (12 Dec 2026):
+#   - core-gate: go vet plus the fast core packages (platform, notices,
+#     compliance, library, privacy, editor, workforce) with no quarantine:
+#     any failure there fails the PR.
+#   - security: govulncheck (pinned; reported, not yet blocking) and a
+#     secret-pattern scan of every tracked file (blocking).
 on:
   push:
     branches: [main]
@@ -17,6 +24,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  core-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Core tests (no quarantine)
+        run: go test -timeout 20m -count=1 ./platform ./notices/... ./compliance/... ./library/... ./privacy/... ./editor/... ./workforce/...
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret-pattern scan (private keys, DSNs with passwords, tokens)
+        run: python3 .github/ci/secret_scan.py
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: govulncheck (pinned, best effort)
+        working-directory: backend
+        continue-on-error: true
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit (high and above, best effort)
+        working-directory: frontend
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 60

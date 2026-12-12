@@ -1,16 +1,20 @@
 // Test harness for frontend/tests/v2-*.test.js. Not imported by the app.
 import {mount, flushPromises} from '@vue/test-utils';
+import {resetPackConfig} from '../myspace-packs.js';
 import {vi} from 'vitest';
 import Root from '../Root.vue';
 import {session} from '../api.js';
 import {resetStore} from '../store.js';
+import {resetClientScope} from '../clientScope.js';
 import {createMockApi} from './mockApi.js';
 
 export async function settle(n = 12) { for (let i = 0; i < n; i++) await flushPromises(); }
 
 export function resetApp() {
+  resetPackConfig(); // MySpace packs back to the built-in defaults
   session.checked = false; session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null;
   resetStore();
+  resetClientScope(); // M-03 client scope gate
 }
 
 // A test that fails before its own w.unmount() would leave its app mounted and

@@ -83,6 +83,11 @@ type Session struct {
 	ExpiresAt time.Time `json:"expires_at"`
 	// PwGen matches User.PwGen. A password change bumps the user, so older sessions stop.
 	PwGen int `json:"pw_gen,omitempty"`
+	// Device and IPPrefix are a short summary for the session list
+	// (auth_sessions.go): "Chrome on Windows" and a masked network
+	// ("203.0.113.x"), never the full user agent or address.
+	Device   string `json:"device,omitempty"`
+	IPPrefix string `json:"ip_prefix,omitempty"`
 }
 
 // UserConsent is one grant. Law is dpdp or gdpr. WithdrawnAt set means withdrawn.
@@ -222,6 +227,11 @@ type Repository interface {
 	PutSession(s Session) error
 	SessionByHash(hash string) (Session, error)
 	DeleteSession(hash string) error
+	// ListUserSessions lists the user's unexpired sessions in any org
+	// (auth_sessions.go). DeleteUserSessions removes them all except keep
+	// ("" = all) and returns how many were removed.
+	ListUserSessions(userID string) ([]Session, error)
+	DeleteUserSessions(userID, keep string) (int, error)
 
 	Subscription(orgID string) (Subscription, error)
 	// UpdateSubscription is an atomic read-modify-write.

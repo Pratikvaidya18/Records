@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"interim-registers/platform"
 )
 
 func TestListenAddressDefaultsToLoopbackAndGuardsPublicBinding(t *testing.T) {
@@ -97,6 +99,38 @@ func TestSeedDemoFlag(t *testing.T) {
 		got, err := seedDemo(env(tc.vars))
 		if got != tc.want || (err != nil) != tc.err {
 			t.Errorf("%v: got %v, %v", tc.vars, got, err)
+		}
+	}
+}
+
+// S-02: HTML/SPA routes must carry the same HSTS policy as /api/v2.
+func TestRootHandlerSendsHSTSOnHTMLRoutes(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<!doctype html><title>Records</title>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	v2 := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Strict-Transport-Security", platform.HSTSHeaderValue)
+	})
+	legacy := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
+	for _, static := range []string{dir, ""} {
+		h := rootHandler(v2, legacy, static)
+		paths := []string{"/records", "/myspace/records", "/records/workspace/holiday-calendar", "/", "/api/v2/me", "/api/legacy"}
+		for _, p := range paths {
+			for _, m := range []string{http.MethodGet, http.MethodHead} {
+				rr := httptest.NewRecorder()
+				h.ServeHTTP(rr, httptest.NewRequest(m, p, nil))
+				if got := rr.Header().Get("Strict-Transport-Security"); got != platform.HSTSHeaderValue {
+					t.Fatalf("static=%q %s %s: Strict-Transport-Security=%q, want %q", static, m, p, got, platform.HSTSHeaderValue)
+				}
+			}
+		}
+		if static != "" {
+			rr := httptest.NewRecorder()
+			h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/myspace/records", nil))
+			if rr.Code != 200 || !strings.Contains(rr.Body.String(), "Records") {
+				t.Fatalf("/myspace/records did not serve the SPA shell: %d", rr.Code)
+			}
 		}
 	}
 }

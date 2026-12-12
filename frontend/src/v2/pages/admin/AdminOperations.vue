@@ -6,13 +6,15 @@
 // audited): retry failed or cancelled items, cancel a queued job, pause intake.
 // System administrators (branding.manage) also set each client's register
 // watermark here (components/admin/ClientWatermark.vue) and, with security.manage,
-// the session-cookie flags (components/admin/SecuritySettings.vue).
+// the session-cookie flags (components/admin/SecuritySettings.vue) and the
+// DPDP & session controls (components/admin/DpdpSessionControls.vue).
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import {api, session} from '../../api.js';
 import {when, ms, useLoader, STATUS_CLASS, fieldErrors} from '../../components/admin/adminUi.js';
 import ClientWatermark from '../../components/admin/ClientWatermark.vue';
 import SecuritySettings from '../../components/admin/SecuritySettings.vue';
+import DpdpSessionControls from '../../components/admin/DpdpSessionControls.vue';
 import {can} from '../../nav.js';
 
 // G-02: the job queues and the per-client watermark list are for the platform
@@ -144,6 +146,7 @@ const counts = c => Object.entries(c || {}).map(([k, v]) => ({k, v}));
       </section>
     </template>
     <SecuritySettings v-if="can('security.manage')" />
+    <DpdpSessionControls v-if="can('security.manage')" />
     <ClientWatermark v-if="platformOrg && can('branding.manage')" />
   </div>
 </template>

@@ -9,12 +9,14 @@ import {ref, reactive, computed, onMounted, onUnmounted, nextTick, watch} from '
 import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import ChatCard from '../components/ChatCard.vue';
+import MySpaceSettings from '../components/MySpaceSettings.vue';
+import {packState, packSummary} from '../myspace-packs.js';
 import {session} from '../api.js';
 import {store, hasSampleData} from '../store.js';
 import {MENUS, access, P, can} from '../nav.js';
 import {chatBus} from '../inline.js';
 import {understoodChips} from '../assistant.js';
-import {summary, respond, resolveTyped, resolveChip, parseText, applicabilityFor, generateBundle, fitCard, suggestions, loadConversation, saveMessage, clearConversation, firstName, greeting, datasetPeriods} from '../chat.js';
+import {summary, respond, resolveTyped, resolveChip, parseText, applicabilityFor, generateBundle, fitCard, suggestions, loadConversation, saveMessage, clearConversation, firstName, greeting, datasetPeriods, loadMySpaceConfig} from '../chat.js';
 import {periodLabel} from '../constants.js';
 
 const messages = ref([]);
@@ -33,7 +35,13 @@ const companyEdit = computed(() => '/records/workspace/organizations/' + encodeU
 const wsLabel = computed(() => MENUS[access.value.workspace]?.label || 'Workspace');
 const hello = computed(() => `${greeting()}${firstName() ? ', ' + firstName() : ''}`);
 const latestPeriod = computed(() => datasetPeriods().at(-1) || '');
-const chips = computed(() => (store.datasets ? suggestions() : []).slice(0, 6));
+// MySpace packs (GET /myspace/config): bumped after load or save so chips and the indicator follow
+const packsVersion = ref(0);
+const chips = computed(() => { void packsVersion.value; return (store.datasets ? suggestions() : []).slice(0, 6); });
+const packsLabel = computed(() => { void packsVersion.value; return packSummary(); });
+const canConfigure = computed(() => { void packsVersion.value; return packState().canEdit && can('organization.manage'); });
+const settingsOpen = ref(false);
+function onSettingsSaved() { packsVersion.value++; }
 const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- workspace shortcuts (menu work one click away), collapsible ----
@@ -175,6 +183,7 @@ async function loadOpening() {
   finally { opening.loading = false; scrollToEnd(); }
 }
 onMounted(async () => {
+  loadMySpaceConfig().then(() => { packsVersion.value++; }); // falls back to the built-in packs on any error
   const [hist] = await Promise.allSettled([loadConversation(), loadOpening()]);
   if (hist.status === 'fulfilled') {
     const stored = hist.value.map(m => reactive({key: 'h' + (++seq), id: m.id, role: m.role, text: m.text, card: m.card || null, source: m.source || '', at: m.created_at, error: null, retry: null, unsaved: false, past: true}));
@@ -212,10 +221,12 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
           <span v-if="latestPeriod">Data to {{ periodLabel(latestPeriod) }}</span>
           <span v-if="access.locationIds.length">{{ access.locationIds.length }} location{{ access.locationIds.length === 1 ? '' : 's' }} in your scope</span>
           <span v-if="hasSampleData" class="r-demo-chip">Synthetic demo data</span>
+          <span data-test="ms-packs" title="Country and domain packs MySpace answers from">Packs: {{ packsLabel }}</span>
         </p>
       </div>
       <div class="r-ms-head-actions">
         <RLink :to="P.overview" class="r-btn r-sm">Workspace overview</RLink>
+        <button v-if="canConfigure" type="button" class="r-btn r-sm r-ghost" data-test="ms-settings-open" :aria-expanded="settingsOpen" @click="settingsOpen = !settingsOpen">MySpace settings</button>
         <template v-if="hasPast">
           <button v-if="!confirmClear" type="button" class="r-btn r-sm r-ghost" @click="confirmClear = true">Clear history</button>
           <span v-else class="r-ms-confirm" role="group" aria-label="Confirm clearing your conversation history">
@@ -226,6 +237,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         </template>
       </div>
     </header>
+
+    <MySpaceSettings v-if="settingsOpen && canConfigure" @close="settingsOpen = false" @saved="onSettingsSaved" />
 
     <section v-if="needsSetup" class="r-card r-section" aria-labelledby="ms-path-h">
       <h2 id="ms-path-h">Do these in order</h2>

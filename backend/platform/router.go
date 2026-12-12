@@ -114,6 +114,10 @@ func isMutating(m string) bool {
 
 const apiPrefix = "/api/v2"
 
+// HSTSHeaderValue is the Strict-Transport-Security policy sent on every
+// response: the /api/v2 router and the HTML/SPA shell (backend/server.go) share it.
+const HSTSHeaderValue = "max-age=31536000; includeSubDomains"
+
 func (rt *router) replyErr(w http.ResponseWriter, r *http.Request, a *authCtx, e *apiError) {
 	logHiddenCause(r, a, e)
 	writeErr(w, e)
@@ -128,7 +132,7 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("X-Frame-Options", "DENY")
-	h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+	h.Set("Strict-Transport-Security", HSTSHeaderValue)
 	defer func() {
 		if rec := recover(); rec != nil {
 			log.Printf("platform: panic serving %s %s: %v\n%s", r.Method, r.URL.Path, rec, debug.Stack())

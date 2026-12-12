@@ -69,7 +69,7 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 		}
 		// These return a calculation, a preview, or a workbook. They do not
 		// write the organisation's registers, datasets, or settings.
-		if isMutating(rt.method) && read[rt.cap] && !computationRoute(path) && !ownAccountRoute(path) && !accessMatrixRoute(path) {
+		if isMutating(rt.method) && read[rt.cap] && !computationRoute(path) && !ownAccountRoute(path) && !accessMatrixRoute(path) && !dpdpRightsRoute(path) {
 			t.Errorf("%s %s mutates but needs only read capability %q", rt.method, path, rt.cap)
 		}
 	}
@@ -94,7 +94,7 @@ func computationRoute(path string) bool {
 // code (160e749) or their own password (ecf6a52). Any signed-in user may.
 func ownAccountRoute(path string) bool {
 	switch path {
-	case "/me/mfa/setup", "/me/mfa/confirm", "/me/mfa/disable", "/auth/change-password":
+	case "/me/mfa/setup", "/me/mfa/confirm", "/me/mfa/disable", "/auth/change-password", "/auth/sessions/revoke-all":
 		return true
 	}
 	return false
@@ -112,9 +112,19 @@ func accessMatrixRoute(path string) bool {
 	return false
 }
 
+// dpdpRightsRoute is a DPDP data subject request route (dpdp.go). The router
+// lets any signed-in user in (workspace.read) and dpdpRightsOnly decides:
+// security.manage or privacy.manage, never under a grant or a location scope.
+func dpdpRightsRoute(path string) bool {
+	return path == "/admin/dpdp/export" || path == "/admin/dpdp/erase"
+}
+
 // routeAllowed is whether a role may call rt: its capability, or for an
 // access-matrix route the mayManageAccess rule.
 func routeAllowed(role string, has map[string]bool, rt route) bool {
+	if dpdpRightsRoute("/" + strings.Join(rt.segs, "/")) {
+		return has["security.manage"] || has["privacy.manage"]
+	}
 	if accessMatrixRoute("/" + strings.Join(rt.segs, "/")) {
 		return has["access.manage"] || role == "platform_admin" || role == "karma_vertical_head"
 	}
