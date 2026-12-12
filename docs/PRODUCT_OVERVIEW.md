@@ -89,3 +89,4 @@ mindmap
 - [Workflows](WORKFLOWS.md)
 - [User journeys](USER_JOURNEYS.md)
 - [User guides](USER_GUIDES.md)
+- [BRD/PRD and as-built status](handover/PRODUCT_BRD_PRD.md) — requirements baseline and December 2026 as-built status

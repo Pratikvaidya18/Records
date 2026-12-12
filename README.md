@@ -115,6 +115,7 @@ cd frontend && npm run build && npx vitest run
 - [Database architecture](docs/database-architecture.md) — shared database, billing and coverage model
 - [Security notes](docs/security) — staff password rotation and TOTP secret storage
 - [Engineering standards](docs/project/ENGINEERING_STANDARDS.md) — code, security and latency standards
+- [BRD/PRD and as-built status](docs/handover/PRODUCT_BRD_PRD.md) — requirements baseline and December 2026 as-built status
 
 ## Licence
 
