@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
-// Admin Settings → Security and session flags (system administrator only,
-// security.manage): GET /admin/security-settings, PUT /admin/security-settings
+// Admin Settings → Security and session flags (holders of security.manage: the
+// system administrator and the Karma vertical head): GET /admin/security-settings, PUT /admin/security-settings
 // {secure_cookies?, same_site?, reset?}. The RECORDS_SECURE_COOKIES
 // environment variable is the default until a choice is saved here. Secure
 // cookies need HTTPS; the server refuses to turn them on over plain HTTP.
@@ -31,7 +31,7 @@ const reset = () => save({reset: true}, 'Back to the server defaults (RECORDS_SE
 <template>
   <section class="r-card r-flush r-section" aria-labelledby="sec-h" data-test="security-settings">
     <div class="r-card-head"><h2 id="sec-h">Security &amp; session flags</h2></div>
-    <p class="r-small r-adm-pad">Session cookie settings for everyone who signs in. Changes apply to the next sign-in or sign-out; people already signed in stay signed in. Only system administrators can change them.</p>
+    <p class="r-small r-adm-pad">Session cookie settings for everyone who signs in. Changes apply to the next sign-in or sign-out; people already signed in stay signed in. Only holders of the security right (the system administrator and the Karma vertical head) can change them.</p>
     <ApiAlert :error="err || st.error.value" @dismiss="err = null" />
     <p v-if="notice" class="r-alert r-ok" role="status" data-test="sec-notice">{{ notice }}</p>
     <div v-if="st.data.value" :key="tick" class="r-adm-pad">

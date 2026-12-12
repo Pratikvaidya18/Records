@@ -3,8 +3,10 @@
 // one by one or by importing the Excel template or an .ics file, and the
 // notices of each location use them for that year. Every import is
 // previewed (new rows, duplicates, errors, skipped lines) before anything is
-// saved. No year is built in: the year switcher lists the years that have
-// entries, the packaged calendars and this year. Rights are granular access
+// saved. Only 2026 has a packaged calendar (owner supplied, unverified); it is
+// kept for a location that no entry reaches, and any other year with nothing
+// entered prints blank with an advisory. The year switcher lists the years
+// that have entries, the packaged calendars and this year. Rights are granular access
 // (holiday_calendar.read / holiday_calendar.manage); the server enforces them.
 import {ref, computed, watch, onMounted} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
