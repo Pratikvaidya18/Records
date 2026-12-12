@@ -30,38 +30,29 @@ package platform
 // a one-way subject reference, never the person's name or identifiers.
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"net/http"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
 
+	"interim-registers/internal/dpdp"
 	"interim-registers/workforce"
 )
 
+// The policy model, bounds and pure erasure helpers live in the DPDP module
+// (backend/internal/dpdp); this file keeps the routes, capability checks,
+// storage and audit trail.
 const (
-	dpdpMinRetentionDays     = 1095 // three years: the statutory register floor
-	dpdpMaxRetentionDays     = 3650
-	dpdpDefaultRetentionDays = 1825
-	dpdpErasureAnonymize     = "anonymize"
+	dpdpMinRetentionDays     = dpdp.MinRetentionDays // three years: the statutory register floor
+	dpdpMaxRetentionDays     = dpdp.MaxRetentionDays
+	dpdpDefaultRetentionDays = dpdp.DefaultRetentionDays
+	dpdpErasureAnonymize     = dpdp.ErasureAnonymize
 )
 
 // DPDPPolicy is one organisation's declared DPDP policy.
-type DPDPPolicy struct {
-	OrgID                 string     `json:"org_id"`
-	PayrollRetentionDays  int        `json:"payroll_retention_days"`
-	RegisterRetentionDays int        `json:"register_retention_days"`
-	ErasureMode           string     `json:"erasure_mode"`
-	DPOEmail              string     `json:"dpo_email"`
-	UpdatedBy             string     `json:"updated_by,omitempty"`
-	UpdatedAt             *time.Time `json:"updated_at,omitempty"`
-}
+type DPDPPolicy = dpdp.Policy
 
-func defaultDPDPPolicy(orgID string) DPDPPolicy {
-	return DPDPPolicy{OrgID: orgID, PayrollRetentionDays: dpdpDefaultRetentionDays, RegisterRetentionDays: dpdpDefaultRetentionDays, ErasureMode: dpdpErasureAnonymize}
-}
+func defaultDPDPPolicy(orgID string) DPDPPolicy { return dpdp.DefaultPolicy(orgID) }
 
 func (s *Server) dpdpPolicy(orgID string) (DPDPPolicy, bool) {
 	p, set := defaultDPDPPolicy(orgID), false
@@ -110,13 +101,15 @@ func (s *Server) handlePutDPDPPolicy(w http.ResponseWriter, r *http.Request, _ p
 	}
 	fields := map[string]string{}
 	days := func(field string, v *int) {
-		if v != nil && (*v < dpdpMinRetentionDays || *v > dpdpMaxRetentionDays) {
-			fields[field] = "Must be between " + strconv.Itoa(dpdpMinRetentionDays) + " and " + strconv.Itoa(dpdpMaxRetentionDays) + " days (statutory registers are kept at least three years)."
+		if v != nil {
+			if msg := dpdp.RetentionDaysProblem(*v); msg != "" {
+				fields[field] = msg
+			}
 		}
 	}
 	days("payroll_retention_days", req.Payroll)
 	days("register_retention_days", req.Register)
-	if req.Mode != nil && strings.ToLower(strings.TrimSpace(*req.Mode)) != dpdpErasureAnonymize {
+	if req.Mode != nil && !dpdp.ValidErasureMode(*req.Mode) {
 		fields["erasure_mode"] = "Only anonymize is supported."
 	}
 	dpo := ""
@@ -186,14 +179,11 @@ func dpdpRightsOnly(a *authCtx) *apiError {
 }
 
 // dpdpSubjectRef is a one-way reference to a person for the audit log.
-func dpdpSubjectRef(orgID, code string) string {
-	h := sha256.Sum256([]byte("records-dpdp-subject:" + orgID + "|" + code))
-	return "dsr_" + hex.EncodeToString(h[:6])
-}
+func dpdpSubjectRef(orgID, code string) string { return dpdp.SubjectRef(orgID, code) }
 
 func cleanEmployeeCode(v string) (string, *apiError) {
-	v = strings.TrimSpace(v)
-	if v == "" || len(v) > 64 || strings.ContainsAny(v, "\r\n\t") {
+	v, ok := dpdp.CleanEmployeeCode(v)
+	if !ok {
 		return "", &apiError{Status: http.StatusUnprocessableEntity, Code: "validation_failed", Msg: "employee_code is required",
 			Extra: map[string]any{"fields": map[string]string{"employee_code": "Enter the employee code (max 64 characters)."}}}
 	}
@@ -223,19 +213,7 @@ func (s *Server) dpdpDatasets(orgID, code, onlyID string) ([]workforce.Dataset, 
 	return out, nil
 }
 
-func datasetHolds(d workforce.Dataset, code string) bool {
-	for _, e := range d.Employees {
-		if e.Code == code {
-			return true
-		}
-	}
-	for _, m := range d.Months {
-		if m.EmployeeCode == code {
-			return true
-		}
-	}
-	return false
-}
+func datasetHolds(d workforce.Dataset, code string) bool { return dpdp.DatasetHolds(d, code) }
 
 // GET /admin/dpdp/export?employee_code=...&dataset_id=...
 func (s *Server) handleDPDPExport(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -293,26 +271,10 @@ func (s *Server) handleDPDPExport(w http.ResponseWriter, r *http.Request, _ para
 	return nil
 }
 
-// employeeKeep are the master fields erasure keeps: none identifies the
-// person; the registers need them to classify the wage rows.
-var employeeKeep = map[string]bool{"Gender": true, "DOJ": true, "DOL": true, "Designation": true, "Department": true,
-	"SkillCategory": true, "Nature": true, "EngagedVia": true, "Contractor": true, "LocationID": true, "WeeklyOffDay": true,
-	"NatureOfWork": true, "PayScale": true, "PensionScheme": true, "FnFStatus": true, "GratuityFormsFiled": true,
-	"GratuityFormsFiledDate": true, "Nationality": true, "EducationLevel": true}
-
-// anonymizeEmployee blanks every personal field of the master (every string
-// field not in employeeKeep, so a field added later is erased by default).
+// anonymizeEmployee blanks every personal field of the master; see
+// dpdp.AnonymizeEmployee for the kept classification fields.
 func anonymizeEmployee(e workforce.Employee, pseudo string) workforce.Employee {
-	v := reflect.ValueOf(&e).Elem()
-	t := v.Type()
-	for i := 0; i < t.NumField(); i++ {
-		f := v.Field(i)
-		if f.Kind() == reflect.String && f.CanSet() && !employeeKeep[t.Field(i).Name] {
-			f.SetString("")
-		}
-	}
-	e.Code, e.Name = pseudo, "Erased employee "+pseudo
-	return e
+	return dpdp.AnonymizeEmployee(e, pseudo)
 }
 
 // POST /admin/dpdp/erase {employee_code, dataset_id?, confirm}
@@ -332,7 +294,7 @@ func (s *Server) handleDPDPErase(w http.ResponseWriter, r *http.Request, _ param
 	if e != nil {
 		return e
 	}
-	if strings.TrimSpace(req.Confirm) != "ERASE "+code {
+	if strings.TrimSpace(req.Confirm) != dpdp.ErasureConfirmation(code) {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "confirmation_required", Msg: "type ERASE " + code + " to confirm",
 			Extra: map[string]any{"fields": map[string]string{"confirm": "Type ERASE " + code + " to confirm."}}}
 	}
@@ -351,7 +313,7 @@ func (s *Server) handleDPDPErase(w http.ResponseWriter, r *http.Request, _ param
 		return errf(http.StatusNotFound, "employee_not_found", "no stored record has this employee code")
 	}
 	ref := dpdpSubjectRef(a.Org.ID, code)
-	pseudo := "ERASED-" + strings.TrimPrefix(ref, "dsr_")
+	pseudo := dpdp.Pseudonym(ref)
 	masters, rows := 0, 0
 	ids := []string{}
 	for _, d := range sets {

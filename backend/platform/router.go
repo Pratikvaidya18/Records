@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"runtime/debug"
 	"strings"
+
+	"interim-registers/internal/identity"
 )
 
 // params holds the {name} path segments of a matched route.
@@ -116,7 +118,7 @@ const apiPrefix = "/api/v2"
 
 // HSTSHeaderValue is the Strict-Transport-Security policy sent on every
 // response: the /api/v2 router and the HTML/SPA shell (backend/server.go) share it.
-const HSTSHeaderValue = "max-age=31536000; includeSubDomains"
+const HSTSHeaderValue = identity.HSTSHeaderValue
 
 func (rt *router) replyErr(w http.ResponseWriter, r *http.Request, a *authCtx, e *apiError) {
 	logHiddenCause(r, a, e)

@@ -26,15 +26,13 @@ package platform
 // Config.LoginRateMax / Config.LoginRateWindow, default 100 per 5 minutes.
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"net"
 	"net/http"
 	"os"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
+
+	"interim-registers/internal/identity"
 )
 
 const (
@@ -45,50 +43,22 @@ const (
 
 // ---------- sliding-window rate limit ----------
 
-type rateWindow struct {
-	mu    sync.Mutex
-	hits  map[string][]time.Time
-	max   int
-	win   time.Duration
-	clock func() time.Time
-}
+// rateWindow is the platform's handle on the sliding-window limiter that
+// lives in the identity module (backend/internal/identity).
+type rateWindow struct{ w *identity.RateWindow }
 
 func newRateWindow(max int, win time.Duration, clock func() time.Time) *rateWindow {
-	return &rateWindow{hits: map[string][]time.Time{}, max: max, win: win, clock: clock}
+	return &rateWindow{w: identity.NewRateWindow(max, win, clock)}
 }
 
 // allow records an attempt for key and reports whether it is within the
 // limit; when it is not, retry is how long until the oldest attempt in the
 // window drops out. A refused attempt is not counted.
 func (w *rateWindow) allow(key string) (ok bool, retry time.Duration) {
-	if w == nil || w.max <= 0 || w.win <= 0 {
+	if w == nil {
 		return true, 0
 	}
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	now := w.clock()
-	cut := now.Add(-w.win)
-	for k, ts := range w.hits { // forget idle keys
-		if len(ts) > 0 && !ts[len(ts)-1].After(cut) {
-			delete(w.hits, k)
-		}
-	}
-	ts := w.hits[key]
-	i := 0
-	for i < len(ts) && !ts[i].After(cut) {
-		i++
-	}
-	ts = ts[i:]
-	if len(ts) >= w.max {
-		w.hits[key] = ts
-		d := ts[0].Add(w.win).Sub(now)
-		if d < time.Second {
-			d = time.Second
-		}
-		return false, d
-	}
-	w.hits[key] = append(ts, now)
-	return true, 0
+	return w.w.Allow(key)
 }
 
 // loginRateConfig resolves the sliding-window limit: Config first, then
@@ -101,25 +71,7 @@ func loginRateConfig(cfg Config, getenv func(string) string) (int, time.Duration
 		}
 		return cfg.LoginRateMax, win
 	}
-	v := strings.ToLower(strings.TrimSpace(getenv("RECORDS_LOGIN_RATE_LIMIT")))
-	switch v {
-	case "":
-		return defaultLoginRateMax, defaultLoginRateWindow
-	case "off", "0", "false", "none":
-		return 0, defaultLoginRateWindow
-	}
-	n, w, ok := strings.Cut(v, "/")
-	max, err := strconv.Atoi(strings.TrimSpace(n))
-	if err != nil || max < 0 {
-		return defaultLoginRateMax, defaultLoginRateWindow
-	}
-	win := defaultLoginRateWindow
-	if ok {
-		if d, err := time.ParseDuration(strings.TrimSpace(w)); err == nil && d > 0 {
-			win = d
-		}
-	}
-	return max, win
+	return identity.ParseRateLimit(getenv("RECORDS_LOGIN_RATE_LIMIT"), defaultLoginRateMax, defaultLoginRateWindow)
 }
 
 func (s *Server) loginRate() *rateWindow {
@@ -199,53 +151,10 @@ func (s *Server) forgetSeenOf(userID string) {
 }
 
 // deviceSummary reduces a user agent to "<browser> on <system>".
-func deviceSummary(ua string) string {
-	ua = strings.ToLower(ua)
-	if strings.TrimSpace(ua) == "" {
-		return "Unknown device"
-	}
-	browser := "Other browser"
-	switch {
-	case strings.Contains(ua, "edg/"):
-		browser = "Edge"
-	case strings.Contains(ua, "opr/") || strings.Contains(ua, "opera"):
-		browser = "Opera"
-	case strings.Contains(ua, "firefox/"):
-		browser = "Firefox"
-	case strings.Contains(ua, "chrome/") || strings.Contains(ua, "crios/"):
-		browser = "Chrome"
-	case strings.Contains(ua, "safari/"):
-		browser = "Safari"
-	case strings.Contains(ua, "curl/") || strings.Contains(ua, "python") || strings.Contains(ua, "go-http-client") || strings.Contains(ua, "playwright") || strings.Contains(ua, "headless"):
-		browser = "Script or automated client"
-	}
-	osName := "unknown system"
-	switch {
-	case strings.Contains(ua, "android"):
-		osName = "Android"
-	case strings.Contains(ua, "iphone") || strings.Contains(ua, "ipad"):
-		osName = "iOS"
-	case strings.Contains(ua, "windows"):
-		osName = "Windows"
-	case strings.Contains(ua, "mac os") || strings.Contains(ua, "macintosh"):
-		osName = "macOS"
-	case strings.Contains(ua, "linux"):
-		osName = "Linux"
-	}
-	return browser + " on " + osName
-}
+func deviceSummary(ua string) string { return identity.DeviceSummary(ua) }
 
 // maskIP keeps the network part only: IPv4 /24, IPv6 /48.
-func maskIP(ip string) string {
-	p := net.ParseIP(strings.TrimSpace(ip))
-	if p == nil {
-		return ""
-	}
-	if v4 := p.To4(); v4 != nil {
-		return strconv.Itoa(int(v4[0])) + "." + strconv.Itoa(int(v4[1])) + "." + strconv.Itoa(int(v4[2])) + ".x"
-	}
-	return p.Mask(net.CIDRMask(48, 128)).String() + "/48"
-}
+func maskIP(ip string) string { return identity.MaskIP(ip) }
 
 func (s *Server) sessionMetaFrom(r *http.Request) (device, ipPrefix string) {
 	if r == nil {
@@ -255,10 +164,7 @@ func (s *Server) sessionMetaFrom(r *http.Request) (device, ipPrefix string) {
 }
 
 // sessionRef is the opaque public name of a session.
-func sessionRef(hash string) string {
-	h := sha256.Sum256([]byte("records-session-ref:" + hash))
-	return "ses_" + hex.EncodeToString(h[:8])
-}
+func sessionRef(hash string) string { return identity.SessionRef(hash) }
 
 type sessionView struct {
 	ID        string    `json:"id"`
