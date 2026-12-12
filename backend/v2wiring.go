@@ -96,6 +96,10 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if rz, ok := platform.RazorpayConfigFromEnv(getenv); ok {
 		srv.SetPaymentProvider(platform.NewRazorpay(rz))
 	}
+	// MySpace SMERA/LLM assistant (myspace_llm.go), only when RECORDS_LLM_API_URL
+	// and RECORDS_LLM_API_KEY are set. Organisations still opt in from MySpace
+	// settings; the URL, key and model are never stored or returned.
+	platform.RegisterLLMProviderFromEnv(getenv)
 	seed, err := seedDemo(getenv)
 	if err != nil {
 		srv.Close()

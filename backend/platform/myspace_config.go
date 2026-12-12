@@ -16,8 +16,10 @@ package platform
 //
 // Assistant engine: AssistantProvider is the hook for a future SMERA/LLM
 // provider. Every request is built from one organisation's own config and
-// packs only, so a provider never sees another tenant's data. Today only the
-// RuleBasedProvider is registered; no external AI service is called.
+// packs only, so a provider never sees another tenant's data. The
+// RuleBasedProvider is always available; the HybridLLMProvider
+// (myspace_llm.go) is registered only when the server's RECORDS_LLM_*
+// environment is set, and is used only by organisations that opt in.
 
 import (
 	"context"
@@ -143,7 +145,7 @@ var builtinPacks = []MySpacePack{
 		QuickPrompts: []string{"How do I use this portal?", "What documents do I need?"},
 		KnowledgeEntries: []KnowledgeEntry{
 			{ID: "gc-myspace", Keywords: []string{"what is myspace", "about myspace", "myspace assistant"}, Title: "What MySpace does",
-				Answer:       "MySpace is your guided assistant. It answers from your own workspace data and from the packs your organisation has switched on. It is rule-based: no AI service is connected, and nothing is submitted from here.",
+				Answer:       "MySpace is your guided assistant. It answers from your own workspace data and from the packs your organisation has switched on. By default it is rule-based. If your organisation switches on the hybrid assistant, open questions the rules cannot match may be answered by an AI model that sees only your active packs and your organisation's own answers, never your employee or wage data. Nothing is submitted from here.",
 				Links:        []KnowledgeLink{{Label: "Help", Href: "/records/help"}},
 				CountryScope: "GLOBAL"},
 			{ID: "gc-packs", Keywords: []string{"myspace settings", "myspace packs", "country pack", "country packs", "change country", "jurisdiction"}, Title: "Country and domain packs",
@@ -301,6 +303,9 @@ type MySpaceEffective struct {
 	Intents         []string            `json:"intents"`
 	CanEdit         bool                `json:"can_edit"`
 	Limits          map[string]int      `json:"limits"`
+	// LLMAvailable says whether the server has an LLM provider configured
+	// (RECORDS_LLM_*). Only this boolean is exposed: never the URL, model or key.
+	LLMAvailable bool `json:"llm_available"`
 }
 
 // resolveMySpace merges the enabled packs and the organisation's custom
@@ -357,6 +362,7 @@ func resolveMySpace(cfg MySpaceConfig) MySpaceEffective {
 		eff.Knowledge = append(eff.Knowledge, k)
 	}
 	eff.Engine, eff.ProviderStatus = engineStatus(cfg)
+	eff.LLMAvailable = LLMAvailable()
 	return eff
 }
 
@@ -389,6 +395,12 @@ type AssistantResponse struct {
 	Matched     []string `json:"matched"`
 	Score       int      `json:"score"`
 	Provider    string   `json:"provider"`
+	// LLM answers only: the cited knowledge ids of the same organisation,
+	// links taken from those entries, and whether the model found the answer
+	// in the active packs.
+	Sources  []string        `json:"sources,omitempty"`
+	Links    []KnowledgeLink `json:"links,omitempty"`
+	Grounded *bool           `json:"grounded,omitempty"`
 }
 
 // AssistantProvider answers a MySpace question. Implementations must use only
@@ -524,22 +536,6 @@ func (RuleBasedProvider) Resolve(ctx context.Context, req AssistantRequest) (Ass
 		out.Intent, out.Matched, out.Score = aliasIntent, aliasMatched, aliasScore
 	}
 	return out, nil
-}
-
-// assistantFor picks the provider for an organisation's config: the
-// configured provider when enabled and registered, else the rule-based one
-// when fallback is allowed (always for rule_based mode).
-func assistantFor(cfg MySpaceConfig) (AssistantProvider, bool) {
-	if cfg.AssistantMode == assistantModeRules || !cfg.ProviderEnabled || cfg.ProviderName == "" {
-		return RuleBasedProvider{}, true
-	}
-	if p := lookupProvider(cfg.ProviderName); p != nil {
-		return p, true
-	}
-	if cfg.FallbackToRules {
-		return RuleBasedProvider{}, true
-	}
-	return nil, false
 }
 
 // ---------- validation ----------
@@ -897,9 +893,20 @@ func (s *Server) handlePutMySpaceConfig(w http.ResponseWriter, r *http.Request, 
 
 var errMySpaceInvalid = errors.New("myspace: invalid config")
 
-// POST /myspace/resolve (workspace.read, computes only): runs the caller's
-// organisation's assistant provider on one question. The browser assistant
-// resolves locally today; this is the server hook a SMERA/LLM provider uses.
+// POST /myspace/resolve (workspace.read, computes only): answers one
+// question with the caller's organisation's assistant engine.
+//
+//   - rule_based (or no provider enabled): RuleBasedProvider only; no external
+//     call is ever made.
+//   - hybrid: the deterministic rules first; a match (an intent alias or a
+//     knowledge keyword) is returned as is. Only an unmatched, open-ended
+//     question goes to the configured provider.
+//   - llm_provider: the configured provider answers directly.
+//
+// When the provider is not connected, times out or fails, the answer comes
+// from the rules (provider "rule_based_fallback") if the organisation allows
+// fallback, else 503. The request carries only this organisation's packs and
+// knowledge; the question text is never logged.
 func (s *Server) handleMySpaceResolve(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	var in struct {
 		Text string `json:"text"`
@@ -913,24 +920,60 @@ func (s *Server) handleMySpaceResolve(w http.ResponseWriter, r *http.Request, _ 
 	}
 	cfg := s.mySpaceConfigFor(a.Org.ID)
 	eff := resolveMySpace(cfg)
-	p, ok := assistantFor(cfg)
-	if !ok {
-		return errf(http.StatusServiceUnavailable, "provider_unavailable", "the configured assistant provider is not connected and fallback to rules is off")
-	}
 	req := AssistantRequest{OrgID: a.Org.ID, UserID: a.User.ID, Text: in.Text, Country: cfg.DefaultCountry, Locale: cfg.DefaultLocale,
 		Config: cfg, Packs: eff.Packs, Knowledge: eff.Knowledge, IntentAliases: eff.IntentAliases}
-	res, err := p.Resolve(r.Context(), req)
-	if err != nil && cfg.FallbackToRules && p.Name() != "rules" {
-		res, err = RuleBasedProvider{}.Resolve(r.Context(), req)
-	}
+	res, err := resolveWithMode(r.Context(), cfg, req)
 	if err != nil {
-		return errf(http.StatusServiceUnavailable, "provider_unavailable", "the assistant could not answer")
+		return errf(http.StatusServiceUnavailable, "provider_unavailable", "the configured assistant provider is not available and fallback to rules is off")
 	}
 	if res.Matched == nil {
 		res.Matched = []string{}
 	}
 	writeJSON(w, http.StatusOK, res)
 	return nil
+}
+
+// resolveWithMode applies the organisation's assistant mode (see
+// handleMySpaceResolve). It returns ErrProviderUnavailable only when the
+// provider cannot answer and fallback to rules is off.
+func resolveWithMode(ctx context.Context, cfg MySpaceConfig, req AssistantRequest) (AssistantResponse, error) {
+	rules := RuleBasedProvider{}
+	if cfg.AssistantMode == assistantModeRules || !cfg.ProviderEnabled || cfg.ProviderName == "" {
+		return rules.Resolve(ctx, req)
+	}
+	if cfg.AssistantMode == assistantModeHybrid {
+		rr, err := rules.Resolve(ctx, req)
+		if err != nil {
+			return AssistantResponse{}, err
+		}
+		if rr.Intent != "unknown" && rr.Score > 0 {
+			return rr, nil // a deterministic match: no external call
+		}
+	}
+	fallback := func() (AssistantResponse, error) {
+		if !cfg.FallbackToRules {
+			return AssistantResponse{}, ErrProviderUnavailable
+		}
+		// the provider's own deadline may have expired; the rules need only the request
+		rr, err := rules.Resolve(context.WithoutCancel(ctx), req)
+		if err != nil {
+			return AssistantResponse{}, err
+		}
+		rr.Provider = ProviderRuleFallback
+		return rr, nil
+	}
+	p := lookupProvider(cfg.ProviderName)
+	if p == nil {
+		return fallback()
+	}
+	res, err := p.Resolve(ctx, req)
+	if err != nil {
+		return fallback()
+	}
+	if res.Provider == "" {
+		res.Provider = p.Name()
+	}
+	return res, nil
 }
 
 func (s *Server) registerMySpaceConfigRoutes(rt *router) {
