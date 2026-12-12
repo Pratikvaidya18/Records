@@ -412,6 +412,7 @@ func govCloneEntry(e workforce.FormatEntry) workforce.FormatEntry {
 	e.Inspections = append([]string(nil), e.Inspections...)
 	e.Notes = append([]string(nil), e.Notes...)
 	e.HeaderRows = append([]int(nil), e.HeaderRows...)
+	e.Canvas = e.Canvas.Clone()
 	if e.Columns == nil {
 		e.Columns = []workforce.Column{}
 	}
@@ -486,16 +487,31 @@ func (s *Server) handleGovImportLayout(w http.ResponseWriter, r *http.Request, _
 	defer f.Close()
 	data, err := io.ReadAll(io.LimitReader(f, govMaxImportBytes+1))
 	if err != nil || len(data) > govMaxImportBytes {
-		return errf(http.StatusRequestEntityTooLarge, "too_large", "workbook exceeds %d bytes", govMaxImportBytes)
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", govMaxImportBytes)
 	}
-	if !strings.HasSuffix(strings.ToLower(fh.Filename), ".xlsx") {
-		return errf(http.StatusUnprocessableEntity, "invalid_file", "upload the owner's register as an .xlsx workbook")
+	kind, err := govImportFileType(fh.Filename, data)
+	if err != nil {
+		return errf(http.StatusUnprocessableEntity, "invalid_file", "%v", err)
 	}
 	form := map[string]string{}
 	for _, k := range []string{"sheet", "heading_row", "group_row", "title", "scope", "target_org_id"} {
 		form[k] = r.FormValue(k)
 	}
-	return s.govImportXLSX(w, a, data, fh.Filename, form)
+	if kind == "xlsx" {
+		return s.govImportXLSX(w, a, data, fh.Filename, form)
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	book, err := govReadImportBook(ctx, kind, data)
+	if err != nil {
+		return errf(http.StatusUnprocessableEntity, "invalid_file", "%v", err)
+	}
+	// One table in a Word or HTML file needs no choice: the draft is made
+	// straight away. A PDF always shows its rows so the heading row is confirmed.
+	if form["sheet"] == "" && len(book.Order) == 1 && kind != "pdf" {
+		form["sheet"] = book.Order[0]
+	}
+	return s.govImportBook(w, a, book, kind, data, fh.Filename, form)
 }
 
 // govImportXLSX lists a workbook's sheets (form["sheet"] empty) or creates a
@@ -506,6 +522,12 @@ func (s *Server) govImportXLSX(w http.ResponseWriter, a *authCtx, data []byte, f
 	if err != nil {
 		return errf(http.StatusUnprocessableEntity, "invalid_file", "%v", err)
 	}
+	return s.govImportBook(w, a, book, "xlsx", data, fileName, form)
+}
+
+// govImportBook lists the sheets (tables) of an imported file or creates a
+// layout draft from one of them. kind is xlsx | docx | html | pdf.
+func (s *Server) govImportBook(w http.ResponseWriter, a *authCtx, book *xlsxBook, kind string, data []byte, fileName string, form map[string]string) *apiError {
 	sheet := form["sheet"]
 	if sheet == "" {
 		var sheets []map[string]any
@@ -522,7 +544,11 @@ func (s *Server) govImportXLSX(w http.ResponseWriter, a *authCtx, data []byte, f
 			}
 			sheets = append(sheets, map[string]any{"name": name, "rows": len(rows), "heading_row": hr, "preview": preview})
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"file_name": fileName, "sha256": sha256Hex(data), "sheets": sheets})
+		out := map[string]any{"file_name": fileName, "sha256": sha256Hex(data), "sheets": sheets}
+		if kind != "xlsx" {
+			out["file_type"] = kind
+		}
+		writeJSON(w, http.StatusOK, out)
 		return nil
 	}
 	rows, ok := book.Sheets[sheet]
@@ -584,7 +610,14 @@ func (s *Server) govImportXLSX(w http.ResponseWriter, a *authCtx, data []byte, f
 	if len(entry.Columns) == 0 {
 		return errf(http.StatusUnprocessableEntity, "no_headings", "row %d of %s has no headings", hr, sheet)
 	}
-	l, e := s.govNewLayout(a, entry, GovLayoutOrigin{Kind: "import", FileName: truncate(fileName, 120), FileSHA256: sha256Hex(data), Sheet: sheet}, nil,
+	origin := GovLayoutOrigin{Kind: "import", FileName: truncate(fileName, 120), FileSHA256: sha256Hex(data), Sheet: sheet}
+	if kind != "xlsx" {
+		origin.FileType = kind
+		if entry.Title == "Imported register: "+sheet {
+			entry.Title = "Imported register: " + strings.TrimSuffix(truncate(fileName, 80), filepath.Ext(fileName))
+		}
+	}
+	l, e := s.govNewLayout(a, entry, origin, nil,
 		form["scope"], form["target_org_id"])
 	if e != nil {
 		return e
@@ -763,6 +796,7 @@ func govCheckDraftSafety(d *GovLayoutDraft) []govIssue {
 			out = append(out, govNewIssue("error", "invalid_binding", fmt.Sprintf("header_fields[%d]", i), fmt.Sprintf("Header %q: %q is not a field. Choose one from the list.", h.Label, truncate(h.Binding, 80))))
 		}
 	}
+	out = append(out, govCanvasSafety(e.Canvas)...)
 	for _, t := range d.Tests {
 		if len(t.Expect) > govMaxLayoutExpect {
 			out = append(out, govNewIssue("error", "too_large", "tests", fmt.Sprintf("A test case may check at most %d cells.", govMaxLayoutExpect)))
@@ -1036,6 +1070,7 @@ func govBuildEntry(l GovLayout, status string) workforce.FormatEntry {
 	for i := range e.Columns {
 		e.Columns[i].Col, e.Columns[i].Cell = 0, ""
 	}
+	govApplyCanvasOrder(&e)
 	return e
 }
 
@@ -1248,6 +1283,7 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			}
 		}
 	}
+	out = append(out, govCanvasIssues(e)...)
 	return out
 }
 

@@ -465,6 +465,10 @@ type FormatEntry struct {
 	// locked) or "statutory_locked". Only a System Administrator or Vertical
 	// Head may change a locked format or its lock (platform/editor_access.go).
 	Lock string `json:"lock,omitempty"`
+
+	// Canvas is the Register Editor's optional free-form positioning
+	// (canvas.go); nil keeps the automatic layout.
+	Canvas *Canvas `json:"canvas,omitempty"`
 }
 
 type FormatSource struct {

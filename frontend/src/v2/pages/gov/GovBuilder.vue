@@ -10,6 +10,8 @@
 import {computed, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import FieldPicker from '../../components/gov/FieldPicker.vue';
+import GovCanvasEditor from '../../components/gov/GovCanvasEditor.vue';
+import {autoLayout, orderColumns, relayColumns, syncColumns} from '../../components/gov/canvasModel.js';
 import {api, ApiError, newIdempotencyKey} from '../../api.js';
 import {route, navigate, setQuery} from '../../router.js';
 import {can} from '../../nav.js';
@@ -35,7 +37,7 @@ const layouts = ref([]);
 const loading = ref(true);
 const error = ref(null);
 const notice = ref('');
-const start = reactive({mode: '', kind: 'register', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false, paste: '', headings: [], readNote: ''});
+const start = reactive({mode: '', kind: 'register', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false, paste: '', headings: [], readNote: '', fileType: ''});
 
 async function loadRefs() {
   const [f, t] = await Promise.all([g('/fields'), g('/test-datasets')]);
@@ -67,13 +69,17 @@ async function importSheets() {
     const fd = new FormData(); fd.append('file', start.file);
     if (start.sheet) { fd.append('sheet', start.sheet); fd.append('heading_row', String(start.heading || '')); if (start.group) fd.append('group_row', String(start.group)); if (start.title) fd.append('title', start.title); }
     const r = await api('/gov/layouts/import', {method: 'POST', form: fd});
-    if (r.sheets) { start.sheets = r.sheets; start.sheet = r.sheets[0]?.name || ''; start.heading = r.sheets[0]?.heading_row || 1; }
+    if (r.sheets) { start.sheets = r.sheets; start.fileType = r.file_type || 'xlsx'; start.sheet = r.sheets[0]?.name || ''; start.heading = r.sheets[0]?.heading_row || 1; }
     else open(r.id, 'bind');
   } catch (e) { error.value = e; } finally { start.busy = false; }
 }
 watch(() => start.sheet, n => { const s = start.sheets?.find(x => x.name === n); if (s) start.heading = s.heading_row || 1; });
 watch(() => start.paste, text => { start.headings = headingsFromText(text); start.readNote = ''; });
 
+const IMPORT_ACCEPT = '.xlsx,.docx,.pdf,.html,.htm,application/pdf,text/html,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const IMPORT_RE = /\.(xlsx|docx|pdf|html?)$/i;
+const FILE_WORD = {xlsx: 'Sheet', docx: 'Table', html: 'Table', pdf: 'Table'};
+function pickImportFile(e) { const f = e.target.files[0]; start.sheets = null; start.readNote = ''; if (f && !IMPORT_RE.test(f.name)) { start.file = null; start.readNote = f.name.toLowerCase().endsWith('.doc') ? 'Old Word .doc files are not read. Save the document as .docx.' : 'Choose an .xlsx, .docx, .pdf, .html or .htm file.'; return; } start.file = f || null; }
 function headingsFromHtml(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const row = doc.querySelector('table tr');
@@ -91,17 +97,13 @@ async function onReadFile(event) {
   start.headings = []; start.readNote = '';
   if (!file) return;
   const name = file.name.toLowerCase();
-  if (name.endsWith('.pdf')) {
-    start.readNote = 'A PDF is not read. Paste the headings, one per line, or save the table as an Excel workbook.';
+  if (name.endsWith('.doc')) {
+    start.readNote = 'Old Word .doc files are not read. Save the document as .docx and upload it with “Import an owner file”.';
     return;
   }
-  if (name.endsWith('.doc') || name.endsWith('.docx')) {
-    start.readNote = 'Word is not read yet. Paste the headings, one per line, or save the table as an Excel workbook.';
-    return;
-  }
-  if (name.endsWith('.xlsx')) {
+  if (IMPORT_RE.test(name)) {
     start.mode = 'import'; start.file = file; start.sheets = null;
-    start.readNote = 'Excel workbooks are read from the column headings. Use the Excel choice if you need to pick the sheet.';
+    start.readNote = 'This file is read on the server: choose “Read the file” to pick the table and the heading row.';
     return;
   }
   const text = await file.text();
@@ -143,6 +145,7 @@ function setLayout(l) {
   L.value = l; applying = true;
   draft.value = clone(l.draft);
   draft.value.local_labels = draft.value.local_labels || {};
+  editorMode.value = 'structured';
   lastSnap = JSON.stringify(draft.value);
   save.rev = l.revision; save.state = 'saved'; save.conflict = null;
   setTimeout(() => { applying = false; }, 0);
@@ -165,6 +168,7 @@ function doUndo() { snapshot(); if (!undo.value.length) return; redo.value.push(
 function doRedo() { if (!redo.value.length) return; undo.value.push(lastSnap); restoreSnap(redo.value.pop()); }
 async function autosave(force) {
   if (!L.value || !write.value || save.conflict) return;
+  syncFromCanvas();
   snapshot();
   if (!force && save.state === 'saved') return;
   save.state = 'saving';
@@ -227,6 +231,29 @@ function move(i, d) { const a = draft.value.entry.columns; const j = i + d; if (
 function renumber() { draft.value.entry.columns.forEach((c, i) => { c.number = String(i + 1); }); }
 const dragFrom = ref(-1);
 function onDrop(i) { const a = draft.value.entry.columns; if (dragFrom.value < 0 || dragFrom.value === i) return; const [x] = a.splice(dragFrom.value, 1); a.splice(i, 0, x); dragFrom.value = -1; }
+// ---------- visual canvas (free-form positions) ----------
+const editorMode = ref('structured');
+function ensureCanvas() {
+  const e = draft.value.entry;
+  if (!e.canvas || !Array.isArray(e.canvas.blocks) || !e.canvas.blocks.length) e.canvas = autoLayout(e, {orientation: draft.value.page?.orientation || 'landscape'});
+  e.canvas.enabled = true;
+  syncColumns(e.canvas, e.columns);
+  relayColumns(e.canvas, e.columns);
+}
+// syncFromCanvas puts the structured columns in the order drawn on the canvas.
+function syncFromCanvas() {
+  const e = draft.value?.entry;
+  if (!e?.canvas?.enabled) return;
+  syncColumns(e.canvas, e.columns);
+  const ordered = orderColumns(e.columns, e.canvas);
+  if (ordered.map(c => c.key).join('|') !== e.columns.map(c => c.key).join('|')) e.columns.splice(0, e.columns.length, ...ordered);
+}
+function setEditorMode(m) {
+  if (!draft.value || m === editorMode.value) return;
+  if (m === 'canvas') ensureCanvas(); else syncFromCanvas();
+  editorMode.value = m;
+}
+function disableCanvas() { if (draft.value?.entry.canvas) draft.value.entry.canvas.enabled = false; editorMode.value = 'structured'; notice.value = 'Visual canvas positions are switched off; the register uses the automatic layout. The positions are kept if you turn it back on.'; }
 const groupsList = computed(() => [...new Set(cols.value.map(c => c.group).filter(Boolean))]);
 
 // ---------- binding ----------
@@ -391,8 +418,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
           </select></label>
         <div class="gb-start-grid">
           <button type="button" class="gb-choice" :class="{on: start.mode === 'copy'}" @click="start.mode = 'copy'"><strong>Start from an existing format</strong><span>Copy a format from the library. Its printed headings are legal text and stay flagged if you change them.</span></button>
-          <button type="button" class="gb-choice" :class="{on: start.mode === 'import'}" @click="start.mode = 'import'"><strong>Import an owner XLSX sheet</strong><span>Read the column headings from the company's own register. Suggested fields must be confirmed.</span></button>
-          <button type="button" class="gb-choice" :class="{on: start.mode === 'read'}" @click="start.mode = 'read'"><strong>Paste headings, or read an HTML table</strong><span>One heading per line, or the first row of an HTML table. A PDF or a Word file is not read.</span></button>
+          <button type="button" class="gb-choice" :class="{on: start.mode === 'import'}" @click="start.mode = 'import'"><strong>Import an owner file</strong><span>Excel (.xlsx), Word (.docx), PDF or HTML: the column headings are read from the company's own register. Suggested fields must be confirmed.</span></button>
+          <button type="button" class="gb-choice" :class="{on: start.mode === 'read'}" @click="start.mode = 'read'"><strong>Paste headings</strong><span>One heading per line, or paste an HTML table. Files (.xlsx, .docx, .pdf, .html) are read with “Import an owner file”.</span></button>
           <button type="button" class="gb-choice" :class="{on: start.mode === 'blank'}" @click="start.mode = 'blank'"><strong>Start blank</strong><span>Begin with an empty layout and add columns from ready-made blocks.</span></button>
         </div>
         <div v-if="start.mode" class="gb-start-form">
@@ -406,20 +433,22 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
             <button type="button" class="r-btn r-primary" :disabled="!start.picked || start.busy" @click="createFrom('copy')">Create draft from this format</button>
           </template>
           <template v-else-if="start.mode === 'import'">
-            <label class="r-field"><span>Owner workbook (.xlsx)</span><input type="file" accept=".xlsx" aria-label="Owner workbook" @change="start.file = $event.target.files[0]; start.sheets = null" /></label>
+            <label class="r-field"><span>Owner register file (.xlsx, .docx, .pdf, .html or .htm, up to 5 MB)</span><input type="file" :accept="IMPORT_ACCEPT" aria-label="Owner register file" data-testid="gb-import-file" @change="pickImportFile" /></label>
+            <p class="r-xs r-muted">Excel: pick the sheet and heading row. Word and HTML: each table is listed (one table makes the draft straight away); scripts and links in HTML are ignored. PDF: the text is read in layout order, so check the heading row below. A scanned PDF has no text to read.</p>
+            <p v-if="start.readNote" class="r-alert r-warn" role="status">{{ start.readNote }}</p>
             <div v-if="start.sheets" class="gb-sheets">
-              <label class="r-field"><span>Sheet</span><select v-model="start.sheet" aria-label="Sheet"><option v-for="s in start.sheets" :key="s.name" :value="s.name">{{ s.name }} ({{ s.rows }} rows)</option></select></label>
+              <label class="r-field"><span>{{ FILE_WORD[start.fileType] || 'Sheet' }}</span><select v-model="start.sheet" :aria-label="FILE_WORD[start.fileType] || 'Sheet'"><option v-for="s in start.sheets" :key="s.name" :value="s.name">{{ s.name }} ({{ s.rows }} rows)</option></select></label>
               <label class="r-field"><span>Row with the column headings</span><input v-model.number="start.heading" type="number" min="1" aria-label="Heading row" /></label>
               <label class="r-field"><span>Row with group headings (optional)</span><input v-model.number="start.group" type="number" min="0" aria-label="Group row" /></label>
               <div class="r-table-wrap" tabindex="0" role="region" aria-label="Sheet preview"><table class="r-table gb-sheet"><tbody>
                 <tr v-for="(row, i) in start.sheets.find(s => s.name === start.sheet)?.preview || []" :key="i" :class="{hl: i + 1 === start.heading}"><th scope="row">{{ i + 1 }}</th><td v-for="(c, j) in row" :key="j">{{ c }}</td></tr>
               </tbody></table></div>
             </div>
-            <button type="button" class="r-btn r-primary" :disabled="!start.file || start.busy" @click="importSheets">{{ start.sheets ? 'Create draft from this sheet' : 'Read the workbook' }}</button>
+            <button type="button" class="r-btn r-primary" :disabled="!start.file || start.busy" @click="importSheets">{{ start.sheets ? 'Create draft from this ' + (FILE_WORD[start.fileType] || 'Sheet').toLowerCase() : 'Read the file' }}</button>
           </template>
           <template v-else-if="start.mode === 'read'">
             <p class="r-small r-muted">Paste one heading per line, or paste an HTML table. Choosing a second language later adds a heading you type. It does not translate English into a regional language, or the other way.</p>
-            <label class="r-field"><span>HTML file, or paste below</span><input type="file" accept=".html,.htm,.pdf,.doc,.docx,.xlsx,text/html" aria-label="Register source file" @change="onReadFile" /></label>
+            <label class="r-field"><span>A file, or paste below</span><input type="file" accept=".html,.htm,.pdf,.doc,.docx,.xlsx,text/html" aria-label="Register source file" @change="onReadFile" /></label>
             <label class="r-field"><span>Headings</span><textarea v-model="start.paste" rows="6" aria-label="Headings, one per line" placeholder="Serial number&#10;Name of the employee&#10;Wage period"></textarea></label>
             <p v-if="start.readNote" class="r-alert r-warn" role="status">{{ start.readNote }}</p>
             <p v-if="start.headings.length" class="r-small">{{ start.headings.length }} headings: {{ start.headings.join(' · ') }}</p>
@@ -478,7 +507,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
             <section v-if="step === 'start'" class="r-card" aria-labelledby="s-start">
               <h2 id="s-start">1. How this layout started</h2>
               <p v-if="L.origin.kind === 'copy'">Copied from the library format <strong>{{ L.origin.format_id }}</strong>. Its headings are the prescribed legal text: if you change one, validation flags it as a statutory modification for the checker.</p>
-              <p v-else-if="L.origin.kind === 'import'">Imported from <strong>{{ L.origin.file_name }}</strong>, sheet <strong>{{ L.origin.sheet }}</strong> (sha256 {{ L.origin.file_sha256?.slice(0, 12) }}…). Suggested fields are marked until you confirm them.</p>
+              <p v-else-if="L.origin.kind === 'import'">Imported from <strong>{{ L.origin.file_name }}</strong>{{ L.origin.file_type ? ' (' + L.origin.file_type.toUpperCase() + ')' : '' }}, {{ L.origin.file_type ? 'table' : 'sheet' }} <strong>{{ L.origin.sheet }}</strong> (sha256 {{ L.origin.file_sha256?.slice(0, 12) }}…). Suggested fields are marked until you confirm them.</p>
               <p v-else>Started blank. Add columns from the ready-made blocks in step 3.</p>
               <p class="r-small r-muted">Library id once published: <code>{{ L.format_id }}</code>. Created by {{ L.created_by_name }} on {{ fmtDate(L.created_at) }}.</p>
             </section>
@@ -529,6 +558,17 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
             <!-- 3 columns -->
             <section v-if="step === 'columns'" class="r-card" aria-labelledby="s-cols">
               <h2 id="s-cols">3. Sections and columns</h2>
+              <div class="r-row gb-modes" role="group" aria-label="Editor mode">
+                <button type="button" class="r-btn r-sm" :class="{'r-primary': editorMode === 'structured'}" :aria-pressed="editorMode === 'structured'" data-testid="mode-structured" @click="setEditorMode('structured')">Structured editor</button>
+                <button type="button" class="r-btn r-sm" :class="{'r-primary': editorMode === 'canvas'}" :aria-pressed="editorMode === 'canvas'" data-testid="mode-canvas" @click="setEditorMode('canvas')">Visual canvas</button>
+                <span v-if="draft.entry.canvas?.enabled" class="r-badge r-info">Custom positions on</span>
+                <button v-if="draft.entry.canvas?.enabled && write" type="button" class="r-btn r-sm r-ghost" @click="disableCanvas">Use automatic layout</button>
+              </div>
+              <template v-if="editorMode === 'canvas' && draft.entry.canvas">
+                <p class="r-small r-muted">Drag the header blocks and columns where they should print, resize them from their edges, and preview. Columns print left to right in the order drawn; text never shrinks or is cut off — a block grows to fit its text.</p>
+                <GovCanvasEditor :canvas="draft.entry.canvas" :entry="draft.entry" :disabled="!write" />
+              </template>
+              <template v-else>
               <p class="r-small r-muted">Add whole blocks of columns, then arrange them. Drag a row, or use the arrow buttons. Columns with the same group print under one shared heading.</p>
               <div class="gb-blocks">
                 <div v-for="b in ref_.blocks" :key="b.id" class="gb-block">
@@ -561,6 +601,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                   </tbody>
                 </table>
               </div>
+              </template>
               <div class="r-section-sm gb-i18n" data-testid="gb-print-language">
                 <h3>Print language</h3>
                 <label class="r-field"><span>Print this register in</span>
