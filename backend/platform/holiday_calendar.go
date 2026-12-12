@@ -637,7 +637,7 @@ func weekdayOf(iso string) string {
 }
 
 // holidayCalendarFor is the calendar a location's notices use for a year,
-// resolved per location (staging F-02, 11 Dec 2026):
+// resolved per location:
 //
 //  1. the tenant's configured entries that reach this location (its own
 //     establishment entries, its client's, its state's and global ones,
@@ -857,7 +857,7 @@ func normaliseHoliday(in holidayInput, dateErr string, refs *holidayRefs) (Holid
 // context: choosing a client narrows a.LocationIDs to that client's
 // locations for every signed-in person (applyWorkContext), which made an
 // administrator or vertical head "location-scoped" and refused their
-// client-scope entries with 403 out_of_scope (staging F-01, 11 Dec 2026).
+// client-scope entries with 403 out_of_scope.
 //
 //   - A person whose role is location-scoped (location user) manages only
 //     establishment entries of their own locations.
@@ -874,8 +874,7 @@ func (s *Server) mayManageHoliday(a *authCtx, e HolidayEntry) bool {
 	return true
 }
 
-// holidayReader returns the read test for one caller (staging F-01, Marvel/DC
-// run of 12 Dec 2026). Global and state entries are the organisation's own
+// holidayReader returns the read test for one caller. Global and state entries are the organisation's own
 // and are read by everyone with holiday_calendar.read. An establishment entry
 // is read only for a location in the caller's scope. A client entry is read
 // only when the caller may work on that client (entityAllowed): a consultant

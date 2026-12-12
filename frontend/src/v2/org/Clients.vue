@@ -23,7 +23,7 @@ const adding = ref(false), errs = ref([]);
 const f = reactive({name: '', code: '', legal_form: 'private_limited', state: '', start_date: '', end_date: '', services: ['registers'], scope: ''});
 const scopeFile = ref(null);
 // The chosen month goes with the list, so each client's pack, mapping and
-// checks are that month's (period_status; staging spot-check t39).
+// checks are that month's (period_status).
 async function load() {
   loading.value = !d.value; error.value = null;
   const period = portfolioPeriod(wctx.context.period || '');
