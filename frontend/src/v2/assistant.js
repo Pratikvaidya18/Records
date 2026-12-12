@@ -7,6 +7,12 @@
 //
 // Pure module: no API, no Vue, no DOM, so it is unit-tested directly
 // (tests/v2-assistant.test.js). chat.js turns a parse into real API calls.
+//
+// Beyond India: the organisation's MySpace packs (myspace-packs.js, loaded
+// from GET /myspace/config) add intent aliases, switch intents off, and add
+// knowledge answers. With the default packs (global-core + in-labour) the
+// parse is exactly the India behaviour above.
+import {aliasTermsFor, intentDisabled, packState, ORG_PACK} from './myspace-packs.js';
 
 // ---------------------------------------------------------------------------
 // The rule table
@@ -330,14 +336,40 @@ function matchList(tokens, list, key) {
   return out;
 }
 
+/** Weight of one pack alias (a configured synonym for a canonical intent). */
+export const ALIAS_WEIGHT = 6;
+/** Weight of one knowledge keyword phrase. */
+export const KNOWLEDGE_WEIGHT = 6;
+
 function scoreIntents(tokens) {
   const scores = {};
   for (const it of LEXICON.intents) {
     let s = 0;
     for (const [term, w] of Object.entries(it.terms)) if (findPhrase(tokens, words(term)) >= 0) s += w;
-    scores[it.id] = s;
+    for (const term of aliasTermsFor(it.id)) if (findPhrase(tokens, words(normalise(term))) >= 0) s += ALIAS_WEIGHT;
+    scores[it.id] = intentDisabled(it.id) ? 0 : s;
   }
   return scores;
+}
+
+/**
+ * The best knowledge entry from the active packs and the organisation's own
+ * entries for these tokens, or null. Org entries win ties, then entries for
+ * the organisation's default country.
+ */
+export function matchKnowledge(tokens) {
+  const st = packState();
+  if (intentDisabled('knowledge')) return null;
+  let best = null;
+  for (const k of st.knowledge) {
+    const matched = (k.keywords || []).filter(kw => { const ph = words(normalise(kw)); return ph.length && findPhrase(tokens, ph) >= 0; });
+    if (!matched.length) continue;
+    let score = matched.length * KNOWLEDGE_WEIGHT;
+    if (k.pack_id === ORG_PACK) score += 2;
+    if (k.country_scope && k.country_scope === st.config.default_country) score += 1;
+    if (!best || score > best.score) best = {entry: k, score, matched};
+  }
+  return best;
 }
 
 /**
@@ -372,6 +404,14 @@ export function parse(text, ctx = {}) {
 
   // A bare inspection or register request ("sept ka PF pack", "muster roll for Pune") is preparation.
   if (intent === 'unknown' && (inspection || registers.length) && (period || loc.ids.length)) intent = 'prepare';
+  // Pack knowledge fills gaps: when nothing else matched, or when the only
+  // match is a generic explainer with no rules-library topic or date (which
+  // would just ask "which rule?"). The organisation's own entries may also
+  // override a weaker built-in intent.
+  const knowledge = matchKnowledge(all);
+  const bareExplain = intent === 'explain' && !topic && !date;
+  const useKnowledge = knowledge && (intent === 'unknown' || bareExplain || (knowledge.entry.pack_id === ORG_PACK && knowledge.score > best));
+  if (useKnowledge) intent = 'knowledge';
   // "what changed on 17 Sep" with no topic is still an explainer
   if (intent === 'explain' && !topic && !date && !period) intent = 'explain';
 
@@ -380,6 +420,7 @@ export function parse(text, ctx = {}) {
     locationIds: loc.ids, allLocations: loc.all, places: loc.matched,
     zones, inspection, acts, registers, topic,
   };
+  if (useKnowledge) entities.knowledgeId = knowledge.entry.id;
   return {text: String(text || ''), norm, tokens, intent, scores, entities, understood: understoodChips(intent, entities)};
 }
 

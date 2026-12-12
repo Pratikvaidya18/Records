@@ -10,6 +10,7 @@ import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, 
 import {JOURNEYS, MANUALS, guideIdFor, manualIdFor, seesAllManuals} from './help/library.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
 import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
+import {applyPackConfig, packState, indiaEnabled, extraPrompts, packById, shortName, ORG_PACK} from './myspace-packs.js';
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
 export const LEGAL_LINE = 'This explains the values Records uses; it is not legal advice. Legal certification remains with your compliance reviewer.';
@@ -128,6 +129,7 @@ export async function respond(p) {
 }
 
 const HANDLERS = {
+  knowledge: p => knowledgeAnswer(p),
   summary: () => summary(),
   returns: (p, e) => returnsAnswer(e),
   return: p => singleReturn(p.ref),
@@ -462,6 +464,20 @@ function portalMenu() {
   };
 }
 
+// ---- knowledge (MySpace packs and the organisation's own Q&A) ----
+const STARTER_LINE = 'General guidance from a configurable starter pack, not legal advice. Confirm with current official guidance.';
+function knowledgeAnswer(p) {
+  const id = p.entities?.knowledgeId || p.ref?.knowledgeId;
+  const k = packState().knowledge.find(x => x.id === id);
+  if (!k) return fallback();
+  const pack = k.pack_id === ORG_PACK ? null : packById(k.pack_id);
+  const menu = k.pack_id === ORG_PACK ? 'Your organisation' : shortName(pack) || 'MySpace pack';
+  const links = (k.links || []).filter(l => l && l.label && /^(\/(?!\/)|https:\/\/)/.test(l.href || '')).slice(0, 5).map(l => ({label: clip(l.label, 80), href: l.href}));
+  const card = {type: 'guide', title: clip(k.title, 120), menu, steps: [], knowledge: true, knowledgeId: k.id, packId: k.pack_id, country: k.country_scope || 'GLOBAL', links};
+  if (pack?.starter) card.note = STARTER_LINE;
+  return {text: clip(k.answer, 2000), card};
+}
+
 function fallback() {
   return {text: 'I can answer from your workspace, and I can explain the portal. I did not recognise that request. Here is what I can do:', card: {type: 'fallback', chips: suggestions()}};
 }
@@ -472,14 +488,39 @@ export function suggestions() {
   const out = [];
   if (can('return.read')) out.push("What's due this month?");
   if (can('validation.run') && latest) out.push(`Check my data for ${periodText(latest)}`);
-  if (can('applicability.read') && latest) out.push(`Prepare labour inspection registers for ${periodText(latest)}`);
+  const india = indiaEnabled(); // India-only chips need the in-labour pack (on by default)
+  if (can('applicability.read') && latest && india) out.push(`Prepare labour inspection registers for ${periodText(latest)}`);
   if (can('output.read')) out.push("What's missing?");
-  out.push('What is the PF wage ceiling?');
+  if (india) out.push('What is the PF wage ceiling?');
   if (can('source.read')) out.push('Upload new data');
   out.push('How do I use this portal?');
   out.push('What documents do I need?');
   if (can('service.request')) out.push('Request help from Karma');
-  return out;
+  // The organisation's own prompts first, the knowledge packs' after the
+  // first three built-in chips. With the default packs nothing is added.
+  const {custom, pack} = extraPrompts();
+  if (!custom.length && !pack.length) return out;
+  const merged = [...custom, ...out.slice(0, 3), ...pack, ...out.slice(3)];
+  return merged.filter((x, i) => merged.indexOf(x) === i);
+}
+
+// ---------------------------------------------------------------------------
+// MySpace configuration (GET/PUT /myspace/config)
+// ---------------------------------------------------------------------------
+/** Load the organisation's packs. Any failure keeps the built-in defaults (the India behaviour). */
+export async function loadMySpaceConfig() {
+  try {
+    const r = await api('/myspace/config');
+    applyPackConfig(r);
+  } catch { /* offline, older server, or not mocked: built-in defaults */ }
+  return packState();
+}
+/** Save settings (organisation administrators only; the server enforces organization.manage). */
+export async function saveMySpaceConfig(body) {
+  if (!can('organization.manage')) throw Object.assign(new Error(`Your role (${roleName()}) cannot change MySpace settings: the server requires organization.manage.`), {status: 403});
+  const r = await api('/myspace/config', {method: 'PUT', body});
+  applyPackConfig(r);
+  return packState();
 }
 
 // ---------------------------------------------------------------------------
