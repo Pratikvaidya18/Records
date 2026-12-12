@@ -178,7 +178,7 @@ export const JOURNEYS = [
     menu: 'Account · Billing',
     screens: ['ADM03'],
     who: 'Whoever may see the account. Only an administrator can change a plan.',
-    what: 'The plan decides which checks and which register packs you can run. Checkout on this staging site is a test. It does not take a real payment. A wider validation pack, if you add one, is priced on its own and is described in the advisory as covered or not covered.',
+    what: 'The plan decides which checks and which register packs you can run. Checkout on this site is a test. It does not take a real payment. A wider validation pack, if you add one, is priced on its own and is described in the advisory as covered or not covered.',
     steps: [
       {screen: 'Plan', see: 'The pack you are on, and what it includes.', do: 'Read the list of checks. Do not assume a higher pack is included.'},
       {screen: 'Checkout', see: 'A test purchase.', do: 'Use it only to see the steps. A real collection account is not charged from this screen today.'},
