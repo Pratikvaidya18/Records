@@ -8,7 +8,8 @@ import SupportBanner from './admin/SupportBanner.vue'; // phase 2 E
 import NotificationBell from './admin/NotificationBell.vue'; // phase 2 E
 import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
 import PortfolioMonth from './PortfolioMonth.vue';
-import {wctx, installClientHeaderGuard} from '../workContext.js';
+import {wctx, installClientHeaderGuard, saveContext} from '../workContext.js';
+import {snapWorkspacePeriod, pinnedPeriod} from '../consultantDesk.js';
 import {markCurrentClient} from '../portfolioCurrent.js';
 import {ORG_PARENT} from '../org/routes.js';
 import {route, navigate} from '../router.js';
@@ -51,6 +52,22 @@ const onKey = e => {
   if (open.value) { open.value = false; document.querySelector('.r-app-menu')?.focus(); }
 };
 const portfolio = computed(() => route.name === 'CON01' && route.path === '/records/workspace/clients');
+// A saved month that has no payroll (September 2026 over a September 2025
+// file) moves to the latest month that does, unless the person pinned it.
+let snapKey = '';
+watch(() => [wctx.loaded, wctx.requiresClient, wctx.context.entity_id, wctx.context.period, (wctx.periods || []).join('|'), wctx.switching], () => {
+  if (!wctx.loaded || !wctx.requiresClient || !wctx.context.entity_id || wctx.switching) return;
+  const next = snapWorkspacePeriod(wctx.context.period, wctx.periods, pinnedPeriod());
+  if (!next) return;
+  const key = `${wctx.context.entity_id}|${next}`;
+  if (snapKey === key) return;
+  snapKey = key;
+  saveContext({
+    entity_id: wctx.context.entity_id,
+    location_ids: wctx.context.location_ids || [],
+    period: next,
+  }, `Opening ${periodLabel(next)}, the latest month with payroll…`).catch(() => { snapKey = ''; });
+});
 function paintCurrent() {
   if (!portfolio.value) return;
   markCurrentClient(document.getElementById('r-main'));

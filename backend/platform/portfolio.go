@@ -19,6 +19,7 @@ import (
 
 func (s *Server) registerPortfolioRoutes() {
 	rt := s.router
+	s.registerConsultantDeskRoutes() // before /clients/{id}; consultant_desk.go
 	rt.addCap("GET", "/clients", "client.read", s.handleListClients)
 	rt.addCap("POST", "/clients", "client.manage", s.handleCreateClient)
 	rt.addCap("GET", "/clients/{id}", "client.read", s.handleGetClient)

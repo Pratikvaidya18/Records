@@ -20,6 +20,7 @@ const view = computed(() => assess(props.facts || live.value, props.screen));
   <section v-if="view" class="r-card r-journey-next" data-test="journey-next" aria-labelledby="journey-next-h">
     <p class="r-eyebrow">Next</p>
     <h2 id="journey-next-h">{{ view.action }}</h2>
+    <p v-if="view.periodText && view.periodText !== 'no month chosen'" class="r-small" data-test="journey-month"><strong>Month: {{ view.periodText }}</strong></p>
     <p data-test="journey-why">{{ view.why }}</p>
     <p class="r-small r-muted" data-test="journey-where">{{ view.where }}</p>
     <p v-if="view.here" class="r-small">Do it on this page.</p>

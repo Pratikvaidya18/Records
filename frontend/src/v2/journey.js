@@ -53,6 +53,25 @@ const FILTER_KEY = 'records.journey.filters';
 export const portfolioMonth = ref('');
 export const portfolioMonthActive = ref(false);
 export const portfolioMonthTouched = ref(false);
+// Wage months found on the clients currently listed. The portfolio uses
+// these to open on the latest month that has payroll, not a saved month
+// from another year.
+export const portfolioDataMonths = ref([]);
+
+const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "September 2025" for a YYYY-MM, or "" when it is not a month. */
+export function fullPeriod(p) {
+  const m = /^(\d{4})-(\d{2})$/.exec(p || '');
+  if (!m) return '';
+  const name = FULL_MONTHS[Number(m[2]) - 1];
+  return name ? `${name} ${m[1]}` : '';
+}
+
+/** Latest YYYY-MM in the list, or "". */
+export function latestDataMonth(periods) {
+  return [...(periods || [])].filter(p => /^\d{4}-\d{2}$/.test(p)).sort().at(-1) || '';
+}
 
 export function setPortfolioMonth(period) {
   portfolioMonth.value = period || '';
@@ -64,6 +83,7 @@ export function resetPortfolioMonth() {
   portfolioMonth.value = '';
   portfolioMonthActive.value = false;
   portfolioMonthTouched.value = false;
+  portfolioDataMonths.value = [];
 }
 
 /** The month a portfolio row is judged for: the filter, when it is open. */
@@ -145,6 +165,32 @@ function step(stage, action, why, href, chaser, screens) {
   return {stage, action, why, href, chaser, screens: screens || [SCREEN_FOR[stage]]};
 }
 
+function mappingGaps(m) {
+  const columns = (m.missing || 0) + (m.open || 0) + (m.locationGaps || 0) + (m.conflicts || 0);
+  return columns || (m.pendingFiles || 0);
+}
+
+function mappingAction(m) {
+  const n = mappingGaps(m);
+  if (n > 0) return `Fix ${n} mapping gap${n === 1 ? '' : 's'}`;
+  return 'Finish the column map';
+}
+
+function uploadAction(period) {
+  const month = fullPeriod(period);
+  return month ? `Upload ${month} payroll` : 'Upload payroll';
+}
+
+// A produced pack still needs a person to approve it. Absent means this
+// build did not say, so the next action stays the download.
+function approvalWait(bundle) {
+  const state = bundle?.reviewState || '';
+  if (!bundle || !['done', 'partial'].includes(bundle.status) || !state) return '';
+  if (['preview', 'changes_requested', 'rejected'].includes(state)) return 'send';
+  if (state === 'submitted') return 'wait';
+  return '';
+}
+
 /**
  * facts.locationCount null means the location list has not loaded.
  * facts.datasets null is handled by the caller (workspaceFacts) as unknown.
@@ -192,7 +238,7 @@ export function assess(facts, screen) {
       why = 'The columns are decided. Convert the file to a dataset before the checks can use it.';
       missing = 'convert the file to a dataset';
     }
-    primary = step('mapping', 'Finish the column map', why, PATHS.mapping,
+    primary = step('mapping', mappingAction(m), why, PATHS.mapping,
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
   } else if ((!f.dataset && !f.bundle) || monthMissing(f)) {
     // A chosen month that is not in the data waits for that month's file,
@@ -202,7 +248,7 @@ export function assess(facts, screen) {
     const why = !f.dataset
       ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
       : `Payroll and attendance for ${p.period} are not in the dataset. Upload that month before mapping or checks.`;
-    primary = step('awaiting_data', 'Upload the file', why, href,
+    primary = step('awaiting_data', uploadAction(f.period), why, href,
       reminder('data', f, 'data', 'upload payroll and attendance', href, 'Upload the file'));
   } else if (f.bundle && (f.bundle.status === 'queued' || f.bundle.status === 'running')) {
     const href = bundleHref(f);
@@ -233,14 +279,26 @@ export function assess(facts, screen) {
         : 'The checks are done and no register pack has been produced for this month.',
       href,
       reminder('produce', f, 'work', 'produce the registers', href, 'Produce the registers'));
+  } else if (approvalWait(f.bundle) === 'send') {
+    const href = bundleHref(f).replace(/\/preview$/, '/approval');
+    primary = step('registers_ready', 'Send for approval',
+      'The registers are produced and have not been sent for approval. The approver decides on this exact pack.',
+      href,
+      reminder('approval', f, 'work', 'send the registers for approval', href, 'Send for approval'));
+  } else if (approvalWait(f.bundle) === 'wait') {
+    const href = bundleHref(f).replace(/\/preview$/, '/approval');
+    primary = step('registers_ready', 'Wait for approval',
+      'The registers were sent for approval and the decision is still open.',
+      href,
+      reminder('approval', f, 'work', 'wait for the approval', href, 'Open the approval'));
   } else if (f.bundle && (f.bundle.status === 'done' || f.bundle.status === 'partial') && !f.bundle.downloaded) {
     const href = bundleHref(f);
-    primary = step('registers_ready', 'Download the registers',
+    primary = step('registers_ready', 'Download registers',
       f.bundle.status === 'partial'
         ? 'Some registers were produced and the pack has not been downloaded. The ones that failed are listed on the pack.'
         : 'The registers are ready and have not been downloaded.',
       href,
-      reminder('download', f, 'work', 'download the registers', href, 'Download the registers'));
+      reminder('download', f, 'work', 'download the registers', href, 'Download registers'));
   } else if (f.bundle?.downloaded && (f.bundle.missing || 0) > 0 && !(f.validation && f.validation.reviewed)) {
     const n = f.bundle.missing;
     const href = withQuery(PATHS.validation, f);
@@ -269,6 +327,8 @@ export function assess(facts, screen) {
     href: primary.href,
     here: Boolean(screen) && primary.screens.includes(screen),
     where: `${p.client} · ${p.location} · ${p.period}`,
+    period: f.period || '',
+    periodText: p.period,
     who: primary.chaser?.who || actor(f, 'work'),
     chasers,
   };
@@ -303,7 +363,7 @@ export function factsFromPortfolioRow(row, period) {
   let mapping = null;
   if (m && m.status === 'incomplete') {
     const pendingFile = (m.pending_files || 0) > (m.drafts || 0);
-    mapping = {pendingFile, pendingConvert: !pendingFile};
+    mapping = {pendingFile, pendingConvert: !pendingFile, pendingFiles: m.pending_files || 0};
   } else {
     const rowMapping = row?.mapping || stats.mapping || null;
     mapping = rowMapping && typeof rowMapping === 'object' ? rowMapping : null;
@@ -321,6 +381,7 @@ export function factsFromPortfolioRow(row, period) {
       id: b.id, status: b.status, downloaded: Boolean(b.downloaded),
       missing,
       periodFrom: b.period_from || '', periodTo: b.period_to || '',
+      reviewState: b.review_state || row?.desk?.review_state || '',
     } : null,
     needsClient: false,
     preparerName: row?.engagement?.preparer?.name || '',

@@ -208,6 +208,9 @@ type orgRepository interface {
 	PutEngagement(e Engagement, ch EntityChange, expectVersion int) error
 	ListHandoffs(orgID string) ([]Handoff, error)
 	PutHandoff(h Handoff) error
+	// Consultant chasers are an outbox. Nothing is delivered (consultant_desk.go).
+	ListConsultantChasers(orgID string) ([]ConsultantChaser, error)
+	PutConsultantChaser(c ConsultantChaser) error
 
 	ListContracts(orgID string) ([]Contract, error)
 	Contract(orgID, id string) (Contract, error)
@@ -234,13 +237,14 @@ type orgRepository interface {
 }
 
 type orgState struct {
-	Entities    map[string]Entity         `json:"entities"`
-	History     map[string][]EntityChange `json:"entity_history"` // key entity id
-	Engagements map[string]Engagement     `json:"engagements"`    // key entity id
-	Handoffs    map[string]Handoff        `json:"handoffs"`
-	Contracts   map[string]Contract       `json:"contracts"`
-	Assignments map[string]Assignment     `json:"assignments"`
-	Contexts    map[string]WorkContext    `json:"contexts"` // key user id|org id
+	Entities    map[string]Entity           `json:"entities"`
+	History     map[string][]EntityChange   `json:"entity_history"` // key entity id
+	Engagements map[string]Engagement       `json:"engagements"`    // key entity id
+	Handoffs    map[string]Handoff          `json:"handoffs"`
+	Chasers     map[string]ConsultantChaser `json:"consultant_chasers,omitempty"`
+	Contracts   map[string]Contract         `json:"contracts"`
+	Assignments map[string]Assignment       `json:"assignments"`
+	Contexts    map[string]WorkContext      `json:"contexts"` // key user id|org id
 	// onboarding (owner sitemap CL-COMP-03, CL-PROF, CL-POL, CL-LOC, CL-TEN)
 	Docs        map[string]EntityDoc       `json:"entity_docs"`       // key entity id|kind
 	LocProfiles map[string]LocationProfile `json:"location_profiles"` // key location id
@@ -267,6 +271,9 @@ func (o *orgState) init() {
 	}
 	if o.Handoffs == nil {
 		o.Handoffs = map[string]Handoff{}
+	}
+	if o.Chasers == nil {
+		o.Chasers = map[string]ConsultantChaser{}
 	}
 	if o.Contracts == nil {
 		o.Contracts = map[string]Contract{}

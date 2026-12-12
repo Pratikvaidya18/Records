@@ -4,9 +4,10 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, apiCalls} from '../src/v2/testing/harness.js';
 import {resetContext} from '../src/v2/workContext.js';
-import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters, clearJourneyFilters, resetPortfolioMonth, setPortfolioMonth} from '../src/v2/journey.js';
+import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters, clearJourneyFilters, resetPortfolioMonth, setPortfolioMonth, fullPeriod, latestDataMonth} from '../src/v2/journey.js';
+import {pinPeriod} from '../src/v2/consultantDesk.js';
 
-afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); resetContext(); clearJourneyFilters(); resetPortfolioMonth(); });
+afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); resetContext(); clearJourneyFilters(); resetPortfolioMonth(); pinPeriod(''); });
 
 const desk = {workspace: 'consultant', roleLabel: 'Consultant preparer'};
 function facts(over = {}) {
@@ -79,7 +80,7 @@ test('stage moves from onboarding to done, and each chaser names who, what, clie
 
   v = assess(facts({validation: {ran: true, blocking: 0, reviewed: true}, bundle: {id: 'bdl_syn', status: 'done', downloaded: false, missing: 4}}));
   expect(v.stage).toBe('registers_ready');
-  expect(v.action).toBe('Download the registers');
+  expect(v.action).toBe('Download registers');
   expect(v.href).toBe('/records/workspace/runs/bdl_syn/preview');
   expect(v.chasers.map(c => c.id)).toEqual(['download', 'missing']);
   expect(v.chasers[1].text).toContain('4 missing facts');
@@ -140,7 +141,7 @@ test('a pack from another month does not decide this month, and an unfinished ma
   expect(sep.stage).toBe('registers_ready');
   const oct = assess(factsFromPortfolioRow(packed, '2026-10'));
   expect(oct.stage).toBe('awaiting_data');
-  expect(oct.action).toBe('Upload the file');
+  expect(oct.action).toBe('Upload October 2026 payroll');
   expect(oct.why).toContain('Oct 2026');
   expect(oct.chasers[0].text).toContain('Oct 2026');
 
@@ -159,6 +160,23 @@ test('a pack from another month does not decide this month, and an unfinished ma
   expect(row.stage).toBe('mapping');
   expect(row.action).toBe('Finish the column map');
   expect(row.href).toBe('/records/workspace/runs/new/mapping');
+});
+
+test('the next action names the month, the mapping gaps, and an approval when the pack says it is still in preview', () => {
+  const upload = assess(facts({period: '2025-09', dataset: null, bundle: null}));
+  expect(upload.action).toBe('Upload September 2025 payroll');
+  expect(upload.href).toContain('period=2025-09');
+  expect(fullPeriod('2025-09')).toBe('September 2025');
+  expect(latestDataMonth(['2026-09', '2025-09'])).toBe('2026-09');
+
+  const gaps = assess(facts({mapping: {missing: 2, open: 1}}));
+  expect(gaps.action).toBe('Fix 3 mapping gaps');
+  expect(gaps.why).toContain('2 required fields');
+
+  const approve = assess(facts({validation: {ran: true, blocking: 0, reviewed: true}, bundle: {id: 'bdl_syn', status: 'done', downloaded: false, reviewState: 'preview'}}));
+  expect(approve.action).toBe('Send for approval');
+  expect(approve.href).toBe('/records/workspace/runs/bdl_syn/approval');
+  expect(approve.why).toMatch(/not been sent for approval/);
 });
 
 test('the portfolio month filter overrides the passed period', () => {

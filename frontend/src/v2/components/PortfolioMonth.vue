@@ -6,7 +6,7 @@
 import {computed, onMounted, onUnmounted, watch} from 'vue';
 import {wctx} from '../workContext.js';
 import {periodLabel, monthOf} from '../constants.js';
-import {portfolioMonth, portfolioMonthActive, portfolioMonthTouched, setPortfolioMonth} from '../journey.js';
+import {portfolioMonth, portfolioMonthActive, portfolioMonthTouched, portfolioDataMonths, setPortfolioMonth, latestDataMonth} from '../journey.js';
 
 const monthRe = /^\d{4}-\d{2}$/;
 
@@ -21,12 +21,21 @@ const options = computed(() => {
 
 function pickDefault() {
   if (portfolioMonthTouched.value || !wctx.loaded) return;
-  const latest = [...(wctx.periods || [])].filter(p => monthRe.test(p)).sort().at(-1);
-  const next = wctx.context.period || latest || monthOf();
+  // A saved workspace month (often September 2026) must not hide the latest
+  // month that actually has payroll (often September 2025).
+  const next = latestDataMonth(portfolioDataMonths.value)
+    || latestDataMonth(wctx.periods)
+    || (monthRe.test(wctx.context.period || '') ? wctx.context.period : '')
+    || monthOf();
   if (portfolioMonth.value !== next) portfolioMonth.value = next;
 }
 
-watch([() => wctx.loaded, () => wctx.context.period, () => (wctx.periods || []).join('|')], pickDefault, {immediate: true});
+watch([
+  () => wctx.loaded,
+  () => wctx.context.period,
+  () => (wctx.periods || []).join('|'),
+  () => (portfolioDataMonths.value || []).join('|'),
+], pickDefault, {immediate: true});
 onMounted(() => { portfolioMonthActive.value = true; pickDefault(); });
 onUnmounted(() => { portfolioMonthActive.value = false; });
 </script>
@@ -39,7 +48,7 @@ onUnmounted(() => { portfolioMonthActive.value = false; });
         <option v-for="p in options" :key="p" :value="p">{{ periodLabel(p) }}</option>
       </select>
     </label>
-    <p class="r-xs r-muted">Stages, next actions and reminders on this page are for this month.</p>
+    <p class="r-xs r-muted" data-test="portfolio-month-note">Stages, next actions and reminders on this page are for <strong>{{ periodLabel(portfolioMonth) }}</strong>.</p>
   </div>
 </template>
 
