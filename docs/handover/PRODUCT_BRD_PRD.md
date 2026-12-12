@@ -189,4 +189,123 @@ Every validation rule carries a legal reference. 291 rules across free, basic, p
 
 ### Abstracts
 
-Thirty notices and abstracts to be displayed at the workplace are in backend/abstracts/catalogue.v1.json. Central: Code on Wages, Factories, CLRA, Payment of Wages, Minimum Wages, Maternity Benefit, Gratuity, Bonus, Equal Remuneration, OSH Code. State: Shops and Establishments abstracts for Karnataka, Maharashtra, Tamil Nadu, Delhi, Gujarat, Haryana, Uttar Pradesh, West Bengal, Telangana, Andhra Pradesh, Kerala, Punjab and Rajasthan. Not a filing. Confirm the current form with the state before display.
+Thirty notices and abstracts to be displayed at the workplace are in backend/abstracts/catalogue.v1.json. *(December 2026: see "Notices and abstracts" and "Abstracts catalogue" in the As-Built Application Status section below.)* Central: Code on Wages, Factories, CLRA, Payment of Wages, Minimum Wages, Maternity Benefit, Gratuity, Bonus, Equal Remuneration, OSH Code. State: Shops and Establishments abstracts for Karnataka, Maharashtra, Tamil Nadu, Delhi, Gujarat, Haryana, Uttar Pradesh, West Bengal, Telangana, Andhra Pradesh, Kerala, Punjab and Rajasthan. Not a filing. Confirm the current form with the state before display.
+
+## As-Built Application Status — December 2026 (v1.0 Handover)
+
+This section records what the application does at the v1.0 handover. The October baseline and the
+November additions above are kept unchanged as the requirements record. Where a figure above has
+been superseded, a cross-reference below points to the current figure. Counts below are taken from
+the catalogues and tests in this repository. Outputs remain prepared drafts: they are not legally
+certified, and Records does not file returns.
+
+### Registers, returns, notices and abstracts
+
+| Area | As built |
+|---|---|
+| Format library | 713 formats: 432 catalogue formats (`backend/library/catalogue.v2.json`) and 281 Karma pack formats (`backend/library/catalogue.karma.v1.json`). The November note above gives "1,411 registers"; the current format library holds the 713 formats stated here. |
+| Pan-India coverage | `TestPanIndiaLabourCodeCoverage` (`backend/compliance/state_drafts_panindia_test.go`) checks that a shop and a factory in each of the 36 states and union territories get Code on Wages, Code on Social Security and OSH Code registers for December 2026: the state final sheet where in force, otherwise the Central Code format. |
+| Maharashtra, Karnataka, Tamil Nadu state sheets | 18 Karma pack state sheets (Maharashtra 10, Karnataka 4, Tamil Nadu 4) rebuilt from the Gazette text. `TestStateKarmaSheetsRenderFilled` checks that each renders with the establishment details, no placeholder headings and the employees' names and codes where the form records employees. State draft sheets print only when `include_state_drafts` is chosen and are watermarked as draft reference copies. |
+| Regimes | Old-law formats apply up to 20 November 2025. Labour Code formats apply once a state's rules are in force, with the Central format otherwise. Shops & Establishments, Professional Tax and Labour Welfare Fund formats continue. |
+| Returns | Returns calendar with due-date rules, and prepared upload files for EPF (ECR), ESIC, Professional Tax and Labour Welfare Fund (`backend/returnsout`, `backend/compliance/returns_due_rules*.go`). Filing is recorded by the user. |
+| Notices and abstracts | The notices pack holds 39 notices and abstracts in 89 language versions (`backend/notices/notices_test.go`), including Kannada (Karnataka Form P), Gujarati (Gujarat Form K) and Telugu (Telangana Form XXIV) weekly-holiday notices. Output is DOCX, with PDF through LibreOffice, using bundled Noto Indic fonts. The holiday table uses the organisation's holiday calendar, which can be entered by hand or imported from Excel or .ics. |
+| Abstracts catalogue | `backend/abstracts/catalogue.v1.json` still holds the 30 abstracts listed in the November note above. The wider set of notices and abstracts, including regional-language versions, is in the notices pack described in the row above. |
+
+### Data intake, mapping and validation
+
+- **Intake and mapping.** The Records workbook or a client's own spreadsheet is uploaded. Column
+  synonyms and the company's saved template match columns first, the user confirms the rest, and the
+  confirmed map is saved as that company's template. A leave register can be turned into a muster.
+- **Daily wages.** A client setting converts a daily rate, or amounts paid each day, into the monthly
+  figure without replacing a month already supplied.
+- **Validation packs.** Checks run in starter, basic, premium and platinum packs. The rules catalogue
+  holds 291 rules (`backend/compliance/rules/catalogue.v1.json`), and each rule carries a legal
+  reference.
+- **Blocking errors and advisories.** Identity and formatting problems are advisories and do not stop a
+  register. A statutory failure stops that register unless the preparer chooses to print anyway, and
+  that choice is recorded.
+- **Advisory report.** Labelled "Advisory, not legal advice". It prints the act and section for each
+  theme and a severity-weighted score (critical 4, error 2, warning 1), described as a reading of the
+  findings, not a compliance percentage.
+- **Missing information.** Missing-information requests are raised, answered and tracked
+  (`backend/platform/info_requests.go`).
+- **Blank values.** A blank value stays blank and is never printed as zero.
+
+### Review, approval and delivery
+
+- Approvals follow maker–checker: a person cannot approve their own request or an output they
+  prepared.
+- **Download approval gate.** On by default. A register pack, return file or notices pack is released
+  only after a different person approves that exact version; until then the download is refused as
+  awaiting approval (`backend/platform/approvals.go`). A regenerated output is a new version and needs
+  its own approval. An organisation can switch the gate off.
+- Spreadsheet requests need approval by a different person.
+- Delivery uses the download centre, ZIP bundles by location, zone, Act, inspection type or period,
+  and secure delivery links with receipts. The evidence repository keeps sources, outputs and
+  approval records for later inspection.
+
+### Advanced Register Editor
+
+- One editor (`/records/workspace/builder`, `frontend/src/v2/pages/gov/GovBuilder.vue`,
+  `backend/editor`) replaces the retired layout builder and register layouts pages.
+- **Start.** From a library format, a blank layout, pasted headings or an HTML table, or an imported
+  owner file. Import reads column headings from `.xlsx`, `.docx`, `.pdf`, `.html` and `.htm` files;
+  old `.doc` files must be saved as `.docx` first. Suggested field bindings must be confirmed.
+- **Visual canvas.** `frontend/src/v2/components/gov/GovCanvasEditor.vue` provides a free-form canvas:
+  blocks are dragged to move them and resized from their edges or corners, positions are kept in
+  millimetres, and an optional snap places blocks on a millimetre grid (5 mm by default). Blocks can
+  be moved with the arrow keys and resized with Shift + arrow keys.
+- **Configuration.** Columns, field bindings, calculations from approved operations, scope (one client
+  or every organisation), print language and regional-language headings.
+- **Versions and preview.** Draft history compares a revision with the draft or the published version
+  and can restore a revision as a new one. The live preview renders PNG pages and the full PDF with
+  the statutory renderer from synthetic data.
+- **Publishing.** A different checker approves and a different publisher publishes; a published
+  format can be rolled back. A copy of a statutory format keeps its prescribed headings, and a change
+  to one is flagged as a statutory modification.
+
+### Roles and operating model
+
+Roles and capabilities are enforced on the server. The role groups documented for users are:
+
+| Role group | Roles |
+|---|---|
+| System administrator | `platform_admin` |
+| Karma vertical head | `karma_vertical_head` |
+| Karma service | `karma_manager`, `karma_operator` |
+| Consultant | `consultant_admin`, `consultant_preparer` |
+| Company (client HR) | `company_admin`, `group_admin`, `company_user`, `preparer` |
+| Location user | `location_user` |
+| Reviewer / client approver | `reviewer`, `client_approver` |
+| Contractor | `contractor_admin`, `contractor_preparer` |
+| Auditor | `auditor` |
+
+Compliance authors, checkers and release publishers (`compliance_author`, `compliance_checker`,
+`release_publisher`) maintain rules and formats. Consultants and Karma staff work in one client at a
+time with the active client shown. Location users see only their assigned sites. Karma service staff
+see a client's workspace only while the client has granted time-bound support access. Role journeys
+and the permissions matrix are in [docs/USER_JOURNEYS.md](../USER_JOURNEYS.md).
+
+### Platform capabilities
+
+- **Multi-tenancy.** Each organisation is a tenant. PostgreSQL is the production store; a local
+  developer run without a database URL uses a file store.
+- **Billing and entitlements.** Plans (Starter, which is free, Basic, Premium and Platinum), plan quotes,
+  credits, usage, invoices and GST details (`backend/platform/plans.go`, `admin_pricing.go`,
+  `admin_plan_quote.go`, `admin_credits.go`, `admin_invoices.go`). Online payment is available only
+  when a payment gateway is connected.
+- **DPDP privacy controls.** Retention settings, data export and deletion, session controls and the
+  audit log (`backend/privacy`, `backend/platform/admin_privacy.go`).
+- **MySpace and SMERA.** MySpace is the chat-first workspace. SMERA, the compliance assistant, is
+  rule-based by default; hybrid mode tries the rules first and calls an OpenAI-compatible language
+  model only when one is configured (`RECORDS_LLM_API_URL`).
+- **Help Centre.** The in-app Help Centre holds the end-user workflows, role manuals, SMERA guidance
+  and DPDP guidance (`frontend/src/v2/help/library.js`, `frontend/src/v2/help/menus.js`).
+
+### Known limits at handover
+
+- Some smaller states and union territories have no state-specific Shops & Establishments forms where
+  no source form is available.
+- Some regional abstracts are available in English only.
+- Outgoing mail, a live payment gateway and payroll-product connections depend on server
+  configuration.
