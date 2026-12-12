@@ -553,7 +553,7 @@ func Resolve(src Source, cal *Calendar) Effective {
 	} else if !ok && cal == nil && calYear > 0 {
 		// Own list chosen (or the default) but nothing entered, and no holiday
 		// calendar exists for the year either: the holiday table prints blank,
-		// so the pack report says why (staging F-03, 11 Dec 2026).
+		// so the pack report says why.
 		e.ListSources["holidays"] = "gap: " + CalendarGapText(calYear) + " and no own holiday list entered"
 	}
 	if _, ok := e.Lists["wage_rates"]; !ok && len(src.WageRates) > 0 {

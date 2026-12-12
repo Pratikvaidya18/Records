@@ -11,8 +11,7 @@ import (
 // dataset, months and locations were checked, how many findings block the
 // registers, and whether someone marked those failures reviewed. The
 // findings themselves are not kept; the portfolio only needs to tell
-// "Checks not run" from "Validation issues" for a month (staging
-// spot-check t39, item 2).
+// "Checks not run" from "Validation issues" for a month.
 type ValidationRun struct {
 	ID          string     `json:"id"`
 	OrgID       string     `json:"org_id"`

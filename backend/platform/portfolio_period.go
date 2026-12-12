@@ -2,7 +2,7 @@
 
 package platform
 
-// Staging spot-check t39 (items 1 and 2). The portfolio stage must follow
+// The portfolio stage must follow
 // the month the desk chose, and must mean what the journey screens mean:
 //   - the dataset is the one holding that month for the client;
 //   - the pack, its download and its missing facts are that month's pack;

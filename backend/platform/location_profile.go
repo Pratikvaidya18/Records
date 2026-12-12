@@ -104,7 +104,7 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 	if z, zok := cleanText(in.MWZone, 40); !zok {
 		errs = append(errs, "minimum-wage zone must be plain text")
 	} else {
-		// Staging 9 Dec 2026 ~17:37 IST: a profile save without mw_zone wiped
+		// A profile save without mw_zone wiped
 		// the profile's zone while records.location kept it. The location's
 		// zone is the one registers and checks read; the profile mirrors it.
 		p.MWZone, l.MWZone = keptMWZone(p.MWZone, l.MWZone, z, in.ClearMWZone)

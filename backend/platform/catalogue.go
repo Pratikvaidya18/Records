@@ -206,7 +206,7 @@ func (s *Server) scopeFor(a *authCtx, datasetID string, locationIDs, zones []str
 	// A named dataset that holds records but none at any of the caller's
 	// locations is another client's (or location's) dataset: refused as not
 	// found, like GET /datasets/{id}, instead of being run on the caller's own
-	// client as an empty dataset (staging O-1, Marvel/DC run of 12 Dec 2026).
+	// client as an empty dataset.
 	// A dataset with no records at all stays usable.
 	if !datasetTouchesScope(ds, a.LocationIDs) {
 		return workforce.Dataset{}, nil, errNotFoundAPI

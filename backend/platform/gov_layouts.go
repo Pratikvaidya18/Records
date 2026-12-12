@@ -258,7 +258,7 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	}
 	// An empty kind keeps its default (register for a blank layout, the
 	// source's kind for a copy); a kind that is not one of govKinds is
-	// refused instead of silently becoming "register" (staging, PR #32).
+	// refused instead of silently becoming "register".
 	req.Kind = strings.ToLower(strings.TrimSpace(req.Kind))
 	if req.Kind != "" && !contains(govKinds, req.Kind) {
 		return errf(http.StatusUnprocessableEntity, "invalid_kind", "kind %q must be one of %s", req.Kind, strings.Join(govKinds, ", "))

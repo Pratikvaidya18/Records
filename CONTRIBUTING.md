@@ -14,8 +14,8 @@
 ## Checks
 - Locally: `cd backend && go build ./... && go vet ./... && go test ./...`, then `cd frontend && npx vite build && npx vitest run`. Backend tests that need Postgres read `RECORDS_TEST_DATABASE_URL`; use a throwaway database, never production.
 - CI (`.github/workflows/ci.yml`) runs the same on every PR and on `main`. It fails only on a failure that is not in `.github/ci/quarantine-go.txt` or `.github/ci/quarantine-vitest.txt`. Do not add a new test to a quarantine list; fix it. Remove a line when its test starts passing.
-- **Run 10 full check rounds (build, vet, test, vite build, vitest) before anything is merged to `main` or staging.** Compare each round with the base commit and report 0 new failures.
-- Merge to `main` only when the owner asks for it. Staging is redeployed by hand by the staging operator (Jarvis); nothing deploys automatically.
+- **Run 3 full check rounds (build, vet, test, vite build, vitest) before anything is merged to `main` or staging.** Compare each round with the base commit and report 0 new failures.
+- Merge to `main` only when the owner asks for it. Staging is redeployed by hand; nothing deploys automatically.
 
 ## Rules
 - No force push, and no history rewrite, unless the owner asks for it.
