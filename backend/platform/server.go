@@ -30,6 +30,11 @@ type Config struct {
 	// X-Real-IP / X-Forwarded-For headers name the real client. Loopback is
 	// always trusted. Empty: only loopback (client_ip.go).
 	TrustedProxies []string
+	// LoginRateMax sign-in attempts per client IP within LoginRateWindow
+	// (auth_sessions.go). Both zero: RECORDS_LOGIN_RATE_LIMIT or the
+	// default (100 per 5 minutes). Negative max disables the limit.
+	LoginRateMax    int
+	LoginRateWindow time.Duration
 }
 
 // Server serves the v2 API. Create with NewServer; call Close to stop the
@@ -52,6 +57,7 @@ type Server struct {
 	imports       onboardingImports         // onboarding workbook imports (onboarding_import.go)
 	gov           govHolder                 // phase 2 D: governance runtime (gov.go)
 	security      securityHolder            // session-cookie flags (admin_security_settings.go)
+	sessMeta      sessionMetaHolder         // session list, last seen, sign-in rate window (auth_sessions.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
@@ -131,6 +137,7 @@ func (s *Server) routes() {
 	rt.add("POST", "/auth/register", false, s.handleRegister)
 	rt.add("POST", "/auth/login", false, s.handleLogin)
 	s.registerMFARoutes(rt)
+	s.registerSessionRoutes(rt) // session list and revocation (auth_sessions.go)
 	rt.add("POST", "/auth/forgot-password", false, s.handleForgotPassword)
 	rt.add("POST", "/auth/reset-password", false, s.handleResetPassword)
 	rt.addCap("POST", "/auth/change-password", "workspace.read", s.handleChangePassword)
