@@ -3,6 +3,7 @@
 import {reactive, computed} from 'vue';
 import {api, asList, session} from './api.js';
 import {tierRank, sortPeriods, TERMINAL_BUNDLE} from './constants.js';
+import {clientScopeReady, clientDataBlocked, hasCapability} from './clientScope.js'; // M-03: no calls a role or an unchosen client would refuse
 
 export const store = reactive({
   datasets: null,   // null = not loaded yet
@@ -45,6 +46,14 @@ function resetRun() {
 let listGen = 0; // phase 2 A: bumped by resetStore so a late answer from a previous context is dropped
 export async function refreshDatasets() {
   const g = listGen;
+  const wait = clientScopeReady();
+  if (wait) await wait;
+  if (!hasCapability('source.read') || clientDataBlocked()) {
+    if (g !== listGen) return store.datasets;
+    store.datasets = []; store.datasetsError = '';
+    normaliseRun();
+    return store.datasets;
+  }
   try { const v = asList(await api('/datasets'), 'datasets'); if (g !== listGen) return store.datasets; store.datasets = v; store.datasetsError = ''; }
   catch (e) { store.datasetsError = e.message; if (store.datasets === null) store.datasets = []; throw e; }
   normaliseRun();
@@ -59,6 +68,14 @@ export const locationNames = reactive({});
 export function rememberLocations(list) { for (const l of list || []) if (l?.id) locationNames[l.id] = l.name; }
 export async function refreshLocations() {
   const g = listGen;
+  const wait = clientScopeReady();
+  if (wait) await wait;
+  if (!hasCapability('location.read') || clientDataBlocked()) {
+    if (g !== listGen) return store.locations;
+    Object.assign(store, {locations: [], locationsTotal: 0, locationIds: [], locationFacets: {states: [], zones: [], types: []}, locationsError: ''});
+    normaliseRun();
+    return store.locations;
+  }
   try {
     const v = await api(`/locations?limit=${LOCATION_PAGE}`);
     const page = asList(v, 'locations'), total = Number(v?.total ?? page.length);

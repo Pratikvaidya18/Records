@@ -111,7 +111,7 @@ const (
 // mySpaceIntents are the canonical intents the browser assistant knows
 // (frontend/src/v2/assistant.js LEXICON.intents, plus "knowledge").
 var mySpaceIntents = []string{"unanswered", "approve", "approvals", "missing", "explain", "validate", "prepare", "returns",
-	"upload", "jobs", "repository", "summary", "karma_status", "karma_help", "portal", "runstart", "knowledge"}
+	"upload", "jobs", "repository", "summary", "karma_status", "karma_help", "portal", "runstart", "holiday", "gate", "knowledge"}
 
 var (
 	reCountry  = regexp.MustCompile(`^[A-Z]{2}$`)

@@ -22,6 +22,12 @@ export const LEXICON = {
   // Multi-word terms match as consecutive words. Words of 5+ letters tolerate
   // small typos (see fuzzyEq). Highest score wins; ties go to the earlier intent.
   intents: [
+    // Direct navigation and explainers that share words with the status intents
+    // ("calendar" with returns, "approval" with approvals): listed first and
+    // weighted above them so "Open the holiday calendar" and "What is the
+    // download approval gate?" are not read as a returns or approvals query.
+    {id: 'holiday', terms: {'holiday calendar': 9, 'holiday list': 8, 'holiday calender': 9, holidays: 6, holiday: 6, 'public holidays': 3, 'national holidays': 3, 'festival holidays': 3, chhutti: 4, 'chhutti ki list': 4}},
+    {id: 'gate', terms: {'approval gate': 12, 'download gate': 12, 'download approval': 11, 'approval-gated': 12, 'gated download': 11, 'download gated': 11, 'release gate': 11}},
     // phase 2 B: approvals and missing-information requests (chat-review.js)
     {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
     {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},

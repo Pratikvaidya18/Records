@@ -8,6 +8,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"interim-registers/platform"
 )
 
 // listenAddress returns the address to bind. Loopback is the default. Any other
@@ -46,10 +48,20 @@ func rootHandler(v2 http.Handler, legacy http.Handler, staticDir string) http.Ha
 	mux.Handle("/api/", legacy)
 	if staticDir == "" {
 		mux.Handle("/", legacy)
-		return mux
+		return withHSTS(mux)
 	}
 	mux.Handle("/", spaHandler(staticDir))
-	return mux
+	return withHSTS(mux)
+}
+
+// withHSTS sends the same Strict-Transport-Security policy as the /api/v2
+// router on every response, so HTML routes such as /records and
+// /myspace/records (the SPA shell), static assets and legacy paths carry it too.
+func withHSTS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Strict-Transport-Security", platform.HSTSHeaderValue)
+		next.ServeHTTP(w, r)
+	})
 }
 
 // spaCSP is the policy of the application shell. The Razorpay checkout script

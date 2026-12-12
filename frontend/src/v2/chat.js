@@ -144,6 +144,7 @@ const HANDLERS = {
   runstart: p => runStart(p.ref?.mode || 'run'),
   inspections: () => runStart('inspection'),
   portal: p => portalAnswer(p),
+  holiday: () => holidayAnswer(), gate: () => gateAnswer(),
   karma_help: () => karmaHelp(), // phase 2 C
   karma_status: () => karmaStatus(), // phase 2 C
   approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
@@ -426,6 +427,38 @@ function portalAnswer(p) {
   return {
     text: j.what + ' ' + j.who,
     card: guideCard(j.title, j.menu, j.steps.map(s => ({screen: s.screen, do: s.do})), P.help + '?journey=' + j.id),
+  };
+}
+
+// The Holiday calendar (Settings → Holiday calendar): a direct link, with
+// what the page does. Text follows the page's own help (help/menus.js).
+export function holidayAnswer() {
+  // The page itself enforces holiday_calendar.read / .manage (granular UAM on
+  // the server), so the link is always offered; the wording follows /me.
+  const manage = can('holiday_calendar.manage');
+  return {
+    text: 'The Holiday calendar holds the holidays your notices print, one year at a time. Add a holiday for every location, one state, one client or one establishment, or import the Excel template or an .ics file.' + (manage ? '' : ' Changing holidays needs the manage right; the server enforces it.'),
+    card: {...guideCard('Holiday calendar', 'Settings → Holiday calendar', [
+      {screen: 'Year', do: 'Choose the year.'},
+      {screen: 'Holidays', do: 'Add a holiday, or import a file. An import is previewed first, and rows with errors stop it with nothing saved.'},
+      {screen: 'Most specific wins', do: 'For one date the most specific entry wins: establishment, then client, then state, then every location.'},
+    ], P.holidayCalendar), links: [{label: 'Open the Holiday calendar', href: P.holidayCalendar}]},
+  };
+}
+
+// The download approval gate, as Help explains it (help/library.js, RUN14):
+// an explanation, not the approvals status (that is the approvals intent).
+export function gateAnswer() {
+  const links = [];
+  if (can('approval.read')) links.push({label: 'My approvals', href: '/records/workspace/approvals'});
+  links.push({label: 'Help: register packs and downloads', href: P.help + '?journey=registers'});
+  return {
+    text: 'The download approval gate means a register pack, return file or notices pack is released only after a different person approves that exact version. Until then the download is refused as awaiting approval. If you generate again, the new version needs its own approval, and you cannot approve your own request. Your organisation can switch the gate off in Approval.',
+    card: {...guideCard('Download approval gate', 'Download centre → approvals', [
+      {screen: 'Request', do: 'Generating a pack asks for approval of that exact version. Until it is approved the download shows awaiting approval.'},
+      {screen: 'Approve', do: 'A different person approves it. You cannot approve your own request.'},
+      {screen: 'Download', do: 'The approved version is released for download. A new version needs its own approval.'},
+    ]), links},
   };
 }
 

@@ -12,6 +12,7 @@ import {reactive, computed, watch, onMounted, onUnmounted} from 'vue';
 import {api, session, setTabClient, getTabClient} from './api.js';
 import {navigate} from './router.js';
 import {resetStore, refreshDatasets, refreshLocations, refreshBundles, run} from './store.js';
+import {registerContextLoader, noteContextLoading, setClientScope, resetClientScope} from './clientScope.js'; // M-03
 
 export const wctx = reactive({
   loaded: false,       // a GET /me/context answered (or failed)
@@ -24,6 +25,7 @@ export const wctx = reactive({
   periods: [],
   requiresClient: false,
   clientRequired: false,
+  notAssigned: '',     // the stored client this preparer is not assigned to (GET /me/context not_assigned)
   orgKind: '',
   orgName: '',         // the org the context belongs to (the client org under support access)
   locationsPaged: false, // more than 500 locations: entities carry counts and pickers search the server
@@ -40,10 +42,14 @@ function apply(v) {
   wctx.periods = v?.periods || [];
   wctx.requiresClient = Boolean(v?.requires_client);
   wctx.clientRequired = Boolean(v?.client_required);
+  wctx.notAssigned = v?.not_assigned || '';
   wctx.orgKind = v?.org_kind || '';
   wctx.orgName = v?.org_name || '';
   wctx.locationsPaged = Boolean(v?.locations_paged);
   wctx.loaded = true; wctx.available = true; wctx.error = null;
+  // M-03: a desk with no client (or an unassigned one) sees no client data;
+  // the store skips /locations and /datasets instead of drawing 403s.
+  setClientScope({blocked: wctx.clientRequired || Boolean(wctx.notAssigned)});
   // Pin this tab to the client the server confirmed (only for the user's own org).
   if (!session.acting?.org_id) setTabClient(wctx.context.entity_id);
 }
@@ -63,8 +69,9 @@ export function loadContext({force = false} = {}) {
       return api('/me/context');
     })
     .then(v => { apply(v); return wctx; })
-    .catch(e => { wctx.loaded = true; if (e.status === 404 || e.status === 405) wctx.available = false; else wctx.error = e; return wctx; })
+    .catch(e => { wctx.loaded = true; if (e.status === 404 || e.status === 405) { wctx.available = false; setClientScope({blocked: false}); } else wctx.error = e; return wctx; })
     .finally(() => { inflight = null; });
+  noteContextLoading(inflight);
   return inflight;
 }
 
@@ -98,8 +105,9 @@ export function saveContext(next) {
 }
 
 export function resetContext() {
+  resetClientScope();
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
-    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false,
+    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, notAssigned: '', orgKind: '', orgName: '', locationsPaged: false,
     switching: '', clientNotice: ''});
 }
 watch(() => session.user?.id, (id, old) => { if (id !== old) { resetContext(); if (old) setTabClient(''); } });
@@ -172,12 +180,16 @@ export function isStaleClientResponse(status, body, input) {
   return false;
 }
 
+registerContextLoader(() => loadContext().catch(() => {}));
+
 /** Drop the tab's client, say why, and open the portfolio. */
 export function clearStaleClient(status, body) {
   setTabClient('');
   wctx.context = {entity_id: '', location_ids: [], period: wctx.context.period || ''};
   wctx.entity = null;
   wctx.clientRequired = Boolean(wctx.requiresClient);
+  wctx.notAssigned = '';
+  setClientScope({blocked: wctx.clientRequired});
   wctx.clientNotice = status === 403
     ? `${body?.error || 'That client is not assigned to you.'} Choose a client from the portfolio.`
     : 'That client could not be found. Choose a client from the portfolio.';
