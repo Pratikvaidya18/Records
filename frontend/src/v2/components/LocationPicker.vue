@@ -8,6 +8,7 @@
 import {ref, computed, watch, onMounted, onUnmounted} from 'vue';
 import {api, asList} from '../api.js';
 import {store, rememberLocations, locationName, ensureLocationNames} from '../store.js';
+import {clientListAllowed} from '../clientScope.js'; // O-7
 
 const props = defineProps({
   modelValue: {type: [Array, String], default: () => []},
@@ -48,6 +49,11 @@ async function load(more = false) {
   if (props.entityId) p.set('entity_id', props.entityId);
   if (more && next.value) p.set('after', next.value);
   try {
+    if (!await clientListAllowed('location.read')) { // O-7: no call a role or an unchosen client would refuse
+      if (my === seq) { items.value = []; next.value = ''; total.value = 0; inScope.value = 0; }
+      return;
+    }
+    if (my !== seq) return;
     const v = await api('/locations?' + p.toString());
     if (my !== seq) return;
     const page = asList(v, 'locations');

@@ -874,8 +874,58 @@ func (s *Server) mayManageHoliday(a *authCtx, e HolidayEntry) bool {
 	return true
 }
 
-func mayReadHoliday(a *authCtx, e HolidayEntry) bool {
-	return e.Scope != "establishment" || a.inScope(e.LocationID)
+// holidayReader returns the read test for one caller (staging F-01, Marvel/DC
+// run of 12 Dec 2026). Global and state entries are the organisation's own
+// and are read by everyone with holiday_calendar.read. An establishment entry
+// is read only for a location in the caller's scope. A client entry is read
+// only when the caller may work on that client (entityAllowed): a consultant
+// preparer only for the clients whose engagement names them, a
+// location-scoped role only for a client holding one of its locations, and an
+// administrator or vertical head for every client. A client entry whose client
+// cannot be resolved is hidden from everyone but an administrator, so a
+// client id the caller has no access to is never returned. The entities are
+// read once per request, not once per entry.
+func (s *Server) holidayReader(a *authCtx) func(HolidayEntry) bool {
+	var (
+		loaded  bool
+		byID    map[string]Entity
+		all     []Entity
+		locs    []workforce.Location
+		allowed = map[string]bool{}
+	)
+	load := func() {
+		loaded = true
+		byID = map[string]Entity{}
+		if es, ls, err := s.orgEntities(a.Org.ID); err == nil {
+			all, locs = es, ls
+			for _, e := range es {
+				byID[e.ID] = e
+			}
+		}
+	}
+	clientOK := func(id string) bool {
+		if v, ok := allowed[id]; ok {
+			return v
+		}
+		if !loaded {
+			load()
+		}
+		v := a.Role.Admin
+		if e, ok := byID[id]; ok {
+			v = s.entityAllowed(a, e, all, locs)
+		}
+		allowed[id] = v
+		return v
+	}
+	return func(e HolidayEntry) bool {
+		switch e.Scope {
+		case "establishment":
+			return a.inScope(e.LocationID)
+		case "client":
+			return clientOK(e.ClientID)
+		}
+		return true
+	}
 }
 
 // ---------- HTTP ----------
@@ -950,13 +1000,15 @@ func (s *Server) handleHolidayList(w http.ResponseWriter, r *http.Request, _ par
 		return storageErr(err)
 	}
 	f := holidayFilter{Year: year, State: q.Get("state"), Scope: q.Get("scope"), Type: q.Get("type"), ClientID: q.Get("client_id"), LocationID: q.Get("location_id"), Q: q.Get("q")}
-	var shown []HolidayEntry
+	var shown, readable []HolidayEntry
 	stateCount, scopeCount, typeCount := map[string]int{}, map[string]int{}, map[string]int{}
 	visible := 0
+	mayRead := s.holidayReader(a)
 	for _, x := range yearAll {
-		if !mayReadHoliday(a, x) {
+		if !mayRead(x) {
 			continue
 		}
+		readable = append(readable, x)
 		visible++
 		if x.State != "" {
 			stateCount[x.State]++
@@ -991,6 +1043,7 @@ func (s *Server) handleHolidayList(w http.ResponseWriter, r *http.Request, _ par
 		}
 		return out
 	}
+	yearAll = readable // what the caller may read decides the status too
 	status := map[string]any{"configured": len(yearAll) > 0}
 	switch {
 	case len(yearAll) > 0 && containsInt(packYears, year):

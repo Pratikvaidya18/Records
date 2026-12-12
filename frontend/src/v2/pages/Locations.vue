@@ -9,6 +9,7 @@ import {store, refreshLocations, refreshDatasets, rememberLocations} from '../st
 import {EST_TYPES} from '../constants.js';
 import {P, can} from '../nav.js';
 import {wctx} from '../workContext.js';
+import {clientListAllowed} from '../clientScope.js'; // O-7
 import {loadFilters, saveFilters} from '../journey.js';
 
 const editing = ref(null);     // null | 'new' | location
@@ -17,6 +18,7 @@ const busyId = ref('');
 const error = ref(null);
 const notice = ref('');
 const loading = ref(true);
+const blocked = ref(false); // O-7: no client chosen or assigned yet, or no location.read
 const estLabel = v => EST_TYPES.find(t => t.value === v)?.label || v;
 
 // The list pages through GET /locations (phase 2 A): an organisation may
@@ -38,6 +40,13 @@ async function list(append = false) {
   if (append && next.value) p.set('after', next.value);
   more.value = append;
   try {
+    // O-7: no call a role or an unchosen client would refuse (same gate as the store)
+    if (!await clientListAllowed('location.read')) {
+      if (my === seq) { rows.value = []; next.value = ''; total.value = 0; inScope.value = 0; blocked.value = true; }
+      return;
+    }
+    if (my !== seq) return;
+    blocked.value = false;
     const v = await api('/locations?' + p.toString());
     if (my !== seq) return;
     const page = asList(v, 'locations');
@@ -145,6 +154,7 @@ async function separate(l) {
         <span class="r-xs r-muted" data-test="locations-count">{{ filtered ? `${total.toLocaleString('en-IN')} of ${inScope.toLocaleString('en-IN')}` : inScope.toLocaleString('en-IN') }} location{{ inScope === 1 ? '' : 's' }}</span>
       </div>
       <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading locations…</p>
+      <div v-else-if="blocked" class="r-empty" data-test="locations-blocked"><strong>No locations to show.</strong> Choose a client you are assigned to, or ask an administrator for access.</div>
       <div v-else-if="!inScope" class="r-empty" data-test="locations-empty"><strong>No locations yet.</strong> Add one establishment on this page. That is the next step. <template v-if="can('location.manage')">Or <RLink to="/records/workspace/organizations/current/locations/upload">upload a workbook</RLink>.</template><template v-else>Ask an administrator to add them.</template></div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Locations table">
         <table class="r-table">

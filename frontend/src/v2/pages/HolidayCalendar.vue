@@ -12,6 +12,7 @@ import {ref, computed, watch, onMounted} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import {api} from '../api.js';
 import {can} from '../nav.js';
+import {clientListAllowed} from '../clientScope.js'; // O-7
 import {loadFilters, saveFilters} from '../journey.js';
 
 const saved = loadFilters('holiday-calendar', 'org') || {};
@@ -56,7 +57,7 @@ async function refresh() {
   finally { loading.value = false; }
 }
 async function loadRefs() {
-  try { locations.value = (await api('/locations')).locations || []; } catch { locations.value = []; }
+  try { locations.value = await clientListAllowed('location.read') ? (await api('/locations')).locations || [] : []; } catch { locations.value = []; }
   try { clients.value = (await api('/entities')).items || []; } catch { clients.value = []; }
 }
 function setYear(y) { year.value = Number(y); notice.value = ''; refresh(); }
