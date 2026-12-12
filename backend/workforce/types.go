@@ -640,6 +640,11 @@ type BundleRequest struct {
 	// PrintAnyway prints the registers even when a statutory check failed.
 	// The anomalies stay on the register and in the advisory.
 	PrintAnyway bool `json:"print_anyway,omitempty"`
+	// IncludeStateDrafts prints a state's DRAFT Labour Code sheets that are
+	// named in FormatIDs as reference copies (marked "not in force"). The
+	// Central Code format stays the register in use (decision D-015); without
+	// this flag a state draft is never rendered.
+	IncludeStateDrafts bool `json:"include_state_drafts,omitempty"`
 }
 
 type Compliance interface {

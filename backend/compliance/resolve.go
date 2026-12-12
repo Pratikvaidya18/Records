@@ -131,6 +131,10 @@ var (
 // Labour Code format for a state (decision D-015).
 const FallbackReason = "Central fallback — interim practice per owner guide"
 
+// StateDraftReference opens the reason of a state DRAFT sheet printed on
+// request (BundleRequest.IncludeStateDrafts with the format named).
+const StateDraftReference = "State DRAFT reference copy"
+
 const ownerGuide = "owner guide (Karma Registers Pack v1.0 README §3): \"Where a state has not finalised its Code rules, use the Central Code format as interim practice\""
 
 // codeBasis is how a Labour Code act is served for one state and wage period.
@@ -304,6 +308,8 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						use, note = false, fmt.Sprintf("Central format not used: %s", b.detail)
 					case f.State != "Central" && b.stateFinal && !strings.HasPrefix(f.RulesStatus, "final"):
 						use, note = false, fmt.Sprintf("State sheet not used: %s %s final rules in force (%s) but this sheet's rules status is %q, not the final form", f.State, f.ActCode, strings.TrimPrefix(b.detail, "State final: "), f.RulesStatus)
+					case f.State != "Central" && !b.stateFinal && explicit && req.IncludeStateDrafts && !strings.HasPrefix(f.RulesStatus, "final"):
+						note = fmt.Sprintf("%s: %s %s rules status %q — not in force; printed as a reference copy on request, the Central Code format remains the register in use (%s)", StateDraftReference, f.State, f.ActCode, f.RulesStatus, FallbackReason)
 					case f.State != "Central" && !b.stateFinal:
 						use = false
 						note = fmt.Sprintf("State draft not used: %s %s rules status %q — %s (interim practice per owner guide)", f.State, f.ActCode, f.RulesStatus, FallbackReason)

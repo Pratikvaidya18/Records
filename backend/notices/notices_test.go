@@ -43,8 +43,8 @@ func TestLoadPack(t *testing.T) {
 			t.Errorf("%s has no title", it.ID)
 		}
 	}
-	if versions != 86 {
-		t.Fatalf("language versions = %d, want 86", versions)
+	if versions != 89 {
+		t.Fatalf("language versions = %d, want 89", versions)
 	}
 	if got := p.Items["LC-CEN-SS-01"].TextStatus["hi"]; got != "Official text (from gazette scan; verify against gazette)" {
 		t.Fatalf("text status verbatim: %q", got)
@@ -184,10 +184,10 @@ func TestApplicabilityRules(t *testing.T) {
 		t.Error("TN S&E")
 	}
 	ka := decide(src("Karnataka", "State", 5, nil, nil), Options{})
-	if has(ids(ka), "LC-KA-OSH-01") || !has(ids(ka), "ST-KA-SE-01") || !strings.Contains(strings.Join(ka.Gaps, "|"), "Kannada text of Form P") {
+	if has(ids(ka), "LC-KA-OSH-01") || !has(ids(ka), "ST-KA-SE-01") || !strings.Contains(strings.Join(ka.Gaps, "|"), "Kannada Form P is an unofficial translation") {
 		t.Errorf("KA: %v %v", ids(ka), ka.Gaps)
 	}
-	if l := langs(ka, "ST-KA-SE-01"); strings.Join(l, ",") != "en" {
+	if l := langs(ka, "ST-KA-SE-01"); strings.Join(l, ",") != "en,kn" {
 		t.Errorf("KA Form P language %v", l)
 	}
 	if !has(ids(decide(src("Karnataka", "State", 5, map[string]string{"include_draft_rule_notices": "Yes"}, nil), Options{})), "LC-KA-OSH-03") {
@@ -256,11 +256,11 @@ func TestStateHolidayNotices(t *testing.T) {
 			}
 		}
 		return nil
-	}(); strings.Join(l, ",") != "en" || !strings.Contains(strings.Join(gj.Gaps, "|"), "Gujarati text of Form K") {
+	}(); strings.Join(l, ",") != "en,gu" || !strings.Contains(strings.Join(gj.Gaps, "|"), "Gujarati Form K is an unofficial translation") {
 		t.Fatalf("GJ Form K %v %v", l, gj.Gaps)
 	}
 	ts := decide(src("Telangana", "State", 8, nil, nil))
-	if !has(ids(ts), "ST-TS-SE-01") || has(ids(ts), "ST-KA-SE-01") || !strings.Contains(strings.Join(ts.Gaps, "|"), "Telugu text of Form XXIV") {
+	if !has(ids(ts), "ST-TS-SE-01") || has(ids(ts), "ST-KA-SE-01") || !strings.Contains(strings.Join(ts.Gaps, "|"), "Telugu Form XXIV is an unofficial translation") {
 		t.Fatalf("TS %v %v", ids(ts), ts.Gaps)
 	}
 	if has(ids(decide(src("Maharashtra", "State", 8, nil, nil))), "ST-KA-SE-01") {

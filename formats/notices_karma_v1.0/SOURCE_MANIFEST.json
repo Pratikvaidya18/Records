@@ -5,8 +5,8 @@
  "source_archive_folder": "6e5b98d1-Karma_Abstracts_Notices_Pack_v1.0/Abstracts_Notices",
  "source_sha256sums_sha256": "8bcf3979502c10d95edaadbee63c7dcf4fa45d469d9176335b83274e480a5557",
  "copied": "MailMerge_Templates/, Blank_Pack/, CATALOG.csv, INDEX.xlsx, NOTICE_CROSSWALK.csv and README_User_Guide.md unchanged (verified against the pack's SHA256SUMS.txt). Not copied: Sample_Output/ (fictitious demonstration set), QA_REPORT.csv / QA/, tools/ (never executed; its applicability and merge logic is reimplemented in backend/notices), MASTER_TEMPLATE.xlsx (its Holiday_Calendar_2026 sheet is encoded in holiday_calendar_2026.json by tools/notices_pack/convert_pack.py), README_User_Guide.pdf, SHA256SUMS.txt and the ZIP.",
- "file_count": 289,
- "total_bytes": 19606495,
+ "file_count": 292,
+ "total_bytes": 19617245,
  "files": [
   {
    "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A3_poster.pdf",
@@ -1720,9 +1720,10 @@
   },
   {
    "path": "CATALOG.csv",
-   "sha256": "6041c0cec5aef9d554f17f974e3a98095ce10eb5a44c1d2be1174d8d041008e0",
-   "size": 229238,
-   "pack_sha256_verified": false
+   "sha256": "ac2eb62d805bd594605faddfd3c2cec9943059656e2d083bcad10589cdf27e96",
+   "size": 229406,
+   "pack_sha256_verified": false,
+   "note": "Records 2026-12-12: Kannada/Gujarati/Telugu weekly-holiday notice versions added (unofficial translations)"
   },
   {
    "path": "MailMerge_Templates/Continuing_Acts/Karnataka/KSCE_Rules_1963/English/ST-KA-SE-01_Form_P_Notice_of_Weekly_Holiday_EN_A4_MERGE.docx",
@@ -1741,6 +1742,27 @@
    "sha256": "e8ea79addb10a801e57aeb6b1273a0fc4be7f41fc68399e16b38eada535e5fcf",
    "size": 3019,
    "pack_sha256_verified": false
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Karnataka/KSCE_Rules_1963/Kannada/ST-KA-SE-01_Form_P_Notice_of_Weekly_Holiday_KN_A4_MERGE.docx",
+   "sha256": "3c8a9018a96253728f89234738574bfaafb31dfbdbe5a8ceb6d5efb336ccaa48",
+   "size": 3620,
+   "pack_sha256_verified": false,
+   "note": "Records 2026-12-12: Kannada version of ST-KA-SE-01, unofficial translation – verify"
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Gujarat/GJ_Shops_Establishments_Rules_2020/Gujarati/ST-GJ-SE-01_Form_K_Notice_of_Weekly_Holiday_GU_A4_MERGE.docx",
+   "sha256": "b04602ed80f2cbb6220d724b417e11a6f4cfbc0c7b43d909b85fc1229da6ae1c",
+   "size": 3626,
+   "pack_sha256_verified": false,
+   "note": "Records 2026-12-12: Gujarati version of ST-GJ-SE-01, unofficial translation – verify"
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Telangana/TS_Shops_Establishments_Rules_1990/Telugu/ST-TS-SE-01_Form_XXIV_Notice_of_Weekly_Holiday_TE_A4_MERGE.docx",
+   "sha256": "7905aef374f753999f050e9ec2f683a66adca3e7c97534ea97777716dd41fbdb",
+   "size": 3336,
+   "pack_sha256_verified": false,
+   "note": "Records 2026-12-12: Telugu version of ST-TS-SE-01, unofficial translation – verify"
   }
  ]
 }

@@ -22596,80 +22596,80 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Sr. no. in Employee Register",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.code",
+          "confidence": 0.9,
           "cell": "A13",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Name of the employee",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.name",
+          "confidence": 0.9,
           "cell": "B13",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Designation / Department",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.designation",
+          "confidence": 0.9,
           "cell": "C13",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Duration of payment of wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
           "cell": "D13",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Wage period From - To",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
           "cell": "E13",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Total no. of days worked during the period",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.days_worked",
+          "confidence": 0.9,
           "cell": "F13",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Total overtime (hours worked or production in case of piece workers)",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
           "cell": "G13",
           "col": 7
         },
         {
           "key": "c08",
           "label": "Basic",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(8)",
-          "binding": "earn.basic",
+          "binding": "rate.basic",
           "confidence": 0.9,
           "cell": "H13",
           "col": 8
@@ -22677,9 +22677,9 @@
         {
           "key": "c09",
           "label": "DA",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(9)",
-          "binding": "earn.da",
+          "binding": "rate.da",
           "confidence": 0.9,
           "cell": "I13",
           "col": 9
@@ -22687,12 +22687,102 @@
         {
           "key": "c10",
           "label": "Allowances",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(10)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "rate.allowances",
+          "confidence": 0.9,
           "cell": "J13",
           "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Overtime earning",
+          "group": "",
+          "number": "(11)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "K13",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(12)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(13)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(14)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Amount of deduction from wages",
+          "group": "",
+          "number": "(15)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Total amount of wages paid",
+          "group": "",
+          "number": "(16)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Date of payment",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Date",
+          "group": "Attendance",
+          "number": "(18)",
+          "binding": "blank_by_design",
+          "confidence": 0.0,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "Signature",
+          "group": "Attendance",
+          "number": "(19)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "S13",
+          "col": 19
         }
       ],
       "header_fields": [
@@ -22743,10 +22833,10 @@
       "rules_status": "draft",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Karnataka/Code on OSHWC/FORM-XIV - Register of Wages, Ovetime, Fine, Deduction for Damage or Loss.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Karnataka/Code on OSHWC/FORM-XIV - Register of Wages, Ovetime, Fine, Deduction for Damage or Loss.pdf",
+        "Records 2026-12-12: column headings, numbering and bindings restructured from the state Gazette text of this form (the pack sheet had placeholder headings); state DRAFT rules - not in force: printed only as a reference copy on explicit request (include_state_drafts); the Central Code format remains the register in use (decision D-015)."
       ]
     },
     {
@@ -22785,7 +22875,7 @@
           "label": "Name of the Employer",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "org.name",
           "confidence": 0.0,
           "cell": "A8",
           "col": 1
@@ -22795,7 +22885,7 @@
           "label": "Address of the Industrial Premises",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "loc.establishment_address",
           "confidence": 0.0,
           "cell": "B8",
           "col": 2
@@ -22903,9 +22993,14 @@
       ],
       "header_fields": [
         {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A4"
+        },
+        {
           "label": "Place",
-          "binding": "blank_by_design",
-          "cell": "A6"
+          "binding": "loc.address",
+          "cell": "A5"
         }
       ],
       "title_lines": [
@@ -24782,41 +24877,41 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .rS",
+          "label": "Sr. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "A8",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Name, Address andlocation of the establishment registered",
+          "label": "Name, address and location of the establishment registered",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "loc.establishment_address",
+          "confidence": 0.9,
           "cell": "B8",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Name, Address and Contact Details of Employer",
+          "label": "Name, address and contact details of employer",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "org.name",
+          "confidence": 0.9,
           "cell": "C8",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Registration Numberand Dateof Registration",
+          "label": "Registration number and date of registration",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "loc.registrations.lin",
+          "confidence": 0.9,
           "cell": "D8",
           "col": 4
         },
@@ -24825,45 +24920,45 @@
           "label": "Nature of work",
           "group": "",
           "number": "(5)",
-          "binding": "emp.designation",
-          "confidence": 0.6,
+          "binding": "loc.nature_of_work",
+          "confidence": 0.9,
           "cell": "E8",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Total number of Permanent Workers",
-          "group": "",
+          "label": "Male",
+          "group": "Total number of permanent workers",
           "number": "(6)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.count_men",
+          "confidence": 0.9,
           "cell": "F8",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Column7",
-          "group": "",
+          "label": "Female",
+          "group": "Total number of permanent workers",
           "number": "(7)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.count_women",
+          "confidence": 0.9,
           "cell": "G8",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Column8",
-          "group": "",
+          "label": "Total",
+          "group": "Total number of permanent workers",
           "number": "(8)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "loc.headcount",
+          "confidence": 0.9,
           "cell": "H8",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Total number of contract Workers",
-          "group": "",
+          "label": "Male",
+          "group": "Total number of contract workers",
           "number": "(9)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -24872,8 +24967,8 @@
         },
         {
           "key": "c10",
-          "label": "Column10",
-          "group": "",
+          "label": "Female",
+          "group": "Total number of contract workers",
           "number": "(10)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -24882,8 +24977,8 @@
         },
         {
           "key": "c11",
-          "label": "Column11",
-          "group": "",
+          "label": "Total",
+          "group": "Total number of contract workers",
           "number": "(11)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -24896,12 +24991,23 @@
           "group": "",
           "number": "(12)",
           "binding": "month.remarks",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "L8",
           "col": 12
         }
       ],
-      "header_fields": [],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A5"
+        },
+        {
+          "label": "Period",
+          "binding": "calc.period",
+          "cell": "A6"
+        }
+      ],
       "title_lines": [
         "FORM III",
         "Register of Establishment",
@@ -24925,7 +25031,8 @@
       "notes": [
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft published",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-III - Register of Establishment.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-III - Register of Establishment.pdf",
+        "Records 2026-12-12: column headings, numbering and bindings restructured from the state Gazette text of this form (the pack sheet had placeholder headings); state DRAFT rules - not in force: printed only as a reference copy on explicit request (include_state_drafts); the Central Code format remains the register in use (decision D-015)."
       ]
     },
     {
@@ -24960,80 +25067,80 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Sr. no. in Employee Register",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.code",
+          "confidence": 0.9,
           "cell": "A13",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Name of the employee",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.name",
+          "confidence": 0.9,
           "cell": "B13",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Designation / Department",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.designation",
+          "confidence": 0.9,
           "cell": "C13",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Duration of payment of wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
           "cell": "D13",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Wage period From - To",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
           "cell": "E13",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Total no. of days worked during the period",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.days_worked",
+          "confidence": 0.9,
           "cell": "F13",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Total overtime (hours worked or production in case of piece workers)",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
           "cell": "G13",
           "col": 7
         },
         {
           "key": "c08",
           "label": "Basic",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(8)",
-          "binding": "earn.basic",
+          "binding": "rate.basic",
           "confidence": 0.9,
           "cell": "H13",
           "col": 8
@@ -25041,9 +25148,9 @@
         {
           "key": "c09",
           "label": "DA",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(9)",
-          "binding": "earn.da",
+          "binding": "rate.da",
           "confidence": 0.9,
           "cell": "I13",
           "col": 9
@@ -25051,12 +25158,102 @@
         {
           "key": "c10",
           "label": "Allowances",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(10)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "rate.allowances",
+          "confidence": 0.9,
           "cell": "J13",
           "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Overtime earning",
+          "group": "",
+          "number": "(11)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "K13",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(12)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(13)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(14)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Amount of deduction from wages",
+          "group": "",
+          "number": "(15)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Total amount of wages paid",
+          "group": "",
+          "number": "(16)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Date of payment",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Date",
+          "group": "Attendance",
+          "number": "(18)",
+          "binding": "blank_by_design",
+          "confidence": 0.0,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "Signature",
+          "group": "Attendance",
+          "number": "(19)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "S13",
+          "col": 19
         }
       ],
       "header_fields": [
@@ -25107,10 +25304,10 @@
       "rules_status": "draft-published",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft published",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-VIII - Register of Workers Employed.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-VIII - Register of Workers Employed.pdf",
+        "Records 2026-12-12: column headings, numbering and bindings restructured from the state Gazette text of this form (the pack sheet had placeholder headings); state DRAFT rules - not in force: printed only as a reference copy on explicit request (include_state_drafts); the Central Code format remains the register in use (decision D-015)."
       ]
     },
     {
@@ -25148,8 +25345,8 @@
           "label": "Name of Deceased/ Injured person (if any)",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.name",
+          "confidence": 0.9,
           "cell": "A11",
           "col": 1
         },
@@ -25284,58 +25481,58 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Sr. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "A10",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Sr. no. in the register of workers",
           "group": "",
           "number": "(2)",
           "binding": "emp.code",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "B10",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Date of entry into service",
           "group": "",
           "number": "(3)",
           "binding": "emp.doj",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "C10",
           "col": 3
         },
         {
           "key": "c04",
           "label": "Sickness and accidents",
-          "group": "",
+          "group": "Interruptions",
           "number": "(4)",
           "binding": "leave.SL",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "D10",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Authorized Leave",
-          "group": "",
+          "label": "Authorised leave",
+          "group": "Interruptions",
           "number": "(5)",
           "binding": "leave.authorised.availed",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "E10",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Lock Out or Legal Strike",
-          "group": "",
+          "label": "Lock out or legal strike",
+          "group": "Interruptions",
           "number": "(6)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -25345,7 +25542,7 @@
         {
           "key": "c07",
           "label": "Involuntary unemployment",
-          "group": "",
+          "group": "Interruptions",
           "number": "(7)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -25354,8 +25551,8 @@
         },
         {
           "key": "c08",
-          "label": "Ot her s",
-          "group": "",
+          "label": "Others",
+          "group": "Interruptions",
           "number": "(8)",
           "binding": "blank_by_design",
           "confidence": 0.0,
@@ -25364,7 +25561,7 @@
         },
         {
           "key": "c09",
-          "label": "Column9",
+          "label": "Leave due with effect from",
           "group": "",
           "number": "(9)",
           "binding": "blank_by_design",
@@ -25374,7 +25571,7 @@
         },
         {
           "key": "c10",
-          "label": "Column10",
+          "label": "Whether leave not desired during the next 12 months",
           "group": "",
           "number": "(10)",
           "binding": "blank_by_design",
@@ -25384,7 +25581,7 @@
         },
         {
           "key": "c11",
-          "label": "Column11",
+          "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
           "binding": "blank_by_design",
@@ -25394,7 +25591,7 @@
         },
         {
           "key": "c12",
-          "label": "Column12",
+          "label": "Wages for the leave period",
           "group": "",
           "number": "(12)",
           "binding": "blank_by_design",
@@ -25404,36 +25601,41 @@
         },
         {
           "key": "c13",
-          "label": "Date of Discharge",
-          "group": "",
+          "label": "Date of discharge",
+          "group": "Discharged worker",
           "number": "(13)",
           "binding": "emp.dol",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "M10",
           "col": 13
         },
         {
           "key": "c14",
-          "label": "Date& amount of payment made in lieu of leave due",
-          "group": "",
+          "label": "Date and amount of payment made in lieu of leave due",
+          "group": "Discharged worker",
           "number": "(14)",
           "binding": "calc.leave_in_lieu",
-          "confidence": 0.8,
+          "confidence": 0.9,
           "cell": "N10",
           "col": 14
         },
         {
           "key": "c15",
-          "label": "Column15",
+          "label": "Remarks",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.remarks",
+          "confidence": 0.9,
           "cell": "O10",
           "col": 15
         }
       ],
       "header_fields": [
+        {
+          "label": "Establishment",
+          "binding": "loc.establishment",
+          "cell": "A5"
+        },
         {
           "label": "Name of worker",
           "binding": "emp.name",
@@ -25468,7 +25670,8 @@
       "notes": [
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft published",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-XI - Register of Leave with Wages.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on OSCHWC/FORM-XI - Register of Leave with Wages.pdf",
+        "Records 2026-12-12: column headings, numbering and bindings restructured from the state Gazette text of this form (the pack sheet had placeholder headings); state DRAFT rules - not in force: printed only as a reference copy on explicit request (include_state_drafts); the Central Code format remains the register in use (decision D-015)."
       ]
     },
     {
@@ -32142,7 +32345,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Column (1) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(1)",
           "binding": "blank_by_design",
@@ -32152,7 +32355,7 @@
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Column (2) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(2)",
           "binding": "blank_by_design",
@@ -32162,7 +32365,7 @@
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Column (3) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(3)",
           "binding": "blank_by_design",
@@ -32172,7 +32375,7 @@
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Column (4) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -32182,7 +32385,7 @@
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Column (5) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(5)",
           "binding": "blank_by_design",
@@ -32192,7 +32395,7 @@
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Column (6) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(6)",
           "binding": "blank_by_design",
@@ -32202,7 +32405,7 @@
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Column (7) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(7)",
           "binding": "blank_by_design",
@@ -32212,7 +32415,7 @@
         },
         {
           "key": "c08",
-          "label": "Column8",
+          "label": "Column (8) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(8)",
           "binding": "blank_by_design",
@@ -32264,10 +32467,10 @@
       "rules_status": "draft",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Tamil Nadu/Code on OSHWC/Form XVIII-E - Home-worker's Employment Register.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Tamil Nadu/Code on OSHWC/Form XVIII-E - Home-worker's Employment Register.pdf",
+        "Records 2026-12-12: the TN Gazette copy (Extraordinary, p.214-215) prints only the column numbers of this form; headings are numbered until the official headings are confirmed. State DRAFT rules - not in force; printed only as a reference copy on request."
       ]
     },
     {
@@ -32302,7 +32505,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Column (1) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(1)",
           "binding": "blank_by_design",
@@ -32312,7 +32515,7 @@
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Column (2) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(2)",
           "binding": "blank_by_design",
@@ -32322,7 +32525,7 @@
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Column (3) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(3)",
           "binding": "blank_by_design",
@@ -32332,7 +32535,7 @@
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Column (4) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -32342,7 +32545,7 @@
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Column (5) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(5)",
           "binding": "blank_by_design",
@@ -32352,7 +32555,7 @@
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Column (6) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(6)",
           "binding": "blank_by_design",
@@ -32362,7 +32565,7 @@
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Column (7) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(7)",
           "binding": "blank_by_design",
@@ -32372,7 +32575,7 @@
         },
         {
           "key": "c08",
-          "label": "Column8",
+          "label": "Column (8) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(8)",
           "binding": "blank_by_design",
@@ -32382,7 +32585,7 @@
         },
         {
           "key": "c09",
-          "label": "Column9",
+          "label": "Column (9) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(9)",
           "binding": "blank_by_design",
@@ -32392,7 +32595,7 @@
         },
         {
           "key": "c10",
-          "label": "Column10",
+          "label": "Column (10) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(10)",
           "binding": "blank_by_design",
@@ -32402,7 +32605,7 @@
         },
         {
           "key": "c11",
-          "label": "Column11",
+          "label": "Column (11) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(11)",
           "binding": "blank_by_design",
@@ -32412,7 +32615,7 @@
         },
         {
           "key": "c12",
-          "label": "Column12",
+          "label": "Column (12) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(12)",
           "binding": "blank_by_design",
@@ -32422,7 +32625,7 @@
         },
         {
           "key": "c13",
-          "label": "Column13",
+          "label": "Column (13) (heading not legible in the Gazette copy)",
           "group": "",
           "number": "(13)",
           "binding": "blank_by_design",
@@ -32432,6 +32635,11 @@
         }
       ],
       "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A4"
+        },
         {
           "label": "MONTH ENDING",
           "binding": "calc.period",
@@ -32459,10 +32667,10 @@
       "rules_status": "draft",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Tamil Nadu/Code on OSHWC/Form XVIII-F - Register of Overtime Work.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Tamil Nadu/Code on OSHWC/Form XVIII-F - Register of Overtime Work.pdf",
+        "Records 2026-12-12: the TN Gazette copy (Extraordinary, p.214-215) prints only the column numbers of this form; headings are numbered until the official headings are confirmed. State DRAFT rules - not in force; printed only as a reference copy on request."
       ]
     },
     {
@@ -57748,90 +57956,90 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Sr. No.",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.serial",
+          "confidence": 0.9,
           "cell": "A13",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Name of the employee",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.name",
+          "confidence": 0.9,
           "cell": "B13",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Sex",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.gender",
+          "confidence": 0.9,
           "cell": "C13",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Designation / Department",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "emp.designation",
+          "confidence": 0.9,
           "cell": "D13",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Duration of payment of wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
           "cell": "E13",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Wage period From - To",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
           "cell": "F13",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Total no. of days worked during the period",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.days_worked",
+          "confidence": 0.9,
           "cell": "G13",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Column8",
+          "label": "Total overtime (hours worked or production in case of piece workers)",
           "group": "",
           "number": "(8)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
           "cell": "H13",
           "col": 8
         },
         {
           "key": "c09",
           "label": "Basic",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(9)",
-          "binding": "earn.basic",
+          "binding": "rate.basic",
           "confidence": 0.9,
           "cell": "I13",
           "col": 9
@@ -57839,9 +58047,9 @@
         {
           "key": "c10",
           "label": "DA",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(10)",
-          "binding": "earn.da",
+          "binding": "rate.da",
           "confidence": 0.9,
           "cell": "J13",
           "col": 10
@@ -57849,12 +58057,102 @@
         {
           "key": "c11",
           "label": "Allowances",
-          "group": "",
+          "group": "Rates of wages",
           "number": "(11)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "rate.allowances",
+          "confidence": 0.9,
           "cell": "K13",
           "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Overtime earning",
+          "group": "",
+          "number": "(12)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(13)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(14)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(15)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Amount of deduction from wages",
+          "group": "",
+          "number": "(16)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Total amount of wages paid",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Date of payment",
+          "group": "",
+          "number": "(18)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "Date",
+          "group": "Attendance",
+          "number": "(19)",
+          "binding": "blank_by_design",
+          "confidence": 0.0,
+          "cell": "S13",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Signature",
+          "group": "Attendance",
+          "number": "(20)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "T13",
+          "col": 20
         }
       ],
       "header_fields": [
@@ -57910,10 +58208,10 @@
       "rules_status": "draft-published",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft published",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on Wages/FORM- VII - Register of Attendance, Wages etc.pdf"
+        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on Wages/FORM- VII - Register of Attendance, Wages etc.pdf",
+        "Records 2026-12-12: column headings, numbering and bindings restructured from the state Gazette text of this form (the pack sheet had placeholder headings); state DRAFT rules - not in force: printed only as a reference copy on explicit request (include_state_drafts); the Central Code format remains the register in use (decision D-015)."
       ]
     },
     {
