@@ -14,6 +14,11 @@ package platform
 //     The account, members, locations, orders and the audit log are kept.
 //   - Retention: per org, keep bundles and datasets N months (0 = keep);
 //     a daily sweeper deletes what is older, with a dry-run view first.
+//     When the org has saved a DPDP policy (dpdp.go) with retention days
+//     in the allowed range, the sweeper uses those exact day cutoffs
+//     instead: payroll retention for datasets, register retention for
+//     generated register packs (bundles). Without a saved policy the
+//     month settings apply as before.
 //   - Legal hold: set by a platform privacy administrator; held records are
 //     shown as excluded and never deleted.
 // Every action is in the audit log (mutating requests, plus system entries
@@ -77,9 +82,13 @@ func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
 	p := privacySweepPlan{Delete: []privacySweepItem{}, Held: []privacySweepItem{}, Due: []DeleteRequest{}, Blocked: []DeleteRequest{}, Deferred: []string{}}
 	now := s.now()
 	var ret map[string]RetentionSettings
+	dpdp := map[string]DPDPPolicy{}
 	var reqs []DeleteRequest
 	_ = s.repo.AdminRead(func(st *adminState) {
 		ret = st.Retention
+		for k, v := range st.DPDP {
+			dpdp[k] = v
+		}
 		for _, r := range st.DeleteRequests {
 			if r.Status == "pending" && (orgID == "" || r.OrgID == orgID) {
 				reqs = append(reqs, r)
@@ -110,8 +119,21 @@ func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
 			p.Due = append(p.Due, r)
 		}
 	}
-	for org, rs := range ret {
-		if orgID != "" && org != orgID || (rs.BundlesMonths == 0 && rs.DatasetsMonths == 0) {
+	orgs := map[string]bool{}
+	for org := range ret {
+		orgs[org] = true
+	}
+	for org := range dpdp {
+		orgs[org] = true
+	}
+	for org := range orgs {
+		if orgID != "" && org != orgID {
+			continue
+		}
+		rs := ret[org]
+		bundleCut, bundleWhy, bundleOn := retentionCutoff(now, dpdp[org].RegisterRetentionDays, rs.BundlesMonths)
+		datasetCut, datasetWhy, datasetOn := retentionCutoff(now, dpdp[org].PayrollRetentionDays, rs.DatasetsMonths)
+		if !bundleOn && !datasetOn {
 			continue
 		}
 		add := func(it privacySweepItem) {
@@ -122,8 +144,8 @@ func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
 				p.Delete = append(p.Delete, it)
 			}
 		}
-		if rs.BundlesMonths > 0 {
-			cut := now.AddDate(0, -rs.BundlesMonths, 0)
+		if bundleOn {
+			cut := bundleCut
 			bs, err := s.repo.ListBundles(org)
 			if err != nil {
 				return p, err
@@ -131,12 +153,12 @@ func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
 			for _, b := range bs {
 				if b.CreatedAt.Before(cut) && contains(opsTerminalBundle, b.Status) {
 					add(privacySweepItem{Kind: "bundle", ID: b.ID, OrgID: org, Label: fmt.Sprintf("%s to %s, %d item(s)", b.Request.PeriodFrom, b.Request.PeriodTo, b.Total),
-						CreatedAt: b.CreatedAt, Reason: fmt.Sprintf("older than %d month(s)", rs.BundlesMonths)})
+						CreatedAt: b.CreatedAt, Reason: bundleWhy})
 				}
 			}
 		}
-		if rs.DatasetsMonths > 0 {
-			cut := now.AddDate(0, -rs.DatasetsMonths, 0)
+		if datasetOn {
+			cut := datasetCut
 			ds, err := s.repo.ListDatasets(org)
 			if err != nil {
 				return p, err
@@ -144,13 +166,32 @@ func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
 			for _, d := range ds {
 				if d.CreatedAt.Before(cut) && !activeDS[d.ID] {
 					add(privacySweepItem{Kind: "dataset", ID: d.ID, OrgID: org, Label: d.Name, CreatedAt: d.CreatedAt,
-						Reason: fmt.Sprintf("older than %d month(s)", rs.DatasetsMonths)})
+						Reason: datasetWhy})
 				}
 			}
 		}
 	}
 	sort.SliceStable(p.Delete, func(i, j int) bool { return p.Delete[i].CreatedAt.Before(p.Delete[j].CreatedAt) })
 	return p, nil
+}
+
+// validDPDPRetentionDays reports whether days is a usable DPDP retention
+// period (the statutory floor up to the maximum the policy accepts).
+func validDPDPRetentionDays(days int) bool {
+	return days >= dpdpMinRetentionDays && days <= dpdpMaxRetentionDays
+}
+
+// retentionCutoff picks the cutoff for one record kind: the org's saved
+// DPDP retention days when valid, otherwise its month setting (0 = keep).
+// The bool is false when nothing of that kind is due for deletion.
+func retentionCutoff(now time.Time, dpdpDays, months int) (time.Time, string, bool) {
+	if validDPDPRetentionDays(dpdpDays) {
+		return now.AddDate(0, 0, -dpdpDays), fmt.Sprintf("older than %d day(s) (DPDP policy)", dpdpDays), true
+	}
+	if months > 0 {
+		return now.AddDate(0, -months, 0), fmt.Sprintf("older than %d month(s)", months), true
+	}
+	return time.Time{}, "", false
 }
 
 // removeBundleFiles deletes a bundle's rendered items and ZIP.

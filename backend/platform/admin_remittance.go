@@ -236,7 +236,7 @@ func (s *Server) handleDecideRemittance(w http.ResponseWriter, r *http.Request, 
 			return errNoChange
 		}
 		if x.Status != "advised" {
-			aerr = errf(http.StatusConflict, "already_decided", "this advice is already "+x.Status)
+			aerr = errf(http.StatusConflict, "already_decided", "this advice is already %s", x.Status)
 			return errNoChange
 		}
 		x.DecidedBy = a.User.Email
