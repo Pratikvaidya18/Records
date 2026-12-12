@@ -1,7 +1,11 @@
 // MySpace guided assistant: answers. Each intent from assistant.js is answered
 // with the same API calls the menu screens make, and summarised as a compact
 // card (references and summary numbers only). Nothing here invents a value:
-// when the API has no answer, the card says so. No AI service is connected.
+// when the API has no answer, the card says so. When the organisation opted in
+// to the hybrid assistant, a question the local rules cannot match is sent to
+// POST /myspace/resolve; the server answers from this organisation's packs
+// only (rules, or an LLM grounded in those packs), and any failure keeps the
+// local fallback message.
 import {api, asList, session} from './api.js';
 // buildBundleRequest is the request shape BundleBuilder sends to POST /applicability and POST /bundles.
 import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDetail, byNewest, locationName, buildBundleRequest, loadFormatNames} from './store.js';
@@ -10,7 +14,7 @@ import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, 
 import {JOURNEYS, MANUALS, guideIdFor, manualIdFor, seesAllManuals} from './help/library.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
 import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
-import {applyPackConfig, packState, indiaEnabled, extraPrompts, packById, shortName, ORG_PACK} from './myspace-packs.js';
+import {applyPackConfig, packState, indiaEnabled, extraPrompts, packById, shortName, ORG_PACK, hybridEnabled} from './myspace-packs.js';
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
 export const LEGAL_LINE = 'This explains the values Records uses; it is not legal advice. Legal certification remains with your compliance reviewer.';
@@ -119,6 +123,7 @@ export async function respond(p) {
   const ask = missingFor(p.intent, e);
   let r;
   if (ask && !(p.intent === 'validate' && datasetPeriods().length === 1)) r = clarify(p, ask);
+  else if (!HANDLERS[p.intent] && p.text && hybridEnabled()) r = await serverAnswer(p);
   else r = await (HANDLERS[p.intent] || fallback)(p, e);
   if (r.card) {
     r.card.understood = p.understood || [];
@@ -509,6 +514,48 @@ function knowledgeAnswer(p) {
   const card = {type: 'guide', title: clip(k.title, 120), menu, steps: [], knowledge: true, knowledgeId: k.id, packId: k.pack_id, country: k.country_scope || 'GLOBAL', links};
   if (pack?.starter) card.note = STARTER_LINE;
   return {text: clip(k.answer, 2000), card};
+}
+
+// ---- hybrid assistant (POST /myspace/resolve, myspace_llm.go) ----
+export const AI_LINE = 'AI answer from your organisation’s active MySpace packs and its own answers only; it does not see your employees, wages or files. It is not legal advice: confirm with your compliance reviewer.';
+export const AI_UNGROUNDED_LINE = 'Your active packs do not cover this. Ask your compliance reviewer, or have an administrator add an answer in MySpace settings.';
+// Intents the server may name that run with no further detail from the user.
+const SERVER_INTENTS = ['summary', 'returns', 'upload', 'jobs', 'repository', 'portal', 'holiday', 'gate', 'karma_help', 'karma_status', 'approvals', 'unanswered'];
+
+/**
+ * Ask the server about a question the local rules did not match (hybrid mode
+ * only). Network errors, 503 (provider off, no fallback) and unmatched
+ * answers all end in the local fallback message; nothing is invented here.
+ */
+export async function serverAnswer(p) {
+  let res;
+  try {
+    res = await api('/myspace/resolve', {method: 'POST', body: {text: clip(p.text, 4000)}});
+  } catch { return fallback(); }
+  return (await fromResolve(res, p)) || fallback();
+}
+
+async function fromResolve(res, p) {
+  if (!res || typeof res !== 'object') return null;
+  if (res.intent === 'answer' && typeof res.text === 'string' && res.text.trim()) return aiAnswer(res);
+  if (res.intent === 'knowledge' && res.knowledge_id) {
+    if (packState().knowledge.some(k => k.id === res.knowledge_id)) return knowledgeAnswer({entities: {knowledgeId: res.knowledge_id}});
+    if (res.text) return {text: clip(res.text, 2000), card: {type: 'guide', title: clip(res.title || 'MySpace answer', 120), menu: 'MySpace', steps: [], knowledge: true, knowledgeId: res.knowledge_id, packId: res.pack_id || '', links: []}};
+    return null;
+  }
+  if (SERVER_INTENTS.includes(res.intent) && HANDLERS[res.intent]) {
+    const q = {...p, intent: res.intent, entities: p.entities || {}};
+    return HANDLERS[res.intent](q, q.entities);
+  }
+  return null;
+}
+
+function aiAnswer(res) {
+  const grounded = res.grounded !== false;
+  const links = (Array.isArray(res.links) ? res.links : []).filter(l => l && l.label && /^(\/(?!\/)|https:\/\/)/.test(l.href || '')).slice(0, 5).map(l => ({label: clip(l.label, 80), href: l.href}));
+  const sources = (Array.isArray(res.sources) ? res.sources : []).filter(x => typeof x === 'string').slice(0, 5);
+  return {text: clip(res.text, 2000), card: {type: 'guide', title: clip(res.title || 'MySpace answer', 120), menu: 'MySpace assistant (AI, from your packs)', steps: [],
+    ai: true, grounded, sources, links, note: grounded ? AI_LINE : AI_UNGROUNDED_LINE + ' ' + AI_LINE}};
 }
 
 function fallback() {
