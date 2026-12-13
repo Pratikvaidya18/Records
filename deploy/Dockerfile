@@ -14,7 +14,7 @@ RUN mkdir -p /src/docs/design/Records_UI_UX
 COPY docs/design/Records_UI_UX/MENU_CONFIG.json docs/design/Records_UI_UX/design-tokens.css /src/docs/design/Records_UI_UX/
 RUN npm run build
 
-FROM golang:1.24-bookworm AS api
+FROM golang:1.27-bookworm AS api
 WORKDIR /src/backend
 COPY backend/go.mod backend/go.sum ./
 COPY backend/storage/go.mod backend/storage/go.sum ./storage/

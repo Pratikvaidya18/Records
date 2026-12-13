@@ -68,3 +68,16 @@ export function hasCapability(cap) {
   const caps = session.access?.capabilities;
   return !Array.isArray(caps) || caps.includes(cap);
 }
+
+/**
+ * O-7: the screens that read GET /locations themselves (Locations page,
+ * location picker, holiday calendar) ask here first, like the store does for
+ * the shared lists. Resolves false for a role without the capability, and for
+ * a desk with no client chosen or assigned (the server would answer 403/409
+ * and the browser would log it), so those users see an empty list quietly.
+ */
+export async function clientListAllowed(cap = 'location.read') {
+  const wait = clientScopeReady();
+  if (wait) await wait;
+  return hasCapability(cap) && !clientDataBlocked();
+}

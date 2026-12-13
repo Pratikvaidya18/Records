@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDPDPPolicy(t *testing.T) {
@@ -204,4 +205,240 @@ func TestDPDPRightsGate(t *testing.T) {
 
 func workforceEmployeeFixture() workforce.Employee {
 	return workforce.Employee{Code: "E1", Name: "Asha", Mobile: "9999999999", HomeState: "Bihar", Department: "Ops"}
+}
+
+// ---------- DPDP retention days in the daily sweep ----------
+
+// dpdpSweepFixture is one org with a sample dataset and a finished
+// register pack (bundle), both created at the test clock's start.
+type dpdpSweepFixture struct {
+	e        *testEnv
+	org      string
+	dataset  string
+	bundle   string
+	startsAt time.Time
+}
+
+func newDPDPSweepFixture(t *testing.T, email string) *dpdpSweepFixture {
+	t.Helper()
+	e := platformEnv(t)
+	c := e.client().mustRegister(email)
+	ds := c.sample()
+	id := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09"}).json(t)["id"].(string)
+	if st := c.waitBundle(id)["status"]; st != "done" && st != "partial" {
+		t.Fatalf("bundle status %v", st)
+	}
+	return &dpdpSweepFixture{e: e, org: c.org, dataset: ds, bundle: id, startsAt: e.clock.Now()}
+}
+
+func (f *dpdpSweepFixture) setRetention(t *testing.T, bundlesMonths, datasetsMonths int, hold bool) {
+	t.Helper()
+	if err := f.e.srv.repo.AdminMutate(func(st *adminState) error {
+		if st.Retention == nil {
+			st.Retention = map[string]RetentionSettings{}
+		}
+		x := st.Retention[f.org]
+		x.OrgID, x.BundlesMonths, x.DatasetsMonths, x.LegalHold = f.org, bundlesMonths, datasetsMonths, hold
+		if hold {
+			x.HoldReason = "Synthetic legal hold"
+		}
+		st.Retention[f.org] = x
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (f *dpdpSweepFixture) setDPDP(t *testing.T, payrollDays, registerDays int) {
+	t.Helper()
+	if err := f.e.srv.repo.AdminMutate(func(st *adminState) error {
+		if st.DPDP == nil {
+			st.DPDP = map[string]DPDPPolicy{}
+		}
+		p := defaultDPDPPolicy(f.org)
+		p.PayrollRetentionDays, p.RegisterRetentionDays = payrollDays, registerDays
+		st.DPDP[f.org] = p
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// at moves the clock to the given number of days after the records were made.
+func (f *dpdpSweepFixture) at(days int) {
+	f.e.clock.Advance(f.startsAt.AddDate(0, 0, days).Sub(f.e.clock.Now()))
+}
+
+// plan returns kind -> reason for what the sweep would delete / hold for the org.
+func (f *dpdpSweepFixture) plan(t *testing.T) (del, held map[string]string) {
+	t.Helper()
+	p, err := f.e.srv.planSweep(f.org)
+	if err != nil {
+		t.Fatal(err)
+	}
+	del, held = map[string]string{}, map[string]string{}
+	for _, it := range p.Delete {
+		if it.OrgID != f.org {
+			t.Fatalf("plan for %s lists another org's item %+v", f.org, it)
+		}
+		del[it.Kind] = it.Reason
+	}
+	for _, it := range p.Held {
+		held[it.Kind] = it.Reason
+	}
+	return del, held
+}
+
+func (f *dpdpSweepFixture) sweep(t *testing.T) SweepRun {
+	t.Helper()
+	run, err := f.e.srv.runSweep("schedule", "system", f.org)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run
+}
+
+func (f *dpdpSweepFixture) exists(t *testing.T) (dataset, bundle bool) {
+	t.Helper()
+	_, err := f.e.srv.repo.Dataset(f.org, f.dataset)
+	dataset = err == nil
+	bs, err := f.e.srv.repo.ListBundles(f.org)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, b := range bs {
+		if b.ID == f.bundle {
+			bundle = true
+		}
+	}
+	return dataset, bundle
+}
+
+func TestDPDPRetentionSweepUsesPolicyDays(t *testing.T) {
+	f := newDPDPSweepFixture(t, "dpdp-sweep@example.com")
+	// Month settings that would delete both after a month; the saved DPDP
+	// policy takes precedence with its exact day cutoffs.
+	f.setRetention(t, 1, 1, false)
+	f.setDPDP(t, 1200, 1100)
+
+	f.at(40)
+	if del, _ := f.plan(t); len(del) != 0 {
+		t.Fatalf("day 40: DPDP days must override the 1-month settings, plan %v", del)
+	}
+	f.at(1100) // exactly at the register cutoff: not older yet
+	if del, _ := f.plan(t); len(del) != 0 {
+		t.Fatalf("day 1100: nothing is older than its cutoff yet, plan %v", del)
+	}
+	f.at(1101)
+	del, _ := f.plan(t)
+	if len(del) != 1 || !strings.Contains(del["bundle"], "1100 day(s) (DPDP policy)") {
+		t.Fatalf("day 1101: only the register pack is due, plan %v", del)
+	}
+	if run := f.sweep(t); run.Deleted["bundles"] != 1 || run.Deleted["datasets"] != 0 {
+		t.Fatalf("day 1101 sweep %+v", run)
+	}
+	if ds, b := f.exists(t); !ds || b {
+		t.Fatalf("day 1101: dataset kept=%v, bundle kept=%v", ds, b)
+	}
+	f.at(1200)
+	if del, _ := f.plan(t); len(del) != 0 {
+		t.Fatalf("day 1200: payroll dataset not older than 1200 days yet, plan %v", del)
+	}
+	f.at(1201)
+	del, _ = f.plan(t)
+	if len(del) != 1 || !strings.Contains(del["dataset"], "1200 day(s) (DPDP policy)") {
+		t.Fatalf("day 1201: payroll dataset due, plan %v", del)
+	}
+	if run := f.sweep(t); run.Deleted["datasets"] != 1 || run.Deleted["bundles"] != 0 {
+		t.Fatalf("day 1201 sweep %+v", run)
+	}
+	if ds, b := f.exists(t); ds || b {
+		t.Fatalf("day 1201: dataset kept=%v, bundle kept=%v", ds, b)
+	}
+}
+
+func TestDPDPRetentionSweepPolicyWithoutMonthSettings(t *testing.T) {
+	// A saved DPDP policy alone (no month retention row) drives the sweep.
+	f := newDPDPSweepFixture(t, "dpdp-sweep-only@example.com")
+	f.setDPDP(t, 1095, 1095)
+	f.at(1094)
+	if del, _ := f.plan(t); len(del) != 0 {
+		t.Fatalf("day 1094 plan %v", del)
+	}
+	f.at(1096)
+	if del, _ := f.plan(t); len(del) != 2 {
+		t.Fatalf("day 1096: dataset and bundle due, plan %v", del)
+	}
+	if run := f.sweep(t); run.Deleted["datasets"] != 1 || run.Deleted["bundles"] != 1 {
+		t.Fatalf("sweep %+v", run)
+	}
+}
+
+func TestDPDPRetentionSweepFallsBackToMonths(t *testing.T) {
+	t.Run("no policy saved", func(t *testing.T) {
+		f := newDPDPSweepFixture(t, "dpdp-fallback@example.com")
+		f.setRetention(t, 1, 2, false)
+		if _, set := f.e.srv.dpdpPolicy(f.org); set {
+			t.Fatal("unexpected saved DPDP policy")
+		}
+		f.at(40)
+		del, _ := f.plan(t)
+		if len(del) != 1 || del["bundle"] != "older than 1 month(s)" {
+			t.Fatalf("day 40: bundle due by months, plan %v", del)
+		}
+		f.at(70)
+		del, _ = f.plan(t)
+		if len(del) != 2 || del["dataset"] != "older than 2 month(s)" {
+			t.Fatalf("day 70: both due by months, plan %v", del)
+		}
+		if run := f.sweep(t); run.Deleted["bundles"] != 1 || run.Deleted["datasets"] != 1 {
+			t.Fatalf("sweep %+v", run)
+		}
+		if ds, b := f.exists(t); ds || b {
+			t.Fatalf("dataset kept=%v, bundle kept=%v", ds, b)
+		}
+	})
+	t.Run("out-of-range policy days are ignored", func(t *testing.T) {
+		f := newDPDPSweepFixture(t, "dpdp-invalid@example.com")
+		f.setRetention(t, 1, 0, false)
+		f.setDPDP(t, 30, 0) // below the statutory floor: never used as a cutoff
+		f.at(40)
+		del, _ := f.plan(t)
+		if len(del) != 1 || del["bundle"] != "older than 1 month(s)" {
+			t.Fatalf("plan %v", del)
+		}
+	})
+	t.Run("nothing configured keeps everything", func(t *testing.T) {
+		f := newDPDPSweepFixture(t, "dpdp-keep@example.com")
+		f.at(4000)
+		if del, held := f.plan(t); len(del) != 0 || len(held) != 0 {
+			t.Fatalf("plan %v held %v", del, held)
+		}
+		if run := f.sweep(t); len(run.Deleted) != 0 {
+			t.Fatalf("sweep %+v", run)
+		}
+	})
+}
+
+func TestDPDPRetentionSweepRespectsLegalHold(t *testing.T) {
+	f := newDPDPSweepFixture(t, "dpdp-hold@example.com")
+	f.setDPDP(t, 1095, 1095)
+	f.setRetention(t, 1, 1, true)
+	f.at(1500)
+	del, held := f.plan(t)
+	if len(del) != 0 || len(held) != 2 || !strings.Contains(held["dataset"], "excluded: legal hold") || !strings.Contains(held["bundle"], "DPDP policy") {
+		t.Fatalf("held plan delete %v held %v", del, held)
+	}
+	run := f.sweep(t)
+	if run.Deleted["bundles"] != 0 || run.Deleted["datasets"] != 0 || len(run.Held) != 1 || run.Held[0] != f.org {
+		t.Fatalf("held sweep %+v", run)
+	}
+	if ds, b := f.exists(t); !ds || !b {
+		t.Fatalf("legal hold: dataset kept=%v, bundle kept=%v", ds, b)
+	}
+	// lifting the hold makes the same records due
+	f.setRetention(t, 1, 1, false)
+	if del, _ := f.plan(t); len(del) != 2 {
+		t.Fatalf("after hold lifted, plan %v", del)
+	}
 }

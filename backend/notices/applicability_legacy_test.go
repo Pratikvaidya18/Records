@@ -94,7 +94,7 @@ func (p *Pack) legacyDecide(e Effective, opts Options) Applicability {
 			add("LC-KA-OSH-02", draftWhy("Karnataka: draft KA OSH Rules 2026 r.34 Form XI"))
 			add("LC-KA-OSH-03", draftWhy("Karnataka: draft KA OSH Rules 2026 r.30(1) weekly day of rest"))
 		}
-		res.Gaps = append(res.Gaps, "Karnataka: Kannada text of Form P, and the r.24(5) extracts of the Act, were not in the English rules text read; English Form P is printed. Final OSH rules are not in the pack.")
+		res.Gaps = append(res.Gaps, "Karnataka: Kannada Form P is an unofficial translation of the English rules text (verify before display); the r.24(5) extracts of the Act were not in the English rules text read. Final OSH rules are not in the pack.")
 	case st == "Tamil Nadu":
 		add("ST-TN-SE-01", "Tamil Nadu: TN S&E Rules 1948 r.16(4)(a)")
 		if drafts {
@@ -114,10 +114,10 @@ func (p *Pack) legacyDecide(e Effective, opts Options) Applicability {
 	case st == "Gujarat" && !central:
 		add("LC-GJ-OSH-01", "Gujarat (state sphere): OSH (Gujarat) Rules 2025 r.28 Form 12")
 		add("ST-GJ-SE-01", "Gujarat: Gujarat Shops and Establishments (Regulation of Employment and Conditions of Service) Rules, 2020 r.12 Form K")
-		res.Gaps = append(res.Gaps, "Gujarat: Gujarati text of Form K was not in the English Gazette Part IV-B; English Form K is printed. Form L (shift list) is not built: the Gazette text layer does not fix its columns.")
+		res.Gaps = append(res.Gaps, "Gujarat: Gujarati Form K is an unofficial translation of the English Gazette Part IV-B (verify before display). Form L (shift list) is not built: the Gazette text layer does not fix its columns.")
 	case st == "Telangana" && !central:
 		add("ST-TS-SE-01", "Telangana: Telangana Shops and Establishments Rules, 1990 r.29(3) Form XXIV")
-		res.Gaps = append(res.Gaps, "Telangana: Telugu text of Form XXIV is not in the English rules. Rule 29(4) requires only such abstracts as the Government may direct; no directed abstract was read.")
+		res.Gaps = append(res.Gaps, "Telangana: Telugu Form XXIV is an unofficial translation of the English rules (verify before display). Rule 29(4) requires only such abstracts as the Government may direct; no directed abstract was read.")
 	case st == "Ladakh" && !central:
 		add("LC-LA-OSH-01", "Ladakh (state sphere): OSH&WC (Ladakh) Rules 2026 r.38(1) Form 15")
 	case st == "Mizoram" && !central:

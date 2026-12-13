@@ -4,7 +4,7 @@ package platform
 
 import "net/http"
 
-// Staging spot-check t39 (item 3, team gaps item 5): a browser tab that
+// A browser tab that
 // names a client in X-Records-Client which the caller cannot work on used
 // to get 200 with empty lists on the client screens. tabClientRefusal says
 // why the named client did not become the active one:

@@ -629,7 +629,7 @@ var (
 // footerCalendarYear prints the holiday list's own year in a notice footer.
 // The pack's templates carry the year they were drawn up for ("Applicable:
 // calendar year 2026", "(2026 state notifications)"); a notice for another
-// year printed "— 2027 —" over a 2026 footer (staging F-03, 11 Dec 2026).
+// year printed "— 2027 —" over a 2026 footer.
 // A blank or malformed year leaves the footer as the template has it.
 func footerCalendarYear(s, year string) string {
 	year = strings.TrimSpace(year)

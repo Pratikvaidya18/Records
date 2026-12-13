@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// Staging re-test (0413a6d): with four register bundles running at once, one
+// With four register bundles running at once, one
 // Form XX failed with "PDF_MISSING: chromium produced no PDF" - Chromium
 // exited cleanly and wrote nothing (the rest of the log was dbus noise).
 // Every print has its own temp directory and profile, so no path is shared;

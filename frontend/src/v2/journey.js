@@ -196,7 +196,7 @@ export function assess(facts, screen) {
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
   } else if ((!f.dataset && !f.bundle) || monthMissing(f)) {
     // A chosen month that is not in the data waits for that month's file,
-    // whatever pack another month has (staging spot-check t39). An
+    // whatever pack another month has. An
     // unfinished column map is decided above.
     const href = withQuery(PATHS.upload, f);
     const why = !f.dataset
@@ -280,7 +280,7 @@ export function assess(facts, screen) {
  * period (PR #12). With a month chosen, the pack and its missing facts are
  * that month's: period_status from GET /clients?period= when the server
  * sends it for this month, else the latest pack only when it covers the
- * month. Mapping and checks come from period_status (staging spot-check t39).
+ * month. Mapping and checks come from period_status.
  */
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};

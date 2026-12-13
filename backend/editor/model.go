@@ -96,6 +96,9 @@ type GovLayoutOrigin struct {
 	FileName   string `json:"file_name,omitempty"`
 	FileSHA256 string `json:"file_sha256,omitempty"`
 	Sheet      string `json:"sheet,omitempty"`
+	// FileType is the imported file's format: "" (xlsx, the original import),
+	// docx, html or pdf. For docx, html and pdf Sheet names the table ("Table 1").
+	FileType string `json:"file_type,omitempty"`
 	// Lineage (1-C) and inheritance (D2). The parent is the format the copy
 	// was taken from: a catalogue or global format, a client (org) format,
 	// another editor layout or one published version.

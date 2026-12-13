@@ -412,11 +412,15 @@ export function parse(text, ctx = {}) {
   if (intent === 'unknown' && (inspection || registers.length) && (period || loc.ids.length)) intent = 'prepare';
   // Pack knowledge fills gaps: when nothing else matched, or when the only
   // match is a generic explainer with no rules-library topic or date (which
-  // would just ask "which rule?"). The organisation's own entries may also
-  // override a weaker built-in intent.
+  // would just ask "which rule?"). An entry from any active pack, or the
+  // organisation's own, also overrides a built-in intent it outscores: a
+  // generic portal word such as "documents" (repository, weight 3) must not
+  // beat a phrase the pack itself ships ("employee documents", weight 6; the
+  // UAE quick prompt "Which employee documents should we keep in the UAE?",
+  // M-04). Ties keep the built-in intent.
   const knowledge = matchKnowledge(all);
   const bareExplain = intent === 'explain' && !topic && !date;
-  const useKnowledge = knowledge && (intent === 'unknown' || bareExplain || (knowledge.entry.pack_id === ORG_PACK && knowledge.score > best));
+  const useKnowledge = knowledge && (intent === 'unknown' || bareExplain || knowledge.score > best);
   if (useKnowledge) intent = 'knowledge';
   // "what changed on 17 Sep" with no topic is still an explainer
   if (intent === 'explain' && !topic && !date && !period) intent = 'explain';

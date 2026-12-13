@@ -227,6 +227,11 @@ type layoutPlan struct {
 	PageSec   []int
 	PageOpen  []bool
 	PageClose []bool
+	// Register Editor canvas (canvas.go): the positioned header band, the
+	// header fields left for the regular block, the signature position.
+	Canvas       *canvasPlan
+	CanvasHeader []headerVal
+	CanvasSig    *canvasSig
 }
 
 // opensBlock reports whether page pi prints the title and header block: the
@@ -404,6 +409,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 			}
 		}
 	}
+	applyCanvasWeights(m, minW, weight, lp.ContentW)
 	sumMin, sumWt := 0.0, 0.0
 	for j := range cols {
 		sumMin += minW[j]
@@ -441,6 +447,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		hf, rh, hh := lp.planHF(sec.Header, hcols, pc.Body, 0, ms)
 		lp.SecHF, lp.SecHFRowH, lp.SecHFH = append(lp.SecHF, hf), append(lp.SecHFRowH, rh), append(lp.SecHFH, hh)
 	}
+	lp.planCanvas(m, ms)
 
 	// ---- continuation line (pages 2..n)
 	lp.ContLine = strings.TrimSpace(joinNonEmpty(" · ", e.FormCode, e.Title, m.PeriodTxt, m.Entry.State))
@@ -572,6 +579,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	}
 
 	lp.planFooter(m, ms)
+	lp.planCanvasFooter(m, ms)
 	lp.planPageFooter(status, ms)
 	pc = lp.PC
 
@@ -1054,9 +1062,16 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 				fmt.Fprintf(&d, "<div class=\"tl\" style=\"font-size:%spt;line-height:%spt;height:%spt;font-weight:%s\">%s</div>\n", f2(t.Size), f2(t.LH), f2(float64(len(t.Lines))*t.LH), w, escLines(t.Lines))
 			}
 			d.WriteString("<div class=\"gap\"></div>\n")
+			writeCanvasBand(&d, lp)
 			ncell := pc.HeaderCols
 			if len(m.Header) < 2 {
 				ncell = 1
+			}
+			if lp.Canvas != nil && lp.CanvasHeader != nil {
+				ncell = pc.HeaderCols
+				if len(lp.CanvasHeader) < 2 {
+					ncell = 1
+				}
 			}
 			if lp.PageSec != nil {
 				si := lp.PageSec[pi]
@@ -1071,7 +1086,11 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			writeTable(&d, m, lp, pr, pi == total-1)
 		}
 		if lp.closesBlock(pi) && !lp.Form {
-			writeSig(&d, lp)
+			if lp.CanvasSig != nil && len(lp.Footer) > 0 {
+				writeCanvasSig(&d, lp)
+			} else {
+				writeSig(&d, lp)
+			}
 		}
 		d.WriteString("</div>\n")
 		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n", esc(pageFooterText(req.Status, pi+1, total)))

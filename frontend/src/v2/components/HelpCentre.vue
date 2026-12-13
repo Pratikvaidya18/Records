@@ -10,6 +10,9 @@ import {route} from '../router.js';
 
 const openJourney = ref(route.query.journey || JOURNEYS[0].id);
 const journey = computed(() => JOURNEYS.find(j => j.id === openJourney.value) || JOURNEYS[0]);
+// Spoken lessons exist only for these journeys; others show the written steps alone.
+const SPOKEN_LESSONS = new Set(['start', 'locations', 'upload', 'checks', 'registers', 'returns', 'notices', 'inspection', 'access', 'editor', 'approvals', 'billing']);
+const hasSpokenLesson = computed(() => SPOKEN_LESSONS.has(journey.value.id));
 const all = computed(() => session.user && seesAllManuals(access.value.role));
 const mineId = computed(() => manualIdFor(access.value.role, access.value.workspace));
 const manuals = computed(() => all.value ? MANUALS : MANUALS.filter(m => m.id === mineId.value));
@@ -36,7 +39,7 @@ watch(manuals, list => { if (!list.some(m => m.id === openManual.value)) openMan
       <p>{{ journey.what }}</p>
       <p class="r-small"><strong>Who this is for.</strong> {{ journey.who }}</p>
     </article>
-    <figure class="r-card r-section-sm">
+    <figure v-if="hasSpokenLesson" class="r-card r-section-sm">
       <figcaption class="r-xs r-muted">Spoken lesson for this journey. It is not a recording of a filing, and nothing is submitted.</figcaption>
       <video class="r-help-video" controls preload="metadata" :src="'/assets/help/' + journey.id + '.mp4'" :key="journey.id">
         Your browser cannot play this lesson. The written steps below say the same thing.

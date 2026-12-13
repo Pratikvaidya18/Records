@@ -227,6 +227,7 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			}
 		}
 	}
+	out = append(out, govCanvasIssues(e)...)
 	return out
 }
 

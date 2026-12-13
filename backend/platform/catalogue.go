@@ -203,7 +203,39 @@ func (s *Server) scopeFor(a *authCtx, datasetID string, locationIDs, zones []str
 		}
 		return ds, nil, e
 	}
+	// A named dataset that holds records but none at any of the caller's
+	// locations is another client's (or location's) dataset: refused as not
+	// found, like GET /datasets/{id}, instead of being run on the caller's own
+	// client as an empty dataset.
+	// A dataset with no records at all stays usable.
+	if !datasetTouchesScope(ds, a.LocationIDs) {
+		return workforce.Dataset{}, nil, errNotFoundAPI
+	}
 	return filterDataset(ds, locs, nil), locs, nil
+}
+
+// datasetTouchesScope reports whether a dataset is usable by a caller limited
+// to the given locations: it holds no records at all, or holds a record at
+// one of them.
+func datasetTouchesScope(ds workforce.Dataset, locationIDs []string) bool {
+	if len(ds.Employees) == 0 && len(ds.Months) == 0 {
+		return true
+	}
+	in := map[string]bool{}
+	for _, id := range locationIDs {
+		in[id] = true
+	}
+	for _, e := range ds.Employees {
+		if in[e.LocationID] {
+			return true
+		}
+	}
+	for _, m := range ds.Months {
+		if in[m.LocationID] {
+			return true
+		}
+	}
+	return false
 }
 
 // scope resolves a dataset and the org's locations, optionally filtered.

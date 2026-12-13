@@ -33,6 +33,7 @@ function defaults() {
     currency: 'INR',
     engine: 'rules',
     providerStatus: 'rules_only',
+    llmAvailable: false, // the server has an LLM provider (RECORDS_LLM_*); never the URL, model or key
     canEdit: false,
     limits: {},
     version: 0,
@@ -71,6 +72,7 @@ export function applyPackConfig(resp) {
     currency: resp.currency || '',
     engine: resp.engine || 'rules',
     providerStatus: resp.provider_status || 'rules_only',
+    llmAvailable: resp.llm_available === true,
     canEdit: resp.can_edit === true,
     limits: resp.limits || {},
     version: state.version + 1,
@@ -83,6 +85,14 @@ export function resetPackConfig() {
   const v = state.version;
   Object.assign(state, defaults(), {version: v + 1});
   return state;
+}
+
+/** Modes that may ask the server (POST /myspace/resolve) when the local rules do not match. */
+export const HYBRID_MODES = ['hybrid', 'llm_provider'];
+export const LLM_PROVIDER = 'llm';
+/** True when the organisation opted in to the hybrid/LLM assistant (loaded from the server). */
+export function hybridEnabled() {
+  return state.source === 'server' && HYBRID_MODES.includes(state.config.assistant_mode) && state.config.provider_enabled === true;
 }
 
 export const indiaEnabled = () => state.config.enabled_packs.includes(INDIA_PACK);

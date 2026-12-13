@@ -125,6 +125,7 @@ func govCheckDraftSafety(d *GovLayoutDraft) []govIssue {
 			out = append(out, govNewIssue("error", "invalid_binding", fmt.Sprintf("header_fields[%d]", i), fmt.Sprintf("Header %q: %q is not a field. Choose one from the list.", h.Label, truncate(h.Binding, 80))))
 		}
 	}
+	out = append(out, govCanvasSafety(e.Canvas)...)
 	for _, t := range d.Tests {
 		if len(t.Expect) > govMaxLayoutExpect {
 			out = append(out, govNewIssue("error", "too_large", "tests", fmt.Sprintf("A test case may check at most %d cells.", govMaxLayoutExpect)))
@@ -398,5 +399,6 @@ func govBuildEntry(l GovLayout, status string) workforce.FormatEntry {
 	for i := range e.Columns {
 		e.Columns[i].Col, e.Columns[i].Cell = 0, ""
 	}
+	govApplyCanvasOrder(&e)
 	return e
 }

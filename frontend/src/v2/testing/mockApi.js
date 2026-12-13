@@ -114,6 +114,7 @@ export function createMockApi(opts = {}) {
   const state = {
     myspace: opts.myspace || null, // MySpace config (null: defaults)
     myspaceCanEdit: opts.myspaceCanEdit,
+    llmAvailable: opts.llmAvailable === true, // GET /myspace/config llm_available
     authed: opts.authed ?? true,
     user: {id: 'u1', name: 'Priya Rao', email: 'priya@example.test'},
     org: {id: 'org-1', name: 'Rao Textiles', kind: opts.orgKind || 'company'},
@@ -272,7 +273,8 @@ export function createMockApi(opts = {}) {
     'PUT /myspace/config': ({body}) => {
       const cfg = {...mockMySpaceConfig(state)};
       if (body?.reset) Object.assign(cfg, MOCK_DEFAULT_CONFIG());
-      for (const k of ['default_country', 'default_locale', 'assistant_mode', 'custom_prompts', 'disabled_intents']) if (body && k in body) cfg[k] = body[k];
+      for (const k of ['default_country', 'default_locale', 'assistant_mode', 'provider_name', 'provider_enabled', 'fallback_to_rules', 'custom_prompts', 'disabled_intents']) if (body && k in body) cfg[k] = body[k];
+      if (cfg.assistant_mode === 'rule_based') cfg.provider_enabled = false;
       if (body?.enabled_packs) {
         const bad = body.enabled_packs.find(id => !MOCK_PACKS.some(p => p.id === id));
         if (bad) return json(422, {error: 'Unknown pack ' + bad, code: 'validation_failed', fields: {enabled_packs: 'Unknown pack ' + bad}});
@@ -283,6 +285,8 @@ export function createMockApi(opts = {}) {
       state.myspace = cfg;
       return json(200, mockMySpaceView(state));
     },
+    // MySpace server resolve (myspace_config.go): rules only by default
+    'POST /myspace/resolve': () => json(200, {intent: 'unknown', matched: [], score: 0, provider: 'rules'}),
     'GET /templates/input.xlsx': () => json(200, 'XLSX'),
     ...(opts.routes || {}),
   };
@@ -357,5 +361,5 @@ export function mockMySpaceView(state) {
     knowledge: [...packs.flatMap(p => p.knowledge_entries), ...cfg.custom_knowledge.map(k => ({...k, pack_id: 'org'}))],
     intent_aliases: aliases, disabled_intents: cfg.disabled_intents, locale: cfg.default_locale,
     currency: (packs.find(p => p.country_code === cfg.default_country) || {}).currency || '', engine: 'rules', provider_status: 'rules_only',
-    can_edit: state.myspaceCanEdit !== false, limits: {custom_prompts: 12, custom_knowledge: 50}};
+    can_edit: state.myspaceCanEdit !== false, limits: {custom_prompts: 12, custom_knowledge: 50}, llm_available: state.llmAvailable === true};
 }
