@@ -207,6 +207,7 @@ type layoutPlan struct {
 	Cells     [][][]string // [row][col] wrapped lines
 	RowH      []float64
 	NoteLines []string
+	handRows  bool // hand-entry copy: the body rows are empty ruled rows added by the layout
 	NoteH     float64
 	TotalLine [][]string
 	TotalsH   float64
@@ -583,6 +584,13 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	lp.planPageFooter(status, ms)
 	pc = lp.PC
 
+	// A hand-entry reference copy (a register kept by hand, e.g. TN IR Form
+	// II and TN OSHWC Forms XVIII-E and XVIII-F) has no data rows: rule the
+	// rest of the page with empty rows to write in by hand.
+	if handEntryRuled(m) && len(lp.RowH) == 0 && len(m.Sections) == 0 {
+		lp.handRows = true
+	}
+
 	// ---- explicit pagination
 	avail := func(first bool) float64 {
 		a := H - pc.MT - pc.MB - lp.theadH() - pageSlack
@@ -599,6 +607,9 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	}
 	if avail(false) < pc.MinRowH+tail || avail(true) < pc.MinRowH {
 		return nil, &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "Title, header block and headings leave no room for rows on this page size."}
+	}
+	if lp.handRows {
+		lp.ruleHandEntryRows(m, avail(true)-tail, pc.MinRowH)
 	}
 	if len(m.Sections) > 0 {
 		if err := lp.paginateSections(m, avail, tail); err != nil {
@@ -1200,7 +1211,10 @@ func writeTable(d *bytes.Buffer, m *docModel, lp *layoutPlan, pr [2]int, last bo
 	for i := pr[0]; i < pr[1]; i++ {
 		fmt.Fprintf(d, "<tr style=\"height:%spt\" data-row=\"%d\">", f2(lp.RowH[i]), i+1)
 		for j, lines := range lp.Cells[i] {
-			v := m.Rows[i][j]
+			v := ""
+			if !lp.handRows {
+				v = m.Rows[i][j]
+			}
 			cls := "l"
 			switch {
 			case m.Columns[j].Binding == "calc.serial" || isDayCol(m.Columns[j]):

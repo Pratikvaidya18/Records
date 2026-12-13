@@ -37,6 +37,14 @@ func databaseDSN(getenv func(string) string) string {
 // buildV2 wires the v2 product API: the embedded format catalogue, the
 // compliance engine, the Karma statutory renderer and the platform server.
 // Its data lives under DATA_DIR/v2, separate from the legacy workspace store.
+// sessionHintShell adds the readable session hint cookie to SPA shell responses.
+func sessionHintShell(next http.Handler) http.Handler {
+	return platform.SessionHintShell(v2srv, next)
+}
+
+// v2srv is the Records v2 server built by buildV2 (nil when it is not built).
+var v2srv *platform.Server
+
 func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), error) {
 	lib, err := library.Load()
 	if err != nil {
@@ -134,6 +142,7 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		log.Printf("karma desk sign-ins were not checked: %v", err)
 	}
 	legacyGate = srv.LegacyGate // legacy /api/* requires sign-in (platform/legacy_gate.go)
+	v2srv = srv                 // session hint cookie on the SPA shell (platform/session_hint.go)
 	return srv.Handler(), srv.Close, nil
 }
 

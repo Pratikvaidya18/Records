@@ -161,7 +161,17 @@ export function asList(body, key) {
   return [];
 }
 
+// The server sends the readable hint cookie records_signed_in with every SPA
+// shell response: "0" when the browser holds no session cookie. A signed-out
+// visitor then does not ask GET /me, whose 401 the browser would log as a
+// console error (staging retest f0cb905, Help page). Without the hint (the
+// Vite dev server) the probe runs as before.
+export function signedOutByHint() {
+  try { return /(?:^|;\s*)records_signed_in=0(?:;|$)/.test(globalThis.document?.cookie || ''); } catch { return false; }
+}
+
 export async function loadMe() {
+  if (!session.user && signedOutByHint()) { clearSession(); return null; }
   try { const me = await api('/me'); setSession(me); return me; }
   catch (e) { if (e.status === 401) { clearSession(); return null; } session.checked = true; throw e; }
 }

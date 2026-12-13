@@ -4726,12 +4726,12 @@
   "missing": 3
  },
  "karma-lc-tamil-nadu-code-ir-ii-register-of-membership-and-subscription@loc-blr": {
-  "html_sha256": "1900e62ddcd12e7eed1677f342c8d2d686c6272e5a1602b24b2685f4baa9014a",
+  "html_sha256": "a0a6fea51e097f118573844c505d56600f2774ce36058c4e0c7a1912bdefcf04",
   "xlsx_sha256": "2c32d8f086f0d6cf0cf41922bb3beb7d09c60bbef5c5bb8590ac2e1b14de3ac5",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-ir-ii-register-of-membership-and-subscription@loc-mum": {
-  "html_sha256": "60e08ad1b7b01f8b5f5834caa69befef3bac901b220d01776fe37d8ec0a92418",
+  "html_sha256": "87e7d446f2e9f06c49d66e57c0f9cd230d84771bb8b85431a1a9b3dc6d90e9d4",
   "xlsx_sha256": "6f1aef15d3e19ce02b5c7127e7e8381f98ac421afc74c1c41857615bc4fbbeb8",
   "missing": 1
  },
@@ -4746,21 +4746,21 @@
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register@loc-blr": {
-  "html_sha256": "b2c16864550279b34e2178383079f7fcc65836239828b96b322f5d6b96f7c50a",
+  "html_sha256": "bbfd09c9f570a6dcc592555410a2bf509c4b089c4bc4ed4bae6a13c7a33eea0b",
   "xlsx_sha256": "e5f18b10fd0a6d495a9b5a1c3899c0c0c65572797cabc99760a65be062eeb2b2",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register@loc-mum": {
-  "html_sha256": "b631abaf0068611c06746ee96d4f11c9a2bff7c8cfd8ef78c9e5022dea3ae63c",
+  "html_sha256": "81fdd00516129d6088c0243a49262d7c17c1831df992bcb5d4bc9284559d2e8e",
   "xlsx_sha256": "cc8e464d89ee3f3e7bb9b45e68a93df4194ab5676278466b9b81a9602d555614",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work@loc-blr": {
-  "html_sha256": "4ebd6a5606e9145f8798c87960f8f757b8ac29e7560b2af32d4a8a84272b6c2a",
+  "html_sha256": "8d46f739931bd543914d38a5320bd6953f7ec05472d27ace561375d5a7f830d5",
   "xlsx_sha256": "c55a9aa365a83827935a04d0816414f0ccdd5c93e27c107ba19aece0c3fcbff9"
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work@loc-mum": {
-  "html_sha256": "133e47f1890069b4ae804147ea2e24b981f9884db0bbbc5868262b6c89c80322",
+  "html_sha256": "70869955b2ccd29cf7602aeb3e641f305f1eddb46aef0aa5f16658c3c666082b",
   "xlsx_sha256": "82e5d214b2a99a43dc9ac814acf023684ee8aef7fa14f5e870767ac26c2369fa"
  },
  "karma-lc-telangana-code-ir-ii-register-for-certified-standing-orders@loc-blr": {

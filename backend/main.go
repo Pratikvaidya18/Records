@@ -771,7 +771,7 @@ func main() {
 		log.Fatal(v2Err)
 	}
 	defer closeV2()
-	srv := &http.Server{Addr: addr, Handler: rootHandler(v2, legacyGate(http.HandlerFunc(handler)), os.Getenv("RECORDS_STATIC_DIR")), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: sessionHintShell(rootHandler(v2, legacyGate(http.HandlerFunc(handler)), os.Getenv("RECORDS_STATIC_DIR"))), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Printf("Synthetic development API on http://%s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
 }

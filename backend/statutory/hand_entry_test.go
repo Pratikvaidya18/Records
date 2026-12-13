@@ -69,8 +69,11 @@ func TestHandEntryAndEstablishmentStateSheets(t *testing.T) {
 				if !strings.Contains(text, "data-row=\"1\"") || strings.Contains(text, "data-row=\"2\"") {
 					t.Error("want one establishment row (employer and premises)")
 				}
-			} else if !strings.Contains(plainText(text), "Register for entries made by hand") {
-				t.Error("hand-entry note missing")
+			} else {
+				if !strings.Contains(plainText(text), "Register for entries made by hand") {
+					t.Error("hand-entry note missing")
+				}
+				checkHandEntryRows(t, text)
 			}
 		})
 	}
@@ -78,6 +81,36 @@ func TestHandEntryAndEstablishmentStateSheets(t *testing.T) {
 	if EstablishmentRegister(workforce.FormatEntry{Kind: "register", HandEntry: true, Columns: []workforce.Column{{Binding: "emp.name"}}, HeaderFields: []workforce.HeaderField{{Binding: "loc.establishment"}}}) {
 		t.Error("hand_entry overrides a worker binding")
 	}
+}
+
+// checkHandEntryRows asserts that a hand-entry copy rules empty rows under
+// its column headings (to write in by hand), on one page, with the
+// hand-entry note after the last ruled row.
+func checkHandEntryRows(t *testing.T, page string) {
+	t.Helper()
+	rowRe := regexp.MustCompile(`<tr style="height:([0-9.]+)pt" data-row="([0-9]+)">`)
+	rows := rowRe.FindAllStringIndex(page, -1)
+	if len(rows) < 10 {
+		t.Errorf("ruled empty rows = %d, want at least 10", len(rows))
+	}
+	if pages := strings.Count(page, `class="pg"`); pages != 1 {
+		t.Errorf("pages = %d, want the ruled rows on one page", pages)
+	}
+	for _, tr := range regexp.MustCompile(`(?s)<tr style="height:[0-9.]+pt" data-row="[0-9]+">(.*?)</tr>`).FindAllStringSubmatch(page, -1) {
+		if !strings.Contains(tr[1], "<td") {
+			t.Error("ruled row has no cells")
+		}
+		if strings.TrimSpace(regexp.MustCompile("<[^>]*>").ReplaceAllString(tr[1], "")) != "" {
+			t.Errorf("ruled row is not empty: %q", tr[1])
+		}
+	}
+	if len(rows) > 0 {
+		note := strings.Index(page, `class="note"`)
+		if note < 0 || note < rows[len(rows)-1][1] {
+			t.Error("hand-entry note is not printed under the ruled rows")
+		}
+	}
+	t.Logf("ruled rows: %d", len(rows))
 }
 
 // plainText drops the tags of a printed page and joins its lines.

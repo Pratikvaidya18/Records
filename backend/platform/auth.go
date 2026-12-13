@@ -183,6 +183,7 @@ func (s *Server) startSession(w http.ResponseWriter, r *http.Request, u User) (S
 		Secure:   s.secureCookies(),
 		SameSite: s.sameSiteMode(),
 	})
+	http.SetCookie(w, s.sessionHint("1", int(sessionTTL.Seconds())))
 	return sess, nil
 }
 
@@ -191,6 +192,7 @@ func (s *Server) clearCookie(w http.ResponseWriter) {
 		Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
 		HttpOnly: true, Secure: s.secureCookies(), SameSite: s.sameSiteMode(),
 	})
+	http.SetCookie(w, s.sessionHint("0", -1))
 }
 
 var errUnauth = &apiError{Status: http.StatusUnauthorized, Code: "unauthenticated", Msg: "sign in required"}
