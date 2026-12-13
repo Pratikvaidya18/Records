@@ -22,6 +22,7 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 	if st == nil {
 		return nil
 	}
+	skip := rowsSkip(ctx) // tenants whose employee and month rows are unchanged (rows_sig.go)
 	for _, o := range st.Orgs {
 		if o.ID == "" {
 			continue
@@ -36,11 +37,14 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 		if _, err := tx.Exec(ctx, `UPDATE records.tenant SET detail = $2::jsonb WHERE id = $1`, o.ID, body); err != nil {
 			return fmt.Errorf("tenant %s: %w", o.ID, err)
 		}
-		if _, err := tx.Exec(ctx, `DELETE FROM records.month_fact WHERE tenant_id = $1`, o.ID); err != nil {
-			return fmt.Errorf("months %s: %w", o.ID, err)
-		}
-		if _, err := tx.Exec(ctx, `DELETE FROM records.employee WHERE tenant_id = $1`, o.ID); err != nil {
-			return fmt.Errorf("employees %s: %w", o.ID, err)
+		heavy := !skip[o.ID]
+		if heavy {
+			if _, err := tx.Exec(ctx, `DELETE FROM records.month_fact WHERE tenant_id = $1`, o.ID); err != nil {
+				return fmt.Errorf("months %s: %w", o.ID, err)
+			}
+			if _, err := tx.Exec(ctx, `DELETE FROM records.employee WHERE tenant_id = $1`, o.ID); err != nil {
+				return fmt.Errorf("employees %s: %w", o.ID, err)
+			}
 		}
 		locIDs := make([]string, 0)
 		knownLoc := map[string]bool{}
@@ -215,6 +219,11 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				o.ID, ds.ID, db, parent); err != nil {
 				return fmt.Errorf("dataset %s: %w", ds.ID, err)
 			}
+			if !heavy {
+				continue // rows already match this tenant's datasets
+			}
+			// Employees first, then months (foreign key), in one round trip.
+			batch := &pgx.Batch{}
 			// An employee row is one person of one dataset: its id carries the
 			// dataset and the client, so employee "001" of one client never
 			// overwrites "001" of another client (or of another dataset).
@@ -245,11 +254,9 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				if err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, `INSERT INTO records.employee (tenant_id, id, code, location_id, name, detail) VALUES ($1, $2, $3, $4, $5, $6::jsonb)
+				batch.Queue(`INSERT INTO records.employee (tenant_id, id, code, location_id, name, detail) VALUES ($1, $2, $3, $4, $5, $6::jsonb)
 					ON CONFLICT (tenant_id, id) DO UPDATE SET code = EXCLUDED.code, location_id = EXCLUDED.location_id, name = EXCLUDED.name, detail = EXCLUDED.detail`,
-					o.ID, id, emp.Code, loc, blank(emp.Name, emp.Code), eb); err != nil {
-					return fmt.Errorf("employee %s: %w", emp.Code, err)
-				}
+					o.ID, id, emp.Code, loc, blank(emp.Name, emp.Code), eb)
 			}
 			for _, m := range ds.Months {
 				if m.EmployeeCode == "" || !periodShape.MatchString(m.Period) || !knownLoc[m.LocationID] {
@@ -266,10 +273,20 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				if err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, `INSERT INTO records.month_fact (tenant_id, location_id, employee_id, period, facts, dataset_id) VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+				batch.Queue(`INSERT INTO records.month_fact (tenant_id, location_id, employee_id, period, facts, dataset_id) VALUES ($1, $2, $3, $4, $5::jsonb, $6)
 					ON CONFLICT (tenant_id, location_id, employee_id, period) DO UPDATE SET facts = EXCLUDED.facts, dataset_id = EXCLUDED.dataset_id`,
-					o.ID, m.LocationID, empID, m.Period, fb, ds.ID); err != nil {
-					return fmt.Errorf("month %s: %w", m.EmployeeCode, err)
+					o.ID, m.LocationID, empID, m.Period, fb, ds.ID)
+			}
+			if batch.Len() > 0 {
+				br := tx.SendBatch(ctx, batch)
+				for i := 0; i < batch.Len(); i++ {
+					if _, err := br.Exec(); err != nil {
+						br.Close()
+						return fmt.Errorf("dataset %s rows: %w", ds.ID, err)
+					}
+				}
+				if err := br.Close(); err != nil {
+					return fmt.Errorf("dataset %s rows: %w", ds.ID, err)
 				}
 			}
 		}
