@@ -557,7 +557,9 @@ func govPDFSegments(line string) []govPDFSeg {
 // readPDFTable reads the PDF's text in layout mode and turns its lines into
 // rows: columns are text runs separated by two or more spaces, aligned on the
 // line with the most text runs (the column headings). Lines above the
-// headings become the title rows.
+// headings become the title rows. Compact tables, whose cells are one space
+// apart in layout mode, are read from the word positions instead
+// (gov_import_pdf_position.go).
 func readPDFTable(ctx context.Context, data []byte) (*xlsxBook, error) {
 	text, err := govPDFText(ctx, data)
 	if err != nil {
@@ -589,6 +591,12 @@ func readPDFTable(ctx context.Context, data []byte) (*xlsxBook, error) {
 		}
 	}
 	if head < 0 {
+		// Every cell may be one space apart in the layout text (E-01).
+		if words, _ := govPDFWordBoxes(ctx, data); len(words) > 0 {
+			if n, pt, ptable := readPDFTableByPosition(words); n > 0 {
+				return govTablesToBook([][]string{pt}, [][][]string{ptable}), nil
+			}
+		}
 		return nil, errors.New("no row of column headings was found in this PDF; upload the register as .xlsx, .docx or .html, or paste the headings")
 	}
 	segs := govPDFSegments(lines[head])
@@ -624,6 +632,13 @@ func readPDFTable(ctx context.Context, data []byte) (*xlsxBook, error) {
 	}
 	if len(titles) > 6 {
 		titles = titles[len(titles)-6:]
+	}
+	// A compact table whose cells are one space apart in the layout text
+	// (E-01): read the word positions instead, when they give more headings.
+	if words, _ := govPDFWordBoxes(ctx, data); len(words) > 0 {
+		if n, pt, ptable := readPDFTableByPosition(words); n > len(starts) {
+			titles, table = pt, ptable
+		}
 	}
 	return govTablesToBook([][]string{titles}, [][][]string{table}), nil
 }

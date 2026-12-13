@@ -466,6 +466,15 @@ type FormatEntry struct {
 	// Head may change a locked format or its lock (platform/editor_access.go).
 	Lock string `json:"lock,omitempty"`
 
+	// HandEntry marks a register whose entries are made by hand and that
+	// Records cannot fill from employee or wage data: a form kept by someone
+	// else (a trade union's membership register) or whose official column
+	// headings are not available (numbered Gazette copy of a draft state
+	// form). It prints as a reference copy: the establishment particulars,
+	// the form's own column grid and a note that the entries are made by
+	// hand, instead of being refused as a layout without data bindings.
+	HandEntry bool `json:"hand_entry,omitempty"`
+
 	// Canvas is the Register Editor's optional free-form positioning
 	// (canvas.go); nil keeps the automatic layout.
 	Canvas *Canvas `json:"canvas,omitempty"`

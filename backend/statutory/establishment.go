@@ -22,7 +22,7 @@ import (
 
 // establishmentTitleRe names the establishment-level registers by their
 // statutory title (spelling as found in the formats, e.g. "Certifide").
-var establishmentTitleRe = regexp.MustCompile(`(?i)standing\s+orders?|register\s+of\s+establishment|register\s+of\s+proceedings|trade\s*unions?|negotiating\s+(union|council)`)
+var establishmentTitleRe = regexp.MustCompile(`(?i)standing\s+orders?|register\s+of\s+establishment|register\s+of\s+proceedings|trade\s*unions?|negotiating\s+(union|council)|register\s+of\s+work\s+permitted\s+to\s+be\s+carried`)
 
 // WorkerDataBinding reports whether binding b reads employee or wage data
 // (anything but blank, hand-filled, serial, signature, period, establishment
@@ -37,13 +37,16 @@ func establishmentBinding(b string) bool {
 }
 
 // EstablishmentRegister reports whether e is an establishment-level register:
-// its title names one, no column or header field reads employee or wage
-// data, and at least one column or header field is an establishment field.
+// its title names one (or the catalogue marks it HandEntry), no column or
+// header field reads employee or wage data, and at least one column or header
+// field is an establishment field. The register of work permitted to be
+// carried on outside the industrial premises (OSH Code, Karnataka Form
+// XXX-A) is one: it records the employer, the premises and the permission.
 func EstablishmentRegister(e workforce.FormatEntry) bool {
 	if e.Kind != "" && e.Kind != "register" {
 		return false
 	}
-	if !establishmentTitleRe.MatchString(e.Title + " " + strings.Join(e.TitleLines, " ")) {
+	if !e.HandEntry && !establishmentTitleRe.MatchString(e.Title+" "+strings.Join(e.TitleLines, " ")) {
 		return false
 	}
 	est := false
