@@ -29,7 +29,12 @@ type docStore interface {
 	Save(ctx context.Context, id string, body []byte, revision int64) (int64, error)
 }
 
-type pgDocs struct{ pool *pgxpool.Pool }
+type pgDocs struct {
+	pool *pgxpool.Pool
+	// rowSigs is each tenant's employee/month fingerprint as of the last
+	// committed SaveState (rows_sig.go). Guarded by the FileStore write lock.
+	rowSigs map[string]string
+}
 
 func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
 	cfg, err := pgxpool.ParseConfig(dsn)
@@ -67,6 +72,7 @@ func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
 			return nil, err
 		}
 	}
+	applyScaleDDL(ctx, pool) // Phase 2 step 1 (limiter_store.go): tolerant, logs and continues
 	rememberJournalPool(pool)
 	return &pgDocs{pool: pool}, nil
 }
@@ -92,7 +98,7 @@ func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
 	if dir == "" {
 		return nil
 	}
-	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql", "gaps.sql", "holidays.sql"} {
+	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql", "gaps.sql", "holidays.sql", "scale.sql"} {
 		b, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			return err
@@ -190,12 +196,20 @@ func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision
 	if err != nil {
 		return 0, err
 	}
-	if err := writeProjection(ctx, tx, st, projectState(st)); err != nil {
+	sigs := tenantRowSigs(st)
+	skip := map[string]bool{}
+	for id, sig := range sigs {
+		if sig != "" && d.rowSigs[id] == sig {
+			skip[id] = true
+		}
+	}
+	if err := writeProjection(withRowsSkip(ctx, skip), tx, st, projectState(st)); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, err
 	}
+	d.rowSigs = sigs
 	return next, nil
 }
 

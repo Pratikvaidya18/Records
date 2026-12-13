@@ -26,6 +26,7 @@ package platform
 // Config.LoginRateMax / Config.LoginRateWindow, default 100 per 5 minutes.
 
 import (
+	"context"
 	"net/http"
 	"os"
 	"strconv"
@@ -43,12 +44,28 @@ const (
 
 // ---------- sliding-window rate limit ----------
 
-// rateWindow is the platform's handle on the sliding-window limiter that
-// lives in the identity module (backend/internal/identity).
-type rateWindow struct{ w *identity.RateWindow }
+// rateWindow is the sign-in sliding window. Its state lives in an
+// identity.LimiterStore, shared between replicas when Postgres is configured.
+type rateWindow struct {
+	store identity.LimiterStore
+	max   int
+	win   time.Duration
+	clock func() time.Time
+}
 
+// newRateWindow is a window on its own in-process store.
 func newRateWindow(max int, win time.Duration, clock func() time.Time) *rateWindow {
-	return &rateWindow{w: identity.NewRateWindow(max, win, clock)}
+	return newStoreRateWindow(identity.NewMemoryLimiterStore(), max, win, clock)
+}
+
+func newStoreRateWindow(store identity.LimiterStore, max int, win time.Duration, clock func() time.Time) *rateWindow {
+	if clock == nil {
+		clock = time.Now
+	}
+	if store == nil {
+		store = identity.NewMemoryLimiterStore()
+	}
+	return &rateWindow{store: store, max: max, win: win, clock: clock}
 }
 
 // allow records an attempt for key and reports whether it is within the
@@ -58,7 +75,7 @@ func (w *rateWindow) allow(key string) (ok bool, retry time.Duration) {
 	if w == nil {
 		return true, 0
 	}
-	return w.w.Allow(key)
+	return identity.SlidingAllow(context.Background(), w.store, identity.KindLoginWindow, key, w.max, w.win, w.clock().UTC())
 }
 
 // loginRateConfig resolves the sliding-window limit: Config first, then
@@ -77,7 +94,7 @@ func loginRateConfig(cfg Config, getenv func(string) string) (int, time.Duration
 func (s *Server) loginRate() *rateWindow {
 	s.sessMeta.once.Do(func() {
 		max, win := loginRateConfig(s.cfg, os.Getenv)
-		s.sessMeta.rate = newRateWindow(max, win, s.cfg.Clock)
+		s.sessMeta.rate = newStoreRateWindow(s.limits, max, win, s.cfg.Clock)
 	})
 	return s.sessMeta.rate
 }
@@ -112,24 +129,37 @@ func (s *Server) touchSession(sess Session) {
 	h := &s.sessMeta
 	now := s.now()
 	h.mu.Lock()
-	defer h.mu.Unlock()
 	if h.seen == nil {
 		h.seen = map[string]seenEntry{}
 	}
 	if e, ok := h.seen[sess.Hash]; ok && now.Sub(e.at) < sessionSeenEvery {
+		h.mu.Unlock()
 		return
 	}
 	h.seen[sess.Hash] = seenEntry{user: sess.UserID, at: now}
+	h.mu.Unlock()
+	// Durable copy (user_session.last_seen_at) so it survives restarts and
+	// agrees between replicas; written at most once per sessionSeenEvery.
+	if f, ok := s.repo.(*FileStore); ok {
+		f.touchSessionSeen(sess, now)
+	}
 }
 
-func (s *Server) lastSeen(sess Session) time.Time {
+// lastSeen is the later of this process's note and the stored
+// user_session.last_seen_at (durable), else when the session started.
+func (s *Server) lastSeen(sess Session, stored map[string]time.Time) time.Time {
 	h := &s.sessMeta
 	h.mu.Lock()
-	defer h.mu.Unlock()
-	if e, ok := h.seen[sess.Hash]; ok {
-		return e.at
+	e, ok := h.seen[sess.Hash]
+	h.mu.Unlock()
+	at := sess.CreatedAt
+	if ok && e.at.After(at) {
+		at = e.at
 	}
-	return sess.CreatedAt
+	if t, ok := stored[sess.Hash]; ok && t.After(at) {
+		at = t
+	}
+	return at
 }
 
 // forgetSeenOf drops the user's last-seen entries of sessions that no longer exist.
@@ -179,13 +209,17 @@ type sessionView struct {
 
 func (s *Server) viewSessions(list []Session, current string) []sessionView {
 	out := make([]sessionView, 0, len(list))
+	var stored map[string]time.Time
+	if f, ok := s.repo.(*FileStore); ok {
+		stored = f.sessionsSeen(list)
+	}
 	for _, x := range list {
 		dev := x.Device
 		if dev == "" {
 			dev = "Unknown device"
 		}
 		out = append(out, sessionView{ID: sessionRef(x.Hash), Current: x.Hash == current, OrgID: x.OrgID, CreatedAt: x.CreatedAt,
-			LastSeen: s.lastSeen(x), ExpiresAt: x.ExpiresAt, Device: dev, IPPrefix: x.IPPrefix})
+			LastSeen: s.lastSeen(x, stored), ExpiresAt: x.ExpiresAt, Device: dev, IPPrefix: x.IPPrefix})
 	}
 	return out
 }

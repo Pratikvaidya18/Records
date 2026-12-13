@@ -63,8 +63,21 @@ func (s *MemoryLimiterStore) Update(_ context.Context, kind, key string, fn func
 	} else {
 		delete(s.m, k)
 	}
+	if len(s.m) > memorySweepAt && !cur.Last.IsZero() {
+		// bound memory: forget keys idle for two hours and not locked
+		cut := cur.Last.Add(-2 * time.Hour)
+		for k2, st := range s.m {
+			if st.Last.Before(cut) && !st.Until.After(cur.Last) {
+				delete(s.m, k2)
+			}
+		}
+	}
 	return nil
 }
+
+// memorySweepAt is the key count above which the in-process store forgets
+// idle keys (the old per-limiter maps swept at 10,000 keys as well).
+const memorySweepAt = 10000
 
 func (s *MemoryLimiterStore) Get(_ context.Context, kind, key string) (LimitState, bool, error) {
 	s.mu.Lock()

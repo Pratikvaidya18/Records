@@ -15,11 +15,13 @@ package platform
 // token alike, and expose only that one artefact and its sender's name.
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
+
+	"interim-registers/internal/identity"
 )
 
 const (
@@ -42,50 +44,16 @@ func (s *Server) registerDeliveryRoutes() {
 
 // ---------- rate limiting for public links ----------
 
-type hitWindow struct {
-	start time.Time
-	n     int
-}
+// sharedLimiter counts public-link requests in one-minute fixed windows. The
+// state lives in the server's identity.LimiterStore, shared between replicas
+// when Postgres is configured (limiter_store.go).
+type sharedLimiter struct{ store identity.LimiterStore }
 
-type sharedLimiter struct {
-	mu   sync.Mutex
-	hits map[string]*hitWindow
-}
-
-var (
-	sharedLimitersMu sync.Mutex
-	sharedLimiters   = map[*Server]*sharedLimiter{}
-)
-
-func (s *Server) sharedLimiter() *sharedLimiter {
-	sharedLimitersMu.Lock()
-	defer sharedLimitersMu.Unlock()
-	l := sharedLimiters[s]
-	if l == nil {
-		l = &sharedLimiter{hits: map[string]*hitWindow{}}
-		sharedLimiters[s] = l
-	}
-	return l
-}
+func (s *Server) sharedLimiter() *sharedLimiter { return &sharedLimiter{store: s.limits} }
 
 // allow counts one hit for key in a one-minute window.
 func (l *sharedLimiter) allow(now time.Time, key string, max int) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if len(l.hits) > 10000 {
-		for k, w := range l.hits {
-			if now.Sub(w.start) > time.Minute {
-				delete(l.hits, k)
-			}
-		}
-	}
-	w := l.hits[key]
-	if w == nil || now.Sub(w.start) > time.Minute {
-		w = &hitWindow{start: now}
-		l.hits[key] = w
-	}
-	w.n++
-	return w.n <= max
+	return identity.FixedAllow(context.Background(), l.store, identity.KindShared, key, max, time.Minute, now)
 }
 
 const (

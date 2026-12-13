@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"interim-registers/internal/identity"
 	"interim-registers/workforce"
 )
 
@@ -50,7 +51,8 @@ type Server struct {
 	comp          workforce.Compliance
 	router        *router
 	limiter       *loginLimiter
-	proxies       []*net.IPNet // trusted reverse proxies (client_ip.go)
+	limits        identity.LimiterStore // sign-in window, lockout, shared links (limiter_store.go)
+	proxies       []*net.IPNet          // trusted reverse proxies (client_ip.go)
 	jobs          *jobRunner
 	retgen        workforce.ReturnGenerator // optional (SetReturnGenerator)
 	notices       noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
@@ -89,14 +91,15 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 		return nil, err
 	}
 	s := &Server{previewSem: make(chan struct{}, maxConcurrentPreviews),
-		cfg:     cfg,
-		repo:    repo,
-		arts:    fsArtifacts{root: filepath.Clean(cfg.DataDir)},
-		lib:     lib,
-		rend:    r,
-		comp:    c,
-		limiter: newLoginLimiter(cfg.Clock),
+		cfg:  cfg,
+		repo: repo,
+		arts: fsArtifacts{root: filepath.Clean(cfg.DataDir)},
+		lib:  lib,
+		rend: r,
+		comp: c,
 	}
+	s.limits = limiterStoreFor(repo)
+	s.limiter = newLoginLimiter(s.limits, cfg.Clock)
 	if s.proxies, err = parseTrustedProxies(cfg.TrustedProxies); err != nil {
 		return nil, err
 	}

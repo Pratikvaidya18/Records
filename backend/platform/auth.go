@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
@@ -13,12 +14,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 	"unicode/utf8"
 
 	"golang.org/x/crypto/argon2"
 
+	"interim-registers/internal/identity"
 	"interim-registers/workforce"
 )
 
@@ -76,71 +77,36 @@ func verifyPassword(encoded, pw string) bool {
 
 // ---------- login rate limiting ----------
 
-type limitState struct {
-	fails int
-	until time.Time
-	last  time.Time
-}
-
+// loginLimiter is the consecutive-failure lockout (per email+IP, per IP and
+// for password resets). Its state lives in an identity.LimiterStore: the
+// shared Postgres store (records.rate_limit) when the server has a database,
+// so every replica sees the same failures, else an in-process store.
 type loginLimiter struct {
-	mu    sync.Mutex
-	m     map[string]*limitState
+	lock  identity.Lockout
 	clock func() time.Time
 }
 
-func newLoginLimiter(clock func() time.Time) *loginLimiter {
-	return &loginLimiter{m: map[string]*limitState{}, clock: clock}
+func newLoginLimiter(store identity.LimiterStore, clock func() time.Time) *loginLimiter {
+	if store == nil {
+		store = identity.NewMemoryLimiterStore()
+	}
+	if clock == nil {
+		clock = time.Now
+	}
+	return &loginLimiter{lock: identity.Lockout{Store: store, Kind: identity.KindLockout, Base: lockBase, Max: lockMax, Forget: limiterForgetAt}, clock: clock}
 }
 
 // blockedFor returns how long the key is still locked.
 func (l *loginLimiter) blockedFor(keys ...string) time.Duration {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.clock()
-	var d time.Duration
-	for _, k := range keys {
-		if st, ok := l.m[k]; ok && st.until.After(now) {
-			if r := st.until.Sub(now); r > d {
-				d = r
-			}
-		}
-	}
-	return d
+	return l.lock.BlockedFor(context.Background(), l.clock(), keys...)
 }
 
 func (l *loginLimiter) fail(key string, threshold int) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.clock()
-	for k, st := range l.m { // forget stale entries
-		if now.Sub(st.last) > limiterForgetAt && !st.until.After(now) {
-			delete(l.m, k)
-		}
-	}
-	st := l.m[key]
-	if st == nil {
-		st = &limitState{}
-		l.m[key] = st
-	}
-	st.fails++
-	st.last = now
-	if st.fails >= threshold {
-		shift := st.fails - threshold
-		if shift > 5 {
-			shift = 5
-		}
-		d := lockBase << shift
-		if d > lockMax {
-			d = lockMax
-		}
-		st.until = now.Add(d)
-	}
+	l.lock.Fail(context.Background(), l.clock(), key, threshold)
 }
 
 func (l *loginLimiter) success(key string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	delete(l.m, key)
+	l.lock.Success(context.Background(), key)
 }
 
 // ---------- sessions ----------
