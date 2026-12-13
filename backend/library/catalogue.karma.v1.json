@@ -10727,6 +10727,7 @@
       "rule_ref": "[see rule 9 (5)",
       "regime": "labour_code",
       "kind": "register",
+      "hand_entry": true,
       "frequency": "monthly",
       "language": "en",
       "establishment_types": [
@@ -32322,6 +32323,7 @@
       "title": "Home-worker's Employment Register",
       "regime": "labour_code",
       "kind": "register",
+      "hand_entry": true,
       "frequency": "monthly",
       "language": "en",
       "establishment_types": [
@@ -32482,6 +32484,7 @@
       "title": "Register of Overtime Work",
       "regime": "labour_code",
       "kind": "register",
+      "hand_entry": true,
       "frequency": "monthly",
       "language": "en",
       "establishment_types": [

@@ -276,6 +276,9 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 			m.Rows, m.RowRef = [][]string{row}, []string{""}
 		} else {
 			m.EmptyNote = "Establishment-level register: no column of this format asks for employee or wage data. The establishment particulars are printed above; the entries are made by hand."
+			if e.HandEntry {
+				m.EmptyNote = "Register for entries made by hand: Records holds no employee or wage data for this form, and its official column headings may be numbered only. The establishment particulars are printed above; the entries are made by hand."
+			}
 		}
 		return finishModel(m, unknown), nil
 	}
