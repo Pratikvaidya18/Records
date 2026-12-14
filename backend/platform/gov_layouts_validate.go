@@ -351,6 +351,8 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 	} else if len(l.Draft.Entry.Columns) > 0 {
 		miss := map[string]*govMissingByColumn{}
 		var order []string
+		workbookSeen := map[string]bool{}
+		var workbook []render.Blocker
 		for _, t := range l.Draft.Tests {
 			tr := s.govRunTest(ctx, ins, entry, l.Draft.Page, t)
 			v.Tests = append(v.Tests, tr)
@@ -358,6 +360,13 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 				v.PageSize, v.Pages = tr.PageSize, tr.Pages
 			}
 			for _, b := range tr.Blockers {
+				if strings.HasPrefix(b.Code, "XLSX_") { // the Excel workbook cannot be built: not an overflow
+					if !workbookSeen[b.Message] {
+						workbookSeen[b.Message] = true
+						workbook = append(workbook, b)
+					}
+					continue
+				}
 				v.Overflow = append(v.Overflow, b)
 			}
 			req, err := govDemoSet().request(entry, t)
@@ -384,6 +393,9 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 		if want == "A4" && strings.HasPrefix(strings.ToLower(v.PageSize), "a3") {
 			v.Issues = append(v.Issues, govNewIssue("warning", "page_size_escalated", "page.size",
 				fmt.Sprintf("The columns do not fit on A4, so the renderer used %s. Nothing is shrunk or cut off; remove or narrow columns to keep A4.", v.PageSize)))
+		}
+		for _, b := range workbook {
+			v.Issues = append(v.Issues, govNewIssue("error", "workbook_failed", "entry", b.Message+" ("+b.Code+"). The register would fail to preview, run in the sandbox or release."))
 		}
 		if len(v.Overflow) > 0 {
 			v.Issues = append(v.Issues, govNewIssue("error", "overflow", "entry.columns", "The register cannot be printed without cutting off text: "+v.Overflow[0].Message))
