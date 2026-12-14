@@ -4,7 +4,7 @@
 // ticked. The run must offer the Code formats that replaced it and generate a
 // bundle; it must not answer "no format is applicable to this request".
 import { test, expect } from '@playwright/test'
-import { newOrg, signedInContext, buildWorkbook, workforce, sheets, uploadFile, makeBundle, bundleZip } from './lib.js'
+import { newOrg, signedInContext, buildWorkbook, workforce, sheets, uploadFile, makeBundle, readZip, parseCsv, sha256 } from './lib.js'
 
 test.setTimeout(1_000_000)
 
@@ -50,9 +50,17 @@ test('SC-216 ticking the repealed Contract Labour (R&A) Act for Oct 2026 offers 
   const pick = [...new Set(applicable.map(i => i.format_id))].slice(0, 1)
   const b = await makeBundle(o.api, { dataset_id: o.dataset.id, period_from: '2026-10', period_to: '2026-10', location_ids: [Object.values(L)[0].id], act_codes: ['clra'], format_ids: pick }, 900_000)
   expect(b.status).toBe('done')
-  const z = await bundleZip(o.api, b.id)
-  expect(z.index.length).toBeGreaterThan(0)
-  expect(z.index.every(r => r.act_code === 'code_oshwc')).toBe(true)
+  // downloads are gated on approval by default since 11 Dec 2026; this synthetic org turns the gate off to inspect the ZIP
+  expect((await o.api.put('/review/settings', { require_approval_before_download: false })).status).toBe(200)
+  // the ZIP carries the PDF; the Excel copy is released separately, so check the PDF and index rows here rather than bundleZip's PDF+XLSX check
+  const dl = await o.api.get('/bundles/' + b.id + '/download.zip')
+  expect(dl.status).toBe(200)
+  const files = readZip(dl.body)
+  const [head, ...rows] = parseCsv(files.get('index.csv').toString('utf8'))
+  const index = rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])))
+  expect(index.length).toBeGreaterThan(0)
+  expect(index.every(r => r.status === 'done' && r.act_code === 'code_oshwc')).toBe(true)
+  for (const r of index) expect(sha256(files.get(r.pdf_path)), r.pdf_path).toBe(r.pdf_sha256)
   await ctx.close()
 })
 
