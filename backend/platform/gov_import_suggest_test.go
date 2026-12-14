@@ -58,7 +58,7 @@ func TestEDG03ImportSuggestionsGratuityHeadings(t *testing.T) {
 // four headings of EDG-03 get the right suggestions (still unconfirmed).
 func TestEDG03ImportGratuityRegisterEndpoint(t *testing.T) {
 	e := newGovEnv(t)
-	author := e.persona("author.demo@records.example")
+	author := e.persona(PlatformPersonas[0].Email)
 	heads := []string{"Sl. No.", "Employee Code", "Name of the Employee", "Father's / Husband's Name", "Designation", "Date of Joining", "Date of Leaving / Cessation",
 		"Wages Last Drawn (Basic + DA) (Rs.)", "Amount of Gratuity Paid (Rs.)", "Date of Payment", "Mode of Payment", "Name of Nominee", "Signature / Thumb Impression of Employee"}
 	book, err := writeXLSX([]xlsxSheet{{Name: "Form XIII", Rows: [][]string{{"FORM XIII"}, {"[See Rule 73(2)]"}, heads, {"1", "AV-001", "A", "B", "Engineer", "2008-05-02", "2026-09-30", "95000", "1096154", "2026-10-15", "Bank transfer", "C", ""}}}})
