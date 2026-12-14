@@ -166,3 +166,12 @@ Notes:
 - **Not added:** a Maharashtra "register of gratuity" (the rules have none),
   and Forms XI/XII (filled by the employee). No old Payment of Gratuity Act
   (Maharashtra) form was in the library, so nothing was end-dated.
+
+## State draft rules (14 Dec 2026, D-030)
+Before a state's final Code rules are in force, the state sheets checked against its draft rules print in place of
+the Central sheet of the same register. The list, with each draft's notification, date, Gazette, publication date,
+source and the check made on every sheet, is `backend/library/state_drafts.v1.json`; sheets listed under `not_used` say
+why (form number differs from the draft, draft text not readable, no data binding yet). Delhi Wages waits for the
+final Gazette (03-12-2026) because the 2021 draft text was not read. Ladakh OSH uses a new leave-with-wages sheet
+built from the Gazette Form-19 (S.O. 238 of 30-07-2026, rule 43(1)); the older Ladakh "Form 19" sheet, which has
+accident columns, is not used.

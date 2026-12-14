@@ -3955,6 +3955,16 @@
   "html_sha256": "0e40e2667bbd959be51aba2c3b9dd7ccb5950d1d24c92a8319f4660419f17261",
   "xlsx_sha256": "5744acde7b40c5eecd8d925a9fd064453d39235859ea9bdc1805581e348c5825"
  },
+ "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette@loc-blr": {
+  "html_sha256": "f5ca8783814bbff473f74f73dfe8314e3e89d564b70f8e134031ab0722fb0d30",
+  "xlsx_sha256": "afadcc9758ef667ba3f4b86beeb07ce30f3007004c454ebb864d67c9dd78a8a4",
+  "missing": 72
+ },
+ "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette@loc-mum": {
+  "html_sha256": "cf0b20da55740e85437dd58a1d676f251afacd7e3be107f33158cede70835ce2",
+  "xlsx_sha256": "62db22dff8dfb8310c77fbca308791561fdeb01b9aa1200ddf1cb73d9c12738e",
+  "missing": 72
+ },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register@loc-blr": {
   "html_sha256": "8d1404242973251c80433c560a0e3a123ef200bc30e66ece03406c644dc7af8d",
   "xlsx_sha256": "55f8eeb9d24808f4faac452d33300d30948294f58123305726638d2314173f05",

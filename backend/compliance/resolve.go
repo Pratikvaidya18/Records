@@ -295,14 +295,10 @@ const ownerGuide = "owner guide (Karma Registers Pack v1.0 README §3): \"Where 
 // codeBasis is how a Labour Code act is served for one state and wage period.
 type codeBasis struct {
 	stateFinal bool   // the state's own Code formats apply
+	draft      bool   // the state's draft (or not-yet-in-force) sheets replace the Central sheet of the same register (resolve_drafts.go)
 	detail     string // reason text
 }
 
-// basisFor decides the Labour Code format basis for state/act on the wage
-// period starting at first: the state's formats once its final Code rules are
-// in force on or before the first day of the period (code_rules.final for the
-// state, category = act, or category "" for all Codes), else the Central Code
-// format as interim practice. A state's draft formats are never used.
 // lookupState is Registry.Lookup under every spelling of the state: the
 // parameters record Delhi's final Code rules as "Delhi", locations are stored
 // as "New Delhi" (AI-R-03).
@@ -332,13 +328,19 @@ func stateSpellings(state string) []string {
 	return nil
 }
 
+// basisFor decides the Labour Code format basis for state/act on the wage
+// period starting at first: the state's formats once its final Code rules are
+// in force on or before the first day of the period (code_rules.final for the
+// state, category = act, or category "" for all Codes), else the Central Code
+// format as interim practice. Resolve then lets the state's draft sheets
+// (resolve_drafts.go) replace the Central sheet of the same register.
 func (e *Engine) basisFor(state, act, first string, rulesStatus map[[2]string]string) codeBasis {
 	p, ok := e.lookupState("code_rules.final", state, act, "9999-12-31")
 	if !ok {
 		p, ok = e.lookupState("code_rules.final", state, "", "9999-12-31")
 	}
 	if ok && p.Value != "" && p.Value <= first {
-		return codeBasis{true, fmt.Sprintf("State final: %s %s final rules in force from %s (%s)", state, act, p.Value, p.Provenance.Status)}
+		return codeBasis{stateFinal: true, detail: fmt.Sprintf("State final: %s %s final rules in force from %s (%s)", state, act, p.Value, p.Provenance.Status)}
 	}
 	var why string
 	rs := rulesStatus[[2]string{ruleStateKey(state), act}]
@@ -354,7 +356,7 @@ func (e *Engine) basisFor(state, act, first string, rulesStatus map[[2]string]st
 	default:
 		why = fmt.Sprintf("no final %s rules recorded for %s", act, state)
 	}
-	return codeBasis{false, FallbackReason + ": " + why + "; Central Code format used per " + ownerGuide}
+	return codeBasis{detail: FallbackReason + ": " + why + "; Central Code format used per " + ownerGuide}
 }
 
 // Resolve lists the formats applicable to each selected location and wage
@@ -364,8 +366,11 @@ func (e *Engine) basisFor(state, act, first string, rulesStatus map[[2]string]st
 //     (20-11-2025) use old-law (pre_code) formats;
 //   - later months use Labour Code formats: a state's own Code formats once its
 //     final Code rules are in force (code_rules.final), otherwise the Central
-//     Code format as interim practice, with FallbackReason on the row; state
-//     draft formats are listed as not_applicable ("state draft not used");
+//     Code format as interim practice, with FallbackReason on the row. Before
+//     that, a state sheet checked against the state's draft (or not yet in
+//     force) rules (library/state_drafts.v1.json) replaces the Central sheet
+//     of the same register, "as per draft rules" (resolve_drafts.go); other
+//     state draft formats are listed as not_applicable;
 //   - the transition month (2025-11) offers both sets, flagged, as before.
 //
 // When an old-law act has no Labour Code format for the location after the
@@ -405,6 +410,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 		}
 	}
 	stateKinds := stateFinalKinds(all)
+	published := draftPublished(all) // state draft sheets (resolve_drafts.go)
 	for _, f := range all {
 		if len(req.FormatIDs) > 0 && !contains(req.FormatIDs, f.ID) {
 			continue
@@ -449,13 +455,40 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				b, ok := bases[act]
 				if !ok {
 					b = e.basisFor(loc.State, act, ref, rulesStatus)
+					if from, ok := published[[2]string{loc.State, act}]; ok && !b.stateFinal {
+						if from <= ref {
+							b = codeBasis{draft: true, detail: fmt.Sprintf("State draft: %s %s sheets checked against the state's rules (published %s) replace the Central sheet of the same register (%s)", loc.State, act, from, strings.TrimPrefix(b.detail, FallbackReason+": "))}
+						} else {
+							b.detail += fmt.Sprintf("; the %s %s draft rules were published only on %s, after the start of this wage period", loc.State, act, from)
+						}
+					}
 					b = scopeCentralBasis(loc, act, b) // appropriate government (resolve_scope.go)
 					if b.stateFinal && !stateHas[[2]string{ruleStateKey(loc.State), act}] {
-						b = codeBasis{false, FallbackReason + ": " + strings.TrimPrefix(b.detail, "State final: ") + " but no state format in the library; Central Code format used per " + ownerGuide}
+						b = codeBasis{detail: FallbackReason + ": " + strings.TrimPrefix(b.detail, "State final: ") + " but no state format in the library; Central Code format used per " + ownerGuide}
 					}
 					bases[act] = b
 				}
 				return b
+			}
+			// served: Code → register type → state form code of the draft
+			// sheets used here, so the Central sheet of that register steps aside.
+			served := map[string]map[string]string{}
+			for _, f := range entries {
+				if f.State != loc.State || f.Regime != RegimeLabourCode || !codeActs[f.ActCode] || !draftSheet(f, ref) || !draftTypeMatch(f, known) || !regimeMatches(f.Regime, regime) {
+					continue
+				}
+				if f.ValidTo != "" && f.ValidTo < first || f.ValidFrom != "" && f.ValidFrom > last {
+					continue
+				}
+				if skip, _ := scopeSphereSkip(loc, f); skip || !basis(f.ActCode).draft {
+					continue
+				}
+				if t := codeRegisterType(f); t != "" {
+					if served[f.ActCode] == nil {
+						served[f.ActCode] = map[string]string{}
+					}
+					served[f.ActCode][t] = f.FormCode
+				}
 			}
 			type gk struct{ state, act string }
 			has := map[gk]map[string]bool{} // group → regimes present among type-matching entries
@@ -525,8 +558,33 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						}
 					case f.State == "Central" && b.stateFinal:
 						use, note = false, fmt.Sprintf("Central format not used: %s", b.detail)
+					case f.State == "Central" && b.draft:
+						if t := codeRegisterType(f); t != "" && served[f.ActCode][t] != "" {
+							use, note = false, fmt.Sprintf("Central format not used: %s %s %s (%s register) applies as per the state's rules not yet in force; %s", loc.State, f.ActCode, served[f.ActCode][t], t, b.detail)
+						} else {
+							what := "this register"
+							if t != "" {
+								what = "a " + t + " register"
+							}
+							note = fmt.Sprintf("%s: %s %s has no sheet for %s among those checked against the state's draft rules; Central Code format used per %s. %s", FallbackReason, loc.State, f.ActCode, what, ownerGuide, b.detail)
+						}
 					case f.State != "Central" && b.stateFinal && !strings.HasPrefix(f.RulesStatus, "final"):
 						use, note = false, fmt.Sprintf("State sheet not used: %s %s final rules in force (%s) but this sheet's rules status is %q, not the final form", f.State, f.ActCode, strings.TrimPrefix(b.detail, "State final: "), f.RulesStatus)
+					case f.State != "Central" && b.draft && draftSheet(f, ref):
+						note = draftNote(f)
+					case f.State != "Central" && b.draft && !(explicit && req.IncludeStateDrafts && !strings.HasPrefix(f.RulesStatus, "final")):
+						use = false
+						why := f.StateDraftSkip
+						switch {
+						case why != "":
+						case f.StateDraft != nil && !printableFromData(f):
+							why = "no column reads employee or wage data, so it cannot print from Records data yet"
+						case f.StateDraft != nil:
+							why = "not preferred in the library"
+						default:
+							why = "not checked against the state's draft rules"
+						}
+						note = fmt.Sprintf("State sheet not used: %s %s %s — %s; %s", f.State, f.ActCode, f.FormCode, why, b.detail)
 					case f.State != "Central" && !b.stateFinal && explicit && req.IncludeStateDrafts && !strings.HasPrefix(f.RulesStatus, "final"):
 						note = fmt.Sprintf("%s: %s %s rules status %q — not in force; printed as a reference copy on request, the Central Code format remains the register in use (%s)", StateDraftReference, f.State, f.ActCode, f.RulesStatus, FallbackReason)
 					case f.State != "Central" && !b.stateFinal:

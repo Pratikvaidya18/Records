@@ -62,6 +62,9 @@ func Load() (*Catalogue, error) {
 	if err := c.Merge(k.entries); err != nil {
 		return nil, fmt.Errorf("karma pack: %w", err)
 	}
+	if err := c.applyStateDrafts(stateDraftsJSON); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 

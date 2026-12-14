@@ -1,0 +1,1479 @@
+{
+  "schema": "records-state-drafts-v1",
+  "note": "State Labour Code sheets used in place of the Central fallback while the state's rules are a draft or are final but not in force (owner instruction, 14 Dec 2026). Each set names the draft notification and where it was read. 'use' lists the sheets checked against the draft (or the final Gazette form); 'not_used' lists the state sheets that were not, with the reason. A sheet is used for wage periods that start on or after 'published'. When the state's final rules come into force, record code_rules.final (compliance/params.v1.json) and the final sheets take over.",
+  "sets": [
+    {
+      "state": "Andaman and Nicobar Islands",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Occupational Safety, Health and Working Conditions (Andaman and Nicobar Islands) Rules, 2026 (draft)",
+      "notification": "No.89/2026",
+      "date": "2026-05-07",
+      "gazette": "Andaman and Nicobar Gazette Extraordinary No.89",
+      "published": "2026-05-07",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-oshwc-iii-register-of-establishment",
+          "check": "Draft Form III 'Register of Establishment' found in the draft text with the same heading; 10 numbered items in the draft, 10 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-oshwc-viii-employee-register",
+          "reason": "the sheet's headings are OCR-damaged and neither the employee name nor the code is bound, so it would print no employee; the Central employee register stays until the sheet is rebuilt from the draft Form VIII"
+        }
+      ]
+    },
+    {
+      "state": "Andaman and Nicobar Islands",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Code on Social Security (Andaman and Nicobar Islands) Rules, 2026 (draft)",
+      "notification": "No.75/2026/F.No.M-11/2023-Lab.Ins.III",
+      "date": "2026-04-13",
+      "gazette": "Andaman and Nicobar Gazette No.75",
+      "published": "2026-04-13",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-code-on-social-security-a-n-islands-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-ss-xxxi-employee-register",
+          "check": "Draft Form XXXI 'EMPLOYEE REGISTER' found in the draft text with the same heading; 37 numbered items in the draft, 37 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-ss-xxxiii-register-for-wages-overtime-and-deductio",
+          "check": "Draft Form XXXIII 'REGISTER FOR WAGES, OVERTIME AND DEDUCTIONS' found in the draft text with the same heading; 14 numbered items in the draft, 14 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-ss-xxxiv-register-of-women-employees",
+          "check": "Draft Form XXXIV 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 20 numbered items in the draft, 20 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Andaman and Nicobar Islands",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Industrial Relations (Andaman and Nicobar Islands) Rules, 2026 (draft)",
+      "notification": "(number as in the copy read)",
+      "date": "",
+      "gazette": "",
+      "published": "",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-industrial-relations-a-n-islands-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-andaman-and-nicobar-islands-code-ir-ix-register-of-negotiating-union",
+          "reason": "numbering differs: the draft's Form IX is an office form of the Registrar of Trade Unions, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Assam",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Assam Industrial Relation Rules, 2026 (draft)",
+      "notification": "No.E-379170/642",
+      "date": "2026-08-21",
+      "gazette": "Assam Gazette Extraordinary No.465 dated 24-08-2026",
+      "published": "2026-08-24",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/assam-draft-notification-of-the-assam-industrial-relation-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-assam-code-ir-vi-register-of-trade-unions",
+          "check": "Draft Form VI 'Register of Trade Unions' found in the draft text with the same heading; 2 numbered items in the draft, 2 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Chandigarh",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Industrial Relations (Chandigarh) Rules, 2026 (draft)",
+      "notification": "No.662869-HII(2)-2026/6252",
+      "date": "2026-07-02",
+      "gazette": "",
+      "published": "2026-07-02",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/chandigarh-draft-notification-of-the-chandigarh-industrial-relations-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-chandigarh-code-ir-vi-register-of-registered-trade-union",
+          "check": "Draft Form VI 'Register of registered trade union' found in the draft text with the same heading; 13 numbered items in the draft, 13 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Chandigarh",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Chandigarh Occupational Safety, Health and Working Conditions Rules, 2026 (draft)",
+      "notification": "No.662869-HII(2)-2026/6255",
+      "date": "2026-07-02",
+      "gazette": "",
+      "published": "2026-07-02",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/chandigarh-draft-notification-of-the-chandigarh-occupational-safety-health-and-working-conditions-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-chandigarh-code-oshwc-xvi-leave-with-wages-register",
+          "check": "Draft Form XVI 'Leave with wages register' found in the draft text with the same heading; 7 numbered items in the draft, 7 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-chandigarh-code-oshwc-xxv-register-of-security-deposit-bank-guaran",
+          "check": "Draft Form XXV 'Register of Security Deposit/Bank Guarantee' found in the draft text with the same heading; 15 numbered items in the draft, 15 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-chandigarh-code-oshwc-31-register-of-security-deposit-or-refund-o",
+          "reason": "the draft numbers its forms in Roman numerals and has no Form 31; this sheet is not traceable to the draft"
+        },
+        {
+          "id": "karma-lc-chandigarh-code-oshwc-49-compounding-or-composition-register",
+          "reason": "the draft numbers its forms in Roman numerals and has no Form 49; this sheet is not traceable to the draft"
+        }
+      ]
+    },
+    {
+      "state": "Chandigarh",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Chandigarh Social Security Rules, 2026 (draft)",
+      "notification": "(number as in the copy read)",
+      "date": "",
+      "gazette": "",
+      "published": "",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/chandigarh-draft-notification-of-the-chandigarh-social-security-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-chandigarh-code-ss-xxi-register-of-women-employees",
+          "reason": "numbering differs: the draft's Form XXI is the register of notice of claim for maternity benefit, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Dadra and Nagar Haveli and Daman and Diu Social Security Rules, 2026 (revised draft)",
+      "notification": "No.LE/LI/DMN/SSR/210542/2026/221",
+      "date": "2026-07-20",
+      "gazette": "",
+      "published": "2026-07-20",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/dadra-and-nagar-haveli-and-daman-and-diu-draft-notification-of-the-dadra-and-nagar-haveli-and-daman-and-diu-social-security-rules.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-dadra-and-nagar-haveli-and-daman-and-diu-code-ss-xxi-register-of-women-employees",
+          "check": "Draft Form XXI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "act_code": "code_wages",
+      "status": "draft",
+      "rules": "Code on Wages (Dadra and Nagar Haveli and Daman and Diu) Rules, 2026 (revised draft)",
+      "notification": "No.LE/LI/DMN/Wages/210543/2026/219",
+      "date": "2026-07-20",
+      "gazette": "",
+      "published": "2026-07-20",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/dadra-and-nagar-haveli-and-daman-and-diu-draft-notification-of-the-code-on-wages-dadra-and-nagar-haveli-and-daman-and-diu-rules-20.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-dadra-and-nagar-haveli-and-daman-and-diu-code-wages-i-employee-register",
+          "check": "Draft Form I 'EMPLOYEE REGISTER' found in the draft text with the same heading; 9 numbered items in the draft, 9 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-dadra-and-nagar-haveli-and-daman-and-diu-code-wages-iv-register-of-wages-overtime-advances-fine",
+          "check": "Draft Form IV 'REGISTER OF WAGES, OVERTIME, ADVANCES, FINES' found in the draft text with the same heading; 3 numbered items in the draft, 34 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Goa",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Goa Occupational Safety, Health and Working Conditions (Labour) Rules, 2026 (draft)",
+      "notification": "Notification No.36/2026/LAB/220",
+      "date": "2026-05-08",
+      "gazette": "Official Gazette Series I No.6 (Supplement) dated 11-05-2026",
+      "published": "2026-05-11",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/goa-draft-notification-of-the-goa-occupational-safety-health-and-working-conditions-labour-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-goa-code-oshwc-x-attendance-register-cum-muster-roll",
+          "check": "Draft Form X 'ATTENDANCE REGISTER CUM MUSTER ROLL >' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-goa-code-oshwc-xi-register-of-wages-overtime-and-deduction",
+          "check": "Draft Form XI 'Register of wages, overtime and deductions. =' found in the draft text with the same heading; 1 numbered items in the draft, 1 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Goa",
+      "act_code": "code_wages",
+      "status": "draft",
+      "rules": "Goa Code on Wages Rules, 2026 (draft)",
+      "notification": "(number as in the copy read)",
+      "date": "2026-04-30",
+      "gazette": "Official Gazette Series I No.5 dated 30-04-2026",
+      "published": "2026-04-30",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/goa-draft-notification-of-the-goa-code-on-wages-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-goa-code-wages-iv-employee-register",
+          "reason": "numbering differs: the draft's Form IV is a form of notice to the respondent, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Haryana",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Code on Social Security (Haryana) Rules, 2026 (revised draft)",
+      "notification": "No.2/29/2026-2Lab",
+      "date": "2026-05-07",
+      "gazette": "Haryana Government Gazette Extraordinary No.69 dated 07-05-2026",
+      "published": "2026-05-07",
+      "source_url": "https://archive.org/details/in.gazette.haryana.2026-05-07.Extra-Ordinary_No-2-29-2026-2Lab",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-haryana-code-ss-20-register-of-women-employees",
+          "check": "Draft Form 20 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-haryana-code-ss-19-register-of-agreements",
+          "reason": "the heading of the draft's Form 19 is not legible in the copy read, so this sheet could not be checked"
+        }
+      ]
+    },
+    {
+      "state": "Haryana",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Haryana Occupational Safety, Health and Working Conditions Rules, 2026 (revised draft)",
+      "notification": "No.2/27/2026-2Lab",
+      "date": "2026-05-05",
+      "gazette": "Haryana Gazette No.18 dated 05-05-2026",
+      "published": "2026-05-05",
+      "source_url": "https://archive.org/download/in.gazette.haryana.2026-05-04.Ordinary_No-2-27-2026-2-Lab/Ordinary_No-2-27-2026-2-Lab.pdf",
+      "source_kind": "gazette_mirror",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-haryana-code-oshwc-12-muster-roll",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        },
+        {
+          "id": "karma-lc-haryana-code-oshwc-21-register-of-contractors",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        },
+        {
+          "id": "karma-lc-haryana-code-oshwc-3-register-of-establishment",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        },
+        {
+          "id": "karma-lc-haryana-code-oshwc-34-compounding-or-composition-register",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        },
+        {
+          "id": "karma-lc-haryana-code-oshwc-8-register-of-workers-employed-in-an-estab",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        },
+        {
+          "id": "karma-lc-haryana-code-oshwc-9-register-of-accidents-and-dangerous-occu",
+          "reason": "the draft's forms were not extracted from the copy read, so this sheet could not be checked against it"
+        }
+      ]
+    },
+    {
+      "state": "Himachal Pradesh",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Code on Social Security (Himachal Pradesh) Rules, 2026 (draft)",
+      "notification": "No. LEP-A003/12/2026",
+      "date": "2026-05-22",
+      "gazette": "Rajpatra (e-Gazette) Himachal Pradesh dated 25-05-2026",
+      "published": "2026-05-25",
+      "source_url": "https://archive.org/details/in.gazette.himachal.2026-05-25.41_gazette_2026-25_05_2026",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-himachal-pradesh-code-ss-xviii-register-of-women-employees",
+          "check": "Draft Form XVIII 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-himachal-pradesh-code-ss-xviii-form-xviii-a-register-of-employees-atten",
+          "reason": "numbering differs: the draft's Form XVIII is the register of women employees, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Jammu and Kashmir",
+      "act_code": "code_wages",
+      "status": "draft",
+      "rules": "Jammu and Kashmir Code on Wages Rules, 2026 (draft)",
+      "notification": "File No. LE-LAB/4/2026-11",
+      "date": "",
+      "gazette": "June 2026 (day not shown in the copy read)",
+      "published": "2026-06-30",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/jammu-and-kashmir-draft-notification-of-the-jammu-and-kashmir-code-on-wages-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-jammu-and-kashmir-code-wages-i-employeeregister",
+          "check": "Draft Form I 'EMPLOYEEREGISTER' found in the draft text with the same heading; 7 numbered items in the draft, 7 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-jammu-and-kashmir-code-wages-iv-employee-register",
+          "reason": "this sheet is an employee register under the Form IV number; the draft's Form IV is the register of wages"
+        }
+      ]
+    },
+    {
+      "state": "Jammu and Kashmir",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Jammu and Kashmir Social Security Rules, 2026 (draft)",
+      "notification": "(number not shown in the copy read)",
+      "date": "",
+      "gazette": "Srinagar, June 2026",
+      "published": "2026-06-30",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/jammu-and-kashmir-draft-notification-of-the-code-on-social-security-jammu-and-kashmir-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-jammu-and-kashmir-code-ss-xxxv-register-of-women-employees",
+          "check": "Draft Form XXXV 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 2 numbered items in the draft, 2 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-jammu-and-kashmir-code-ss-xxxiv-register-of-agreements",
+          "reason": "the heading of the draft's Form XXXIV is not legible in the copy read, so this sheet could not be checked"
+        }
+      ]
+    },
+    {
+      "state": "Karnataka",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Occupational Safety, Health and Working Conditions (Karnataka) Rules, 2026 (draft)",
+      "notification": "Karnataka Gazette Extraordinary No.9812",
+      "date": "2026-01-23",
+      "gazette": "",
+      "published": "2026-01-23",
+      "source_url": "https://archive.org/details/in.gazette.karnataka_eo.2026-01-23.9812",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-karnataka-code-oshwc-xiv-register-of-accidents-and-dangerous-occu",
+          "check": "Draft Form XIV 'REGISTER OF ACCIDENTS AND DANGEROUS OCCURRENC' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-karnataka-code-oshwc-xxx-a-register-of-work-permitted-to-be-carried",
+          "check": "Draft Form XXX-A 'Register of Work Permitted to be Carried on O' found in the draft text with the same heading; 12 numbered items in the draft, 12 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-karnataka-code-oshwc-xiv-register-of-wages-ovetime-fine-deduction",
+          "reason": "numbering differs: the draft's Form XIV is the register of accidents and dangerous occurrences, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Karnataka",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Code on Social Security (Karnataka) Rules, 2026 (draft)",
+      "notification": "Karnataka Gazette Extraordinary No.9823",
+      "date": "2026-01-29",
+      "gazette": "",
+      "published": "2026-01-29",
+      "source_url": "https://archive.org/details/in.gazette.karnataka_eo.2026-01-29.9823",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-karnataka-code-ss-xxvi-register-of-women-employees",
+          "check": "Draft Form XXVI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Kerala",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Kerala Industrial Relations Rules, 2021 (draft)",
+      "notification": "Kerala Gazette Extraordinary",
+      "date": "2021-12-30",
+      "gazette": "",
+      "published": "2021-12-30",
+      "source_url": "https://lc.kerala.gov.in/sites/default/files/inline-files/STATE-DRAFT-RULES_IR-CODE.pdf",
+      "source_kind": "official",
+      "use": [
+        {
+          "id": "karma-lc-kerala-code-ir-iv-register-of-trade-unions",
+          "check": "Draft Form IV 'REGISTER OF TRADE UNIONS' found in the draft text with the same heading; 20 numbered items in the draft, 20 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-kerala-code-ir-xvii-register-of-recognised-trade-union-in-in",
+          "reason": "the draft's Form XVII is an address form of the Registrar; this sheet could not be matched to it"
+        }
+      ]
+    },
+    {
+      "state": "Kerala",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Kerala Occupational Safety, Health and Working Conditions Rules, 2021 (draft)",
+      "notification": "Kerala Gazette Extraordinary",
+      "date": "2021-12-17",
+      "gazette": "",
+      "published": "2021-12-17",
+      "source_url": "https://lc.kerala.gov.in/sites/default/files/inline-files/OSH-code.pdf",
+      "source_kind": "official",
+      "use": [
+        {
+          "id": "karma-lc-kerala-code-oshwc-xii-register-of-accidents-and-dangerous-occu",
+          "check": "Draft Form XII 'REGISTER OF ACCIDENTS AND DANGEROUS OCCURRENC' found in the draft text with the same heading"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-kerala-code-oshwc-v-health-register",
+          "reason": "the draft's Form V was not found in the text read, so this sheet could not be checked"
+        },
+        {
+          "id": "karma-lc-kerala-code-oshwc-xxxiv-compounding-or-composition-register",
+          "reason": "the draft's Form XXXIV is 'Amount of penalty' with 4 items; this 30-column sheet does not match it"
+        }
+      ]
+    },
+    {
+      "state": "Kerala",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Kerala Code on Social Security Rules, 2021 (draft)",
+      "notification": "Kerala Gazette Extraordinary",
+      "date": "2021-12-16",
+      "gazette": "",
+      "published": "2021-12-16",
+      "source_url": "https://lc.kerala.gov.in/sites/default/files/inline-files/ss.pdf",
+      "source_kind": "official",
+      "use": [
+        {
+          "id": "karma-lc-kerala-code-ss-viii-register-of-gratuity",
+          "check": "Draft Form VIII 'REGISTER OF GRATUITY' found in the draft text with the same heading; 20 numbered items in the draft, 20 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-kerala-code-ss-xxxviii-register-of-cess",
+          "reason": "the draft's Form XXXVIII was not found in the text read, so this sheet could not be checked"
+        }
+      ]
+    },
+    {
+      "state": "Lakshadweep",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Occupational Safety, Health and Working Conditions (Lakshadweep) Rules, 2025 (draft)",
+      "notification": "F.No.08/04/2024-LE&T",
+      "date": "2026-04-27",
+      "gazette": "Lakshadweep Gazette dated 29-04-2026",
+      "published": "2026-04-29",
+      "source_url": "https://archive.org/details/in.gazette.lakshadweep.2026-04-29.17774444922586",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-lakshadweep-code-oshwc-16-register-of-accidents-and-dangerous-occu",
+          "check": "Draft Form 16 'REGISTER OF ACCIDENTS AND DANGEROUS OCCURRENC' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-lakshadweep-code-oshwc-31-register-of-journey-allowance",
+          "check": "Draft Form 31 'Register of Journey Allowance' found in the draft text with the same heading; 29 numbered items in the draft, 29 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Maharashtra",
+      "act_code": "code_wages",
+      "status": "final_pending",
+      "rules": "Maharashtra Wage Rules, 2026",
+      "notification": "No. COW-0126/C.R.09/Lab7",
+      "date": "2026-04-28",
+      "gazette": "Maharashtra Government Gazette Extraordinary Part I-L No.46 dated 28-04-2026",
+      "published": "2026-04-28",
+      "source_url": "https://archive.org/download/in.gazette.maharashtra.2026-04-28.Extra-Ordinary_CENTRAL-SECTION_Part-1-L/Extra-Ordinary_CENTRAL-SECTION_Part-1-L.pdf",
+      "source_kind": "gazette_mirror",
+      "final": "No. COW-0126/C.R.09/Lab7 dated 05-11-2026, Gazette Ex. Part I-L No.98; in force from 05-11-2026 (rule 1(3))",
+      "note": "The draft was read only as OCR of its first pages (Marathi); the sheets are the final Gazette forms.",
+      "use": [
+        {
+          "id": "karma-lc-maharashtra-code-wages-i-employee-register",
+          "check": "Final Gazette form (Maharashtra Wage Rules, 2026, Gazette Ex. Part I-L No.98, 05-11-2026); items, order and numbering as the Central Form I"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-wages-iv-register-of-wages-overtime-advances-fine",
+          "check": "Final Gazette form (Maharashtra Wage Rules, 2026, Gazette Ex. Part I-L No.98, 05-11-2026); items, order and numbering as the Central Form IV"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-wages-ix-attendance-register-cum-muster-roll",
+          "check": "Final Gazette form (Maharashtra Wage Rules, 2026, Gazette Ex. Part I-L No.98, 05-11-2026); items, order and numbering as the Central Form IX"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-wages-v-wage-slip",
+          "check": "Final Gazette form (Maharashtra Wage Rules, 2026, Gazette Ex. Part I-L No.98, 05-11-2026); items, order and numbering as the Central Form V"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc",
+          "reason": "the final rules prescribe Forms I, IV, IX and V; this draft-only sheet is not used"
+        }
+      ]
+    },
+    {
+      "state": "Maharashtra",
+      "act_code": "code_ss",
+      "status": "final_pending",
+      "rules": "Social Security (Maharashtra) Rules, 2026",
+      "notification": "No. Misc-1026/C.R.03/Labour-7A",
+      "date": "2026-05-05",
+      "gazette": "Maharashtra Government Gazette Extraordinary Part I-L No.53 dated 05-05-2026",
+      "published": "2026-05-05",
+      "source_url": "https://labour.maharashtra.gov.in/sites/default/files/2026-05/social-security-code-2_0.pdf",
+      "source_kind": "official",
+      "final": "No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 01-12-2026, Gazette Ex. Part I-L No.103; in force from 01-12-2026",
+      "note": "Draft found on the Maharashtra Labour Department site (Marathi); the sheet is the final Gazette form.",
+      "use": [
+        {
+          "id": "karma-lc-maharashtra-code-ss-x-register-of-women-employees",
+          "check": "Final Gazette form (rule 77(1)(a)(iv), Gazette Ex. Part I-L No.103, 01-12-2026), rebuilt from the Gazette text"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Maharashtra",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Maharashtra Occupational Safety, Health and Working Conditions Rules, 2026 (two drafts: Factories and Other Ports; Labour)",
+      "notification": "No. FAC-2026/C.R.07/Labour-4",
+      "date": "2026-05-05",
+      "gazette": "Maharashtra Government Gazette Extraordinary Part I-L No.50 dated 05-05-2026",
+      "published": "2026-05-05",
+      "source_url": "https://labour.maharashtra.gov.in/en/labour-code/state-draft-rules-maharashtra-occupational-safety-health-and-working-conditions-labour",
+      "source_kind": "official",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-maharashtra-code-oshwc-iii-register-of-establishment",
+          "reason": "Maharashtra published two OSH drafts in Marathi; the form numbers of this sheet could not be confirmed in either"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-oshwc-viii-register-of-workers-employed",
+          "reason": "Maharashtra published two OSH drafts in Marathi; the form numbers of this sheet could not be confirmed in either"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-oshwc-x-register-of-accidents-and-dangerous-occu",
+          "reason": "Maharashtra published two OSH drafts in Marathi; the form numbers of this sheet could not be confirmed in either"
+        },
+        {
+          "id": "karma-lc-maharashtra-code-oshwc-xi-register-of-leave-with-wages",
+          "reason": "Maharashtra published two OSH drafts in Marathi; the form numbers of this sheet could not be confirmed in either"
+        }
+      ]
+    },
+    {
+      "state": "Manipur",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Occupational Safety, Health and Working Conditions (Manipur) Rules, 2026 (draft, second version)",
+      "notification": "No.LAB-104/2/2021",
+      "date": "2026-06-19",
+      "gazette": "",
+      "published": "2026-06-19",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/manipur-draft-notification-of-the-occupational-safety-health-and-working-condition-manipur-rules-2026-1.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-manipur-code-oshwc-xii-register-of-accidents-and-dangerous-occu",
+          "check": "Draft Form XII 'REGISTER OF ACCIDENTS AND DANGEROUS OCCURRENC' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-manipur-code-oshwc-xiii-register-for-leave-with-wages",
+          "check": "Draft Form XIII 'REGISTER FOR LEAVE WITH WAGES' found in the draft text with the same heading"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Manipur",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Manipur Social Security Rules, 2026 (draft)",
+      "notification": "No.LAB-104/2/2021",
+      "date": "2026-06-19",
+      "gazette": "",
+      "published": "2026-06-19",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/manipur-draft-notification-of-the-manipur-social-security-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-manipur-code-ss-xix-register-of-women-employees",
+          "check": "Draft Form XIX 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-manipur-code-ss-xiv-register-of-women-employees-to-be-mainta",
+          "reason": "numbering differs: the draft's Form XIV is a memorandum of agreement, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Mizoram",
+      "act_code": "code_ss",
+      "status": "final_pending",
+      "rules": "Mizoram Code on Social Security Rules, 2026",
+      "notification": "No.B.14015/6/2019-LESDE",
+      "date": "2026-05-11",
+      "gazette": "Mizoram Gazette Extraordinary No.411 dated 18-05-2026",
+      "published": "2026-05-18",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/mizoram-draft-notification-of-the-code-on-social-security-mizoram-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "final": "No.B.14015/6/2019-LESDE dated 29-07-2026, Mizoram Gazette Extraordinary No.639 dated 30-07-2026; in force on a date to be notified",
+      "use": [
+        {
+          "id": "karma-lc-mizoram-code-ss-xxi-register-of-women-employees",
+          "check": "Draft Form XXI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Nagaland",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Nagaland Occupational Safety, Health and Working Conditions Rules, 2026 (draft)",
+      "notification": "Nagaland Gazette No.20",
+      "date": "2026-06-04",
+      "gazette": "",
+      "published": "2026-06-04",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/nagaland-draft-notification-of-the-nagaland-code-on-occupational-safety-health-and-working-conditions-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-nagaland-code-oshwc-viii-attendance-register-cum-muster-roll",
+          "check": "Draft Form VIII 'ATTENDANCE REGISTER – CUM – MUSTER ROLL' found in the draft text with the same heading; 10 numbered items in the draft, 10 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Nagaland",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Nagaland Code on Social Security Rules, 2026 (draft)",
+      "notification": "Nagaland Gazette No.19",
+      "date": "2026-06-04",
+      "gazette": "",
+      "published": "2026-06-04",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/nagaland-draft-notification-of-the-nagaland-code-on-social-security-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-nagaland-code-ss-xvi-register-of-women-employees",
+          "check": "Draft Form XVI 'Register of Women Employees' found in the draft text with the same heading; 20 numbered items in the draft, 20 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "New Delhi",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Delhi Code on Social Security Rules, 2025 (draft)",
+      "notification": "Delhi Gazette Extraordinary No.213 (SG-DL-E-30072025-265093)",
+      "date": "2025-07-28",
+      "gazette": "Delhi Gazette Extraordinary No.213 dated 28-07-2025",
+      "published": "2025-07-30",
+      "source_url": "https://archive.org/details/in.gazette.delhi.e.2025-07-28.265093",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-new-delhi-code-ss-xv-register-for-women-employees",
+          "check": "Draft Form XV 'REGISTER FOR WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Odisha",
+      "act_code": "code_wages",
+      "status": "draft",
+      "rules": "Odisha Code on Wages Rules, 2026 (draft)",
+      "notification": "No.998-LESI-LR-POL-0001/2026",
+      "date": "2026-02-11",
+      "gazette": "Odisha Gazette Extraordinary No.622",
+      "published": "2026-02-11",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/odisha-draft-notification-of-the-odisha-code-on-wages-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-odisha-code-wages-i-employee-register",
+          "check": "Draft Form I 'EMPLOYEE REGISTER' found in the draft text with the same heading; 36 numbered items in the draft, 36 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-odisha-code-wages-iv-register-of-wages-overtime-advances-fine",
+          "check": "Draft Form IV 'REGISTER OF WAGES, OVERTIME, ADVANCES, FINES' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-odisha-code-wages-ix-attendance-register-cum-muster-roll",
+          "check": "Draft Form IX 'ATTENDANCE REGISTER CUM MUSTER ROLL' found in the draft text with the same heading; 101 numbered items in the draft, 101 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-odisha-code-wages-i-register-of-wages-overtime-fine-deductio",
+          "reason": "numbering differs: the draft's Form I is the employee register, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Odisha",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Industrial Relations (Odisha) Rules, 2026 (draft)",
+      "notification": "No.1154-LESI-LR-POL-0002/2026",
+      "date": "2026-02-15",
+      "gazette": "Odisha Gazette Extraordinary No.663 dated 16-02-2026",
+      "published": "2026-02-16",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/odisha-draft-notification-of-the-odisha-industrial-relations-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-odisha-code-ir-v-register-of-trade-unions",
+          "check": "Draft Form V 'REGISTER OF TRADE UNIONS' found in the draft text with the same heading; 15 numbered items in the draft, 15 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-odisha-code-ir-xii-register-for-cerified-standing-orders",
+          "reason": "numbering differs: the draft's Form XII is an application for adjudication of disputes, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Odisha",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Odisha Occupational Safety, Health and Working Conditions Rules, 2026 (draft)",
+      "notification": "No.1166-LESI-LR-POL-0003/2026",
+      "date": "2026-02-15",
+      "gazette": "Odisha Gazette Extraordinary No.665 dated 16-02-2026",
+      "published": "2026-02-16",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/odisha-draft-notification-of-the-odisha-occupational-safety-health-and-working-conditions-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-odisha-code-oshwc-viii-employee-register",
+          "check": "Draft Form VIII 'EMPLOYEE REGISTER' found in the draft text with the same heading; 37 numbered items in the draft, 37 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-odisha-code-oshwc-viii-attendance-register-cum-muster-roll",
+          "check": "Draft Form VIII 'ATTENDANCE REGISTER-CUM-MUSTER ROLL' found in the draft text with the same heading; 11 numbered items in the draft, 11 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Odisha",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Odisha Code on Social Security Rules, 2026 (draft)",
+      "notification": "No.1160-LESI-LR-POL-0004/2026",
+      "date": "2026-02-15",
+      "gazette": "Odisha Gazette Extraordinary No.664 dated 16-02-2026",
+      "published": "2026-02-16",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/odisha-draft-notification-of-the-odisha-code-on-social-security-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-odisha-code-ss-xxxi-register-of-women-employees",
+          "check": "Draft Form XXXI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-odisha-code-ss-xxii-attendance-register-cum-muster-roll",
+          "reason": "numbering differs: the draft's Form XXII is a notice of refusal of registration of an agreement, not this register"
+        },
+        {
+          "id": "karma-lc-odisha-code-ss-xxiii-register-for-wages-overtime-and-deductio",
+          "reason": "numbering differs: the draft's Form XXIII is an agreement to pay compensation, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Puducherry",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Puducherry Occupational Safety, Health and Working Conditions Rules, 2026 (draft, preliminary notification)",
+      "notification": "G.O.Ms.No.09",
+      "date": "",
+      "gazette": "August 2026 (day not recorded)",
+      "published": "2026-08-31",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/puducherry-draft-notification-of-the-puducherry-occupational-safety-health-and-working-conditions-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-puducherry-code-oshwc-ix-a-attendance-register-cum-muster-roll",
+          "check": "Draft Form IX-A 'ATTENDANCE REGISTER-CUM-MUSTER ROLL' found in the draft text with the same heading; 1 numbered items in the draft, 1 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-puducherry-code-oshwc-ix-register-of-employees-employed-in-an-est",
+          "reason": "the draft's Form IX is a 4-item employee register; this 10-column sheet does not match it"
+        },
+        {
+          "id": "karma-lc-puducherry-code-oshwc-xxv-health-register",
+          "reason": "numbering differs: the draft's Form XXV is a notice of change of manager, not this register"
+        },
+        {
+          "id": "karma-lc-puducherry-code-oshwc-xii-register-for-leave-with-wages",
+          "reason": "the sheet has a single OCR-damaged column and only the department bound, so it would print no employee; the Central leave register stays until the sheet is rebuilt from the draft Form XII"
+        }
+      ]
+    },
+    {
+      "state": "Punjab",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Industrial Relations (Punjab) Rules, 2026 (draft)",
+      "notification": "(number not legible in the copy read)",
+      "date": "",
+      "gazette": "December 2025",
+      "published": "2025-12-31",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/punjab-draft-notification-of-the-industrial-relations-punjab-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-punjab-code-ir-vi-register-of-registered-trade-unions",
+          "check": "Draft Form VI 'Register of registered trade unions' found in the draft text with the same heading; 13 numbered items in the draft, 13 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Punjab",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Punjab Occupational Safety, Health and Working Conditions Rules, 2025 (draft)",
+      "notification": "notification dated 20-01-2026",
+      "date": "2026-01-20",
+      "gazette": "Punjab Government Gazette Extraordinary dated 22-01-2026",
+      "published": "2026-01-22",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/punjab-draft-notification-of-the-punjab-occupational-safety-health-and-working-condition-rules-2025.pdf",
+      "source_kind": "third_party_copy",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-punjab-code-oshwc-20-muster-roll",
+          "reason": "the copy read is an image whose form headings did not OCR, so this sheet could not be checked"
+        },
+        {
+          "id": "karma-lc-punjab-code-oshwc-22-register-of-accidents-and-dangerous-occu",
+          "reason": "the copy read is an image whose form headings did not OCR, so this sheet could not be checked"
+        },
+        {
+          "id": "karma-lc-punjab-code-oshwc-23-leave-with-wages-register",
+          "reason": "the copy read is an image whose form headings did not OCR, so this sheet could not be checked"
+        }
+      ]
+    },
+    {
+      "state": "Punjab",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Social Security (Punjab) Rules, 2026 (draft)",
+      "notification": "(number not legible in the copy read)",
+      "date": "",
+      "gazette": "December 2025",
+      "published": "2025-12-31",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/punjab-draft-notification-of-the-code-on-social-security-punjab-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-punjab-code-ss-xxi-register-of-women-employees",
+          "reason": "numbering differs: the draft's Form XXI is the register of notice of claim for maternity benefit, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Rajasthan",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Rajasthan Code on Social Security Rules, 2026 (revised draft)",
+      "notification": "S.O.151",
+      "date": "2026-01-12",
+      "gazette": "Rajasthan Gazette dated 13-01-2026",
+      "published": "2026-01-13",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/rajasthan-draft-notification-of-the-rajasthan-code-on-social-security-drat-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-rajasthan-code-ss-xxxvi-register-of-women-employees",
+          "check": "Draft Form XXXVI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Tamil Nadu",
+      "act_code": "code_ir",
+      "status": "draft",
+      "rules": "Industrial Relations (Tamil Nadu) Rules, 2022 (draft)",
+      "notification": "G.O.Ms.No.37, SRO A-8(b)/2022",
+      "date": "2022-04-11",
+      "gazette": "Tamil Nadu Government Gazette Extraordinary No.215 dated 11-04-2022",
+      "published": "2022-04-11",
+      "source_url": "https://archive.org/details/in.gazette.tamilnadu.2022-04-11.Extraordinary_215_Part-III_Section-1a",
+      "source_kind": "gazette_mirror",
+      "use": [
+        {
+          "id": "karma-lc-tamil-nadu-code-ir-ii-register-of-membership-and-subscription",
+          "check": "Draft Form II 'REGISTER OF MEMBERSHIP AND S' found in the draft text with the same heading; 1 numbered items in the draft, 1 columns in the sheet"
+        },
+        {
+          "id": "karma-lc-tamil-nadu-code-ir-vi-register-of-tradeunions",
+          "check": "Draft Form VI 'REGISTER OF TRADEUNIONS' found in the draft text with the same heading; 15 numbered items in the draft, 15 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Tamil Nadu",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Occupational Safety, Health and Working Conditions (Tamil Nadu) Rules, 2022 (draft)",
+      "notification": "G.O.Ms.No.38, SRO A-8(c)/2022",
+      "date": "2022-04-11",
+      "gazette": "Tamil Nadu Government Gazette Extraordinary No.216 dated 11-04-2022",
+      "published": "2022-04-11",
+      "source_url": "https://archive.org/details/in.gazette.tamilnadu.2022-04-11.Extraordinary_216_Part-III_Section-1a",
+      "source_kind": "gazette_mirror",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register",
+          "reason": "the draft's Form XVIII series read in the text runs XVIII-A to XVIII-D; this form number could not be found in it"
+        },
+        {
+          "id": "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work",
+          "reason": "the draft's Form XVIII series read in the text runs XVIII-A to XVIII-D; this form number could not be found in it"
+        }
+      ]
+    },
+    {
+      "state": "Tripura",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Tripura Social Security Rules, 2026 (draft)",
+      "notification": "No.F.21(80)-LAB/ENF/SSC/2025",
+      "date": "2026-01-17",
+      "gazette": "Tripura Gazette Extraordinary No.111 dated 20-01-2026",
+      "published": "2026-01-20",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/tripura-draft-notification-of-the-tripura-social-security-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-tripura-code-ss-xix-register-of-women-employees",
+          "check": "Draft Form XIX 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Tripura",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Tripura Occupational Safety, Health and Working Conditions Rules, 2026 (draft in Gazette No.108)",
+      "notification": "No.F.97(50)-LAB/ENF/OSHWC/2025",
+      "date": "",
+      "gazette": "Tripura Gazette No.108 dated 20-01-2026",
+      "published": "2026-01-20",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/tripura-draft-notification-of-the-tripura-occupational-safety-health-and-working-conditions-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "note": "The copy read is in final-rules layout with a blank date and refers to the draft in Gazette No.108 of 20-01-2026; treated as the draft.",
+      "use": [
+        {
+          "id": "karma-lc-tripura-code-oshwc-xii-register-of-accidents-and-dangerous-occu",
+          "check": "Draft Form XII 'REGISTER OF ACCIDENTS AND DANGEROUS OCCURRENC' found in the draft text with the same heading"
+        },
+        {
+          "id": "karma-lc-tripura-code-oshwc-xiii-register-for-leave-with-wages",
+          "check": "Draft Form XIII 'REGISTER FOR LEAVE WITH WAGES' found in the draft text with the same heading"
+        }
+      ],
+      "not_used": []
+    },
+    {
+      "state": "Uttarakhand",
+      "act_code": "code_oshwc",
+      "status": "draft",
+      "rules": "Uttarakhand Occupational Safety, Health and Working Conditions Rules, 2026 (draft)",
+      "notification": "No.649(1)/VIII-1/2026-38(Labour)/2018",
+      "date": "2026-05-22",
+      "gazette": "",
+      "published": "2026-05-22",
+      "source_url": "https://egazette.labourcodesadvisor.com/state-notifications/uttarakhand-draft-notification-of-the-uttarakhand-occupational-safety-health-and-working-condition-code-rules-2026.pdf",
+      "source_kind": "third_party_copy",
+      "use": [
+        {
+          "id": "karma-lc-uttarakhand-code-oshwc-7-health-register",
+          "check": "Draft Form 7 'Health Register' found in the draft text with the same heading; 4 numbered items in the draft, 4 columns in the sheet"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-uttarakhand-code-oshwc-11-overtime-register",
+          "reason": "numbering differs: the draft's Form 11 is a notice of dangerous occurrence, not this register"
+        }
+      ]
+    },
+    {
+      "state": "Uttarakhand",
+      "act_code": "code_ss",
+      "status": "draft",
+      "rules": "Uttarakhand Code on Social Security Rules, 2026 (draft)",
+      "notification": "No.518/VIII-1/2026-09(Shram)/2018",
+      "date": "2026-04-30",
+      "gazette": "",
+      "published": "2026-04-30",
+      "source_url": "https://labour.uk.gov.in/",
+      "source_kind": "official",
+      "use": [],
+      "not_used": [
+        {
+          "id": "karma-lc-uttarakhand-code-ss-xxii-register-of-women-employees",
+          "reason": "the draft's forms were OCR-read only up to Form VIII, so this sheet could not be checked"
+        }
+      ]
+    },
+    {
+      "state": "Ladakh",
+      "act_code": "code_oshwc",
+      "status": "final_pending",
+      "rules": "Ladakh Occupational Safety, Health and Working Conditions Rules, 2026",
+      "notification": "S.O. 177",
+      "date": "2026-04-23",
+      "gazette": "",
+      "published": "2026-04-23",
+      "source_url": "https://archive.org/details/in.gazette.ladakh.2026-09-02.1819",
+      "source_kind": "gazette_mirror",
+      "final": "S.O. 238 dated 30-07-2026, Gazette of Ladakh Extraordinary SG-LD-E-02092026-1819 dated 02-09-2026; in force on publication (rule 1(c), the Code being in force)",
+      "use": [
+        {
+          "id": "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette",
+          "check": "Built from the Gazette Form-19 text (rule 43(1)), 13 items read in the final rules; the draft S.O.177 of 23-04-2026 preceded them"
+        }
+      ],
+      "not_used": [
+        {
+          "id": "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register",
+          "reason": "this sheet carries the columns of a register of accidents under the Form 19 title; the Gazette Form-19 (leave with wages) is built separately",
+          "unprefer": true
+        }
+      ]
+    },
+    {
+      "state": "Delhi",
+      "act_code": "code_wages",
+      "status": "final_pending",
+      "rules": "Code on Wages (Delhi) Rules, 2026",
+      "notification": "F.15(75)/Lab/2021/4588 (draft of the Code on Wages (Delhi) Rules, 2021)",
+      "date": "2021-11-26",
+      "gazette": "Delhi e-Gazette Comp.No. egaz(2021)/63/39 dated 26-11-2021",
+      "published": "2026-12-03",
+      "source_url": "http://it.delhigovt.nic.in/pis/noc/egaz_search_dept_result.asp?id=63",
+      "source_kind": "official",
+      "final": "F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20-11-2026, Delhi Gazette Ex. Part IV No. 348 (SG-DL-E-03122026-278390); in force from 03-12-2026",
+      "note": "The 2021 draft is listed on the Delhi e-Gazette; its text was not read. The sheets are the final Gazette forms. The draft text was not read, so these sheets are used only from the publication of the final rules (03-12-2026, Gazette SG-DL-E-03122026-278390); before that the Central Code on Wages formats stay in use.",
+      "use": [
+        {
+          "id": "karma-lc-delhi-code-wages-i-employee-register",
+          "check": "Final Gazette form (Code on Wages (Delhi) Rules, 2026, e-Gazette 278390)"
+        },
+        {
+          "id": "karma-lc-delhi-code-wages-iv-register-of-wages-overtime-advances-fine",
+          "check": "Final Gazette form (Code on Wages (Delhi) Rules, 2026, e-Gazette 278390)"
+        },
+        {
+          "id": "karma-lc-delhi-code-wages-ix-attendance-register-cum-muster-roll",
+          "check": "Final Gazette form (Code on Wages (Delhi) Rules, 2026, e-Gazette 278390)"
+        },
+        {
+          "id": "karma-lc-delhi-code-wages-v-wage-slip",
+          "check": "Final Gazette form (Code on Wages (Delhi) Rules, 2026, e-Gazette 278390)"
+        },
+        {
+          "id": "karma-lc-delhi-code-wages-x-bonus-register",
+          "check": "Final Gazette form (Code on Wages (Delhi) Rules, 2026, e-Gazette 278390)"
+        }
+      ],
+      "not_used": []
+    }
+  ],
+  "formats": [
+    {
+      "id": "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette",
+      "act": "Occupational Safety, Health and Working Conditions Code, 2020",
+      "act_code": "code_oshwc",
+      "state": "Ladakh",
+      "form_code": "Form 19",
+      "title": "Leave with wages register",
+      "rule_ref": "(See rule 43(1))",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "annual",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour",
+        "factory"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Ladakh_OSH_registers_forms_final.xlsx",
+        "sha256": "3d853d5c9e5f9bf22ea9c7b738ff93c045ec858a9bb3311f823dbe695a4bbc29",
+        "type": "xlsx",
+        "sheet": "19 Leave with Wages Register",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Name of employee",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "A11",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Number in Adult/Adolescent Register",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B11",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Date of joining",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.doj",
+          "confidence": 0.9,
+          "cell": "C11",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Wage rate",
+          "group": "",
+          "number": "(4)",
+          "binding": "month.rate_of_wages",
+          "confidence": 0.9,
+          "cell": "D11",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Date of resignation/superannuation/dismissal/death/etc.",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "cell": "E11",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "January",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(I))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "F11",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "February",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(II))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "G11",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "March",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(III))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "H11",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "April",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(IV))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "I11",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "May",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(V))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "J11",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "June",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(VI))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "K11",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "July",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(VII))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "L11",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "August",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(VIII))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "M11",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "September",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(IX))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "N11",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "October",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(X))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "O11",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "November",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(XI))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "P11",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "December",
+          "group": "Total number of days worked during the calendar year",
+          "number": "(6(XII))",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "Q11",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Leaves earned during the year",
+          "group": "",
+          "number": "(7)",
+          "binding": "leave.EL.earned",
+          "confidence": 0.9,
+          "cell": "R11",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "Balance of leaves from previous year",
+          "group": "",
+          "number": "(8)",
+          "binding": "leave.EL.opening",
+          "confidence": 0.9,
+          "cell": "S11",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Total number at credit in the end of year",
+          "group": "",
+          "number": "(9)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "T11",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Leaves enjoyed during the year",
+          "group": "",
+          "number": "(10)",
+          "binding": "leave.EL.availed",
+          "confidence": 0.9,
+          "cell": "U11",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "Leaves encashed during the year",
+          "group": "",
+          "number": "(11)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "V11",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "Balance leaves at the end of the year",
+          "group": "",
+          "number": "(12)",
+          "binding": "leave.EL.closing",
+          "confidence": 0.9,
+          "cell": "W11",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "Remarks",
+          "group": "",
+          "number": "(13)",
+          "binding": "month.remarks",
+          "confidence": 0.9,
+          "cell": "X11",
+          "col": 24
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name and address of the establishment",
+          "binding": "loc.establishment_address",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Calendar year",
+          "binding": "calc.period_year",
+          "cell": "A8"
+        }
+      ],
+      "title_lines": [
+        "FORM-19 (See rule 43(1))",
+        "Leave with wages register",
+        "Ladakh Occupational Safety, Health and Working Conditions Rules, 2026",
+        "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Ladakh | Rules published 02-09-2026 (S.O. 238)"
+      ],
+      "footer_lines": [
+        "Columns 6(I)-(XII), 9 and 11 are entered by hand: Records does not hold month-by-month days worked for the calendar year or leave encashment.",
+        "Ref: Ladakh Occupational Safety, Health and Working Conditions Rules, 2026, S.O. 238 dated 30-07-2026 (Gazette of Ladakh Extraordinary SG-LD-E-02092026-1819, 02-09-2026), rule 43(1), Form-19"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "rules_status": "final",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Ladakh Occupational Safety, Health and Working Conditions Rules, 2026, S.O. 238 dated 30-07-2026 (Gazette of Ladakh Extraordinary SG-LD-E-02092026-1819, 02-09-2026), rule 43(1), Form-19 (Gazette copy sha256 651dd9a3e3427639f5c61a8781dd28b60ac1b5e053f59f09d4db8ff3c9a6ccb8, https://archive.org/details/in.gazette.ladakh.2026-09-02.1819)",
+        "Form-19 built from the Gazette text (13 items; item 6 split by month I-XII). The pack sheet named in source carries other columns and is not filled.",
+        "Replaces karma-lc-ladakh-code-oshwc-19-leave-with-wages-register, whose columns are those of a register of accidents."
+      ]
+    }
+  ]
+}

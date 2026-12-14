@@ -50,12 +50,16 @@ func entry(t *testing.T, lib *library.Catalogue, id string) workforce.FormatEntr
 	return e
 }
 
-// Karnataka has draft Code rules only: in Sep 2026 every Labour Code register
-// is the Central format with the fallback reason, Karnataka drafts are listed
-// as not used, and no old-law register applies.
-func TestResolveD015KarnatakaSep2026CentralFallback(t *testing.T) {
+// Karnataka has draft Code rules only (owner instruction, 14 Dec 2026): in
+// Sep 2026 the three Karnataka sheets checked against the draft rules (OSH
+// Form XIV accidents, Form XXX-A, SS Form XXVI women) print "as per draft
+// rules" and replace the Central sheet of the same register; every other
+// Labour Code register is the Central format with the fallback reason; the
+// Karnataka sheet whose number differs from the draft is not used; no old-law
+// register applies.
+func TestResolveKarnatakaSep2026DraftAndCentralFallback(t *testing.T) {
 	m, lib := resolveOne(t, locKAShop, "2026-09")
-	central, drafts, continuing := 0, 0, 0
+	central, drafts, skipped, continuing := 0, 0, 0, 0
 	for id, a := range m {
 		if strings.HasPrefix(id, "format_not_supplied:") {
 			continue
@@ -70,20 +74,31 @@ func TestResolveD015KarnatakaSep2026CentralFallback(t *testing.T) {
 			continuing++
 		case a.State == "applicable" && e.Regime == "pre_code":
 			t.Errorf("old-law format %s applicable after the Codes: %s", id, a.Reason)
+		case a.State == "applicable" && e.Regime == "labour_code" && e.State == "Karnataka":
+			if e.StateDraft == nil || !strings.HasPrefix(a.Reason, StateDraftBasis+": ") || !strings.Contains(a.Reason, e.StateDraft.Notification) {
+				t.Errorf("draft %s: %s", id, a.Reason)
+			}
+			drafts++
 		case a.State == "applicable" && e.Regime == "labour_code":
 			if e.State != "Central" || !strings.HasPrefix(a.Reason, FallbackReason+": ") {
 				t.Errorf("%s: %s", id, a.Reason)
 			}
 			central++
 		case e.State == "Karnataka" && e.Regime == "labour_code":
-			if a.State != "not_applicable" || !strings.HasPrefix(a.Reason, "State draft not used: Karnataka") || !strings.Contains(a.Reason, FallbackReason) {
-				t.Errorf("draft %s: %s %s", id, a.State, a.Reason)
+			if a.State != "not_applicable" || !strings.HasPrefix(a.Reason, "State sheet not used: Karnataka") || !strings.Contains(a.Reason, "numbering differs") {
+				t.Errorf("unused state sheet %s: %s %s", id, a.State, a.Reason)
 			}
-			drafts++
+			skipped++
 		}
 	}
-	if central < 5 || drafts < 3 {
-		t.Errorf("central fallback rows %d, state draft rows %d", central, drafts)
+	if central < 5 || drafts != 3 || skipped != 1 {
+		t.Errorf("central fallback rows %d, state draft rows %d (want 3), unused state sheets %d (want 1)", central, drafts, skipped)
+	}
+	// The Central sheets of the registers the drafts serve step aside.
+	for _, id := range []string{"karma-lc-central-code-ss-xxii-register-of-women-employees", "karma-lc-central-code-oshwc-xix-register-of-accidents-and-dangerous-occu"} {
+		if a, ok := m[id]; ok && (a.State == "applicable" || !strings.HasPrefix(a.Reason, "Central format not used: Karnataka")) {
+			t.Errorf("Central %s beside the Karnataka draft sheet: %+v", id, a)
+		}
 	}
 	// The Central Code on Wages wage register is among them.
 	if a := m["karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine"]; a.State != "applicable" {
@@ -130,18 +145,26 @@ func TestResolveD015BiharStateFinal(t *testing.T) {
 	}
 }
 
-// Mizoram SS rules are "final-not-yet-in-force": not used; Mizoram OSH final
-// from 2026-08-13 is used from Sep 2026.
+// Mizoram SS rules are "final-not-yet-in-force": the Mizoram Form XXI women
+// register (checked against the rules) prints "as per state rules not yet in
+// force" in place of Central Form XXII, and the other SS registers stay
+// Central; Mizoram OSH final from 2026-08-13 is used from Sep 2026.
 func TestResolveD015MizoramFinalNotInForce(t *testing.T) {
 	m, lib := resolveOne(t, locMZShop, "2026-09")
-	ss, oshState := 0, 0
+	ss, ssState, oshState := 0, 0, 0
 	for id, a := range m {
 		if strings.HasPrefix(id, "format_not_supplied:") {
 			continue
 		}
 		e := entry(t, lib, id)
 		if e.ActCode == "code_ss" && a.State == "applicable" {
-			if e.State != "Central" || !strings.Contains(a.Reason, "final rules not yet in force") {
+			switch {
+			case e.State == "Mizoram":
+				if !strings.HasPrefix(a.Reason, StatePendingBasis+": ") || e.FormCode != "Form XXI" {
+					t.Errorf("SS %s: %s", id, a.Reason)
+				}
+				ssState++
+			case !strings.HasPrefix(a.Reason, FallbackReason+": ") || !strings.Contains(a.Reason, "final rules not yet in force"):
 				t.Errorf("SS %s: %s", id, a.Reason)
 			}
 			ss++
@@ -153,8 +176,11 @@ func TestResolveD015MizoramFinalNotInForce(t *testing.T) {
 			oshState++
 		}
 	}
-	if ss == 0 || oshState == 0 {
-		t.Errorf("Mizoram SS central %d, OSH state %d", ss, oshState)
+	if ss < 1 || ssState != 1 || oshState == 0 {
+		t.Errorf("Mizoram SS rows %d (state %d, want 1), OSH state %d", ss, ssState, oshState)
+	}
+	if a, ok := m["karma-lc-central-code-ss-xxii-register-of-women-employees"]; ok && a.State == "applicable" {
+		t.Errorf("Central SS XXII beside Mizoram Form XXI: %+v", a)
 	}
 }
 
