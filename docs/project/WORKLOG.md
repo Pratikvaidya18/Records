@@ -2,6 +2,11 @@
 
 Read this first when resuming. Newest entries at the top. Decisions are in `DECISIONS.md`, reproduced evidence in `BASELINE_EVIDENCE.md`, the pilot slice in `PILOT_SLICE.md`, and open gaps in `GAPS_AND_BLOCKERS.md`.
 
+> **Note of 14 December 2026.** This log is the resume point of October 2026 and has not been continued. Work now
+> happens on short-lived branches off `main` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)), not on
+> `records/baseline-and-pilot`. The current status is in section 0 of [TRACKER.md](TRACKER.md), and the runbook
+> for staging deploys is [RUNBOOK.md](RUNBOOK.md).
+
 ## How to resume
 
 1. `git checkout records/baseline-and-pilot` (local branch; see D-002 for push status).

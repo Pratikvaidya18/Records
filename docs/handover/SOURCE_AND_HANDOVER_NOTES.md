@@ -1,5 +1,11 @@
 # Source and handover notes
 
+> **Note of 14 December 2026.** This page records the handover of 18 October 2026 and is kept as it was. The
+> code and the GitHub state have moved on: the full tree is on `main` (now `9435345`), staging runs it, and the
+> December status is in [PRODUCT_BRD_PRD.md](PRODUCT_BRD_PRD.md), [TECHNICAL_BASELINE.md](TECHNICAL_BASELINE.md)
+> and [VALIDATION_AND_ACCEPTANCE.md](VALIDATION_AND_ACCEPTANCE.md). The paragraphs below about an unpublished
+> tree, the `source/` folder and "last verified main commit" describe October.
+
 This handover is dated 18 October 2026. It is a requirements-and-source package for continuing implementation, not a release certificate.
 
 ## Included baseline
