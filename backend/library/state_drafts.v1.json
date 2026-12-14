@@ -681,7 +681,12 @@
           "check": "Draft Form XXI 'REGISTER OF WOMEN EMPLOYEES' found in the draft text with the same heading; 21 numbered items in the draft, 21 columns in the sheet"
         }
       ],
-      "not_used": []
+      "not_used": [
+        {
+          "id": "karma-lc-mizoram-code-ss-xxi-register-of-women-employees-2",
+          "reason": "a second, non-preferred copy of the same Form XXI (same 21 columns); the preferred Form XXI sheet is used"
+        }
+      ]
     },
     {
       "state": "Nagaland",
