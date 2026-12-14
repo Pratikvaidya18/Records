@@ -29,12 +29,7 @@ func TestHandEntryAndEstablishmentStateSheets(t *testing.T) {
 		return []byte("%PDF-1.4 fake"), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
 	}
 	r := New(Config{FormatsDir: formatsSourceDir(t), Print: fake})
-	const (
-		xxxA = "karma-lc-karnataka-code-oshwc-xxx-a-register-of-work-permitted-to-be-carried"
-		ir2  = "karma-lc-tamil-nadu-code-ir-ii-register-of-membership-and-subscription"
-		x18e = "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register"
-		x18f = "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work"
-	)
+	xxxA, ir2, x18e, x18f := xxxAID, ir2ID, x18eID, x18fID
 	for _, id := range []string{xxxA, ir2, x18e, x18f} {
 		e, ok := lib.Get(id)
 		if !ok {
@@ -73,7 +68,7 @@ func TestHandEntryAndEstablishmentStateSheets(t *testing.T) {
 				if !strings.Contains(plainText(text), "Register for entries made by hand") {
 					t.Error("hand-entry note missing")
 				}
-				checkHandEntryRows(t, text)
+				checkHandEntryRows(t, text, handEntryWantRows[id])
 			}
 		})
 	}
@@ -83,15 +78,27 @@ func TestHandEntryAndEstablishmentStateSheets(t *testing.T) {
 	}
 }
 
-// checkHandEntryRows asserts that a hand-entry copy rules empty rows under
-// its column headings (to write in by hand), on one page, with the
+// handEntryWantRows is the exact number of empty ruled rows to write in by
+// hand on each hand-entry reference copy (RB-61: Form II 25, XVIII-E 13,
+// XVIII-F 13).
+var handEntryWantRows = map[string]int{ir2ID: 25, x18eID: 13, x18fID: 13}
+
+const (
+	xxxAID = "karma-lc-karnataka-code-oshwc-xxx-a-register-of-work-permitted-to-be-carried"
+	ir2ID  = "karma-lc-tamil-nadu-code-ir-ii-register-of-membership-and-subscription"
+	x18eID = "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register"
+	x18fID = "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work"
+)
+
+// checkHandEntryRows asserts that a hand-entry copy rules exactly want empty
+// rows under its column headings (to write in by hand), on one page, with the
 // hand-entry note after the last ruled row.
-func checkHandEntryRows(t *testing.T, page string) {
+func checkHandEntryRows(t *testing.T, page string, want int) {
 	t.Helper()
 	rowRe := regexp.MustCompile(`<tr style="height:([0-9.]+)pt" data-row="([0-9]+)">`)
 	rows := rowRe.FindAllStringIndex(page, -1)
-	if len(rows) < 10 {
-		t.Errorf("ruled empty rows = %d, want at least 10", len(rows))
+	if len(rows) != want {
+		t.Errorf("ruled empty rows = %d, want exactly %d", len(rows), want)
 	}
 	if pages := strings.Count(page, `class="pg"`); pages != 1 {
 		t.Errorf("pages = %d, want the ruled rows on one page", pages)
