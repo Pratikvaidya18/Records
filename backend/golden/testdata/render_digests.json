@@ -4091,6 +4091,16 @@
   "xlsx_sha256": "7da7a7fa275030d78a2350860017110b2d95df9cc72cd84d0e5e826048057bae",
   "missing": 2
  },
+ "karma-lc-maharashtra-code-ss-xiii-notice-for-payment-of-gratuity@loc-blr": {
+  "html_sha256": "785546702d53b4f6cace1324f38937dbad1d8eab988855bd0b281a98a8bc29e6",
+  "xlsx_sha256": "713b9a3481edb579bf4159a4e01acdf9ac931ef003dc9282fdbf802b8e265f29",
+  "missing": 3
+ },
+ "karma-lc-maharashtra-code-ss-xiii-notice-for-payment-of-gratuity@loc-mum": {
+  "html_sha256": "f5190c41d2882807c71888f92d25cf44eef4971fda677c6c51290b9616534fdf",
+  "xlsx_sha256": "e2131aadd582523e90b42a059a3d2e285e7233eac0019e869b5ee86d00620d58",
+  "missing": 3
+ },
  "karma-lc-maharashtra-code-wages-i-employee-register@loc-blr": {
   "html_sha256": "bb9b6d8c6daca883948d5f4476cfd576a29f8dbc01198c3eca64407d3b9bc790",
   "xlsx_sha256": "18452d7092fd6341eefa17e99be78d826841a243d947b6c32176d14381de38f6",
