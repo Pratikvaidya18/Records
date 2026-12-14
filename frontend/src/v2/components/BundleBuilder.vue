@@ -14,7 +14,7 @@ import {navigate} from '../router.js';
 import {P, can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName, buildBundleRequest, formatLabel, loadFormatNames} from '../store.js';
 loadFormatNames();
-import {ACTS, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
+import {ACTS, actTickLabel, CODES_COMMENCEMENT, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
 
 // mode: 'documents' (RUN11), 'applicability' (RUN02, no generation), 'inspection' (REP02, preset required)
 const props = defineProps({mode: {type: String, default: 'documents'}});
@@ -91,8 +91,9 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
 
       <fieldset class="r-section-sm">
         <legend class="r-label">Acts <small class="r-muted">— none ticked means every Act</small></legend>
+        <p class="r-small r-muted r-m0">From {{ CODES_COMMENCEMENT }} the Labour Codes replace the old Acts. For a month from then on, ticking an old Act prepares the formats of the Code that replaced it; earlier months keep the old-law formats.</p>
         <div class="r-checks">
-          <label v-for="(label, code) in ACTS" :key="code" class="r-check"><input type="checkbox" :value="code" v-model="run.acts" /> {{ label }}</label>
+          <label v-for="(label, code) in ACTS" :key="code" class="r-check"><input type="checkbox" :value="code" v-model="run.acts" /> {{ actTickLabel(code) }}</label>
         </div>
       </fieldset>
 

@@ -64,7 +64,7 @@ func TestResolveD015KarnatakaSep2026CentralFallback(t *testing.T) {
 		switch {
 		case a.State == "applicable" && e.Regime == "pre_code" && continuingActs[e.ActCode]:
 			// State Shops & Establishments formats continue after the Codes.
-			if !strings.HasPrefix(a.Reason, "Continuing state Act") {
+			if !strings.HasPrefix(a.Reason, "Continuing state Act") && !strings.HasPrefix(a.Reason, "Continuing Central Act") {
 				t.Errorf("%s: %s", id, a.Reason)
 			}
 			continuing++
@@ -124,7 +124,7 @@ func TestResolveD015BiharStateFinal(t *testing.T) {
 		t.Errorf("Central CoW listed after Bihar final: %+v", a)
 	}
 	for id, a := range m {
-		if a.State == "applicable" && entry(t, lib, id).Regime == "pre_code" {
+		if a.State == "applicable" && entry(t, lib, id).Regime == "pre_code" && !continuingActs[entry(t, lib, id).ActCode] {
 			t.Errorf("old-law %s applicable in 2026-08", id)
 		}
 	}
@@ -171,7 +171,7 @@ func TestResolveD015Oct2025OldLaw(t *testing.T) {
 		if e.Regime == "labour_code" {
 			t.Errorf("Labour Code format %s in Oct 2025", id)
 		}
-		if e.State == "Central" && e.ActCode != "bonus" && e.Regime == "pre_code" {
+		if e.State == "Central" && !allStateActs[e.ActCode] && e.Regime == "pre_code" {
 			t.Errorf("Central-sphere old-law format %s applied to a Karnataka shop", id)
 		}
 		if e.State == "Karnataka" {

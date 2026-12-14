@@ -193,3 +193,46 @@ hand with a rollback tag and the feature is tested there as a user would use it.
 ## D-028 /records/api/* returning HTML is expected (2026-12-14)
 The web app calls `/api/v2` at the site root, and health checks use `/api/health`. A request to `/records/api/...` is
 served the web app's HTML page. This is not a fault and is not to be "fixed".
+
+## D-029 Old Acts ticked for a Labour Code month select the Code that replaced them (2026-12-14, RB-71)
+Staging bug (Flexability, 14 Dec 2026): ticking Contract Labour (R&A), Equal Remuneration, Maternity Benefit and Payment of Bonus
+for Oct 2026 refused with "no format is applicable". The Act filter in `compliance/resolve.go` kept only formats whose Act
+code was ticked; every old-Act format is pre_code and was dropped for a Code month, and the Code formats were already filtered out.
+**Rule now:** a ticked repealed Act also selects the Code(s) in `successorOf` (multi-valued); the reason on each such row says the
+Act was repealed and replaced and that the whole Code set is included. Months before 21-11-2025 keep the old-law formats.
+A guard test (`TestEveryOldLawActIsContinuingOrHasSuccessor`) fails if any Act code with old-law formats in the library is neither
+in `continuingActs` nor in `successorOf`.
+
+**Repeal sections checked 14 Dec 2026** (text read at legislations.in; confirm against India Code before relying on it in a filing):
+- Code on Wages 2019 s.69(1): Payment of Wages Act 1936, Minimum Wages Act 1948, Payment of Bonus Act 1965, Equal Remuneration Act 1976.
+- Code on Social Security 2020 s.164(1): Employees' Compensation Act 1923, ESI Act 1948, EPF & MP Act 1952, Employment Exchanges
+  (Compulsory Notification of Vacancies) Act 1959, Maternity Benefit Act 1961, Payment of Gratuity Act 1972, Cine-Workers Welfare
+  Fund Act 1981, BOCW Welfare Cess Act 1996, Unorganised Workers' Social Security Act 2008.
+- OSH Code 2020 s.143(1): Factories 1948, Plantations Labour 1951, Mines 1952, Working Journalists 1955 and 1958, Motor Transport
+  Workers 1961, Beedi and Cigar Workers 1966, Contract Labour (R&A) 1970, Sales Promotion Employees 1976, Inter-State Migrant
+  Workmen 1979, Cine-Workers and Cinema Theatre Workers 1981, Dock Workers 1986, BOCW 1996.
+- Industrial Relations Code 2020 s.104(1): Trade Unions Act 1926, Industrial Employment (Standing Orders) Act 1946, Industrial
+  Disputes Act 1947.
+- **Not in any of these lists, so still in force:** the Apprentices Act 1961 and the Child and Adolescent Labour (Prohibition and
+  Regulation) Act 1986 (and the state Acts se, pt, lwf). Added to `continuingActs`; the comment there now covers Central Acts too.
+  The owner pack stamps valid_to 2025-11-20 on these sheets only because they sit in the "Old laws up to 20-11-2025" folder, so for
+  continuing Acts that exact stamp is ignored. They are also in `allStateActs` (Central rules in every state; no state formats exist
+  in the library), otherwise their register never applied to a state-sphere site, before or after the Codes. **Owner to confirm.**
+- **Added mappings:** `eecnv` -> code_ss (SS s.164(1)(d)). `eoc` (Ease of Compliance registers, 2017: Forms A-E for employees,
+  wages, loans/recoveries, attendance, leave) -> code_wages + code_oshwc; not code_ss, because its leave form names the Mines,
+  Sales Promotion and Working Journalists Acts (all OSH) and nothing ties the forms to the Social Security Acts. `common` (the pack's
+  shared Form X register of wages) -> code_wages. **Unverified (owner to confirm):** the exact list of Acts the EoC Rules 2017 cover,
+  and the `common` mapping.
+
+**Other changes in the same fix:** a site where nothing applies now gets a reason row (CLRA-03); the ISMW refusal names the missing
+`ismw` type (CLRA-05); the OSH Code worker registers (employees, attendance, wages, leave) are kept once per contractor at a site,
+as CLRA registers were (CLRA-04; **owner to confirm the split**). A state whose final Code sheets lack a register kind that the
+Central set has (Uttar Pradesh holds only a Health Register; Bihar and Mizoram lack some kinds) keeps D-015 (no Central form in its
+place) but now reports "form must be added to the library" for each missing kind; no form is invented.
+
+**Shops & Establishments on contractor sites (CLRA-07).** The 38 state S&E formats are tagged establishment types shop/commercial, so a
+site typed only contractor_site never matched and a ticked S&E returned no row at all. Matching is **unchanged** (whether a contractor
+site counts as commercial premises is the owner's decision). The engine now returns one not_applicable row per location, period and
+ticked Act when that Act has in-scope formats but none match the location's types; for S&E it says to add 'commercial' if the site is an
+office or commercial premises. S&E stays a continuing state Act (not repealed by the Codes), so it applies in Labour Code months once the
+type matches. Test: TestSEOnContractorSiteExplainsTheEstablishmentType.

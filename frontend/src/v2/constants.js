@@ -51,12 +51,37 @@ export const ACTS = {
   esi: 'ESI Act',
   pt: 'Professional Tax',
   lwf: 'Labour Welfare Fund',
+  ismw: 'Inter-State Migrant Workmen Act',
+  ec: "Employees' Compensation Act",
+  iesoa: 'Industrial Employment (Standing Orders) Act',
+  eecnv: 'Employment Exchanges (Compulsory Notification of Vacancies) Act',
+  eoc: 'Ease of Compliance registers (EoC Rules 2017)',
+  common: 'Common wage register (old law)',
+  apprentices: 'Apprentices Act (not repealed by the Codes)',
+  clpra: 'Child and Adolescent Labour (P&R) Act (not repealed by the Codes)',
   code_wages: 'Code on Wages, 2019',
   code_oshwc: 'OSH & Working Conditions Code, 2020',
   code_ss: 'Code on Social Security, 2020',
   code_ir: 'Industrial Relations Code, 2020',
 };
 export const actLabel = c => ACTS[c] || (c ? c.toUpperCase() : '—');
+
+/** The Labour Codes took effect on 21-11-2025 (repealing the old Acts they replaced). */
+export const CODES_COMMENCEMENT = '21-11-2025';
+/** The last day the old law applies (the day before the Codes). */
+export const OLD_LAW_UNTIL = '20-11-2025';
+/** Repealed Act → the Labour Code(s) that replaced it (mirrors successorOf in backend/compliance/resolve.go). */
+export const ACT_SUCCESSOR = {
+  clra: ['code_oshwc'], factories: ['code_oshwc'], bocw: ['code_oshwc'], ismw: ['code_oshwc'],
+  mw: ['code_wages'], pow: ['code_wages'], er: ['code_wages'], bonus: ['code_wages'],
+  mb: ['code_ss'], esi: ['code_ss'], pf: ['code_ss'], pg: ['code_ss'], ec: ['code_ss'], eecnv: ['code_ss'],
+  iesoa: ['code_ir'],
+  eoc: ['code_wages', 'code_oshwc'], common: ['code_wages'],
+};
+/** Tick-box label of an Act: an old-law Act says it applies up to 20-11-2025 and names the Code(s) that replaced it. */
+export const actTickLabel = c => ACT_SUCCESSOR[c]
+  ? `${actLabel(c)} (old law, up to ${OLD_LAW_UNTIL}; from ${CODES_COMMENCEMENT}: ${ACT_SUCCESSOR[c].map(x => ACTS[x]).join(' and ')})`
+  : actLabel(c);
 
 export const INSPECTIONS = [
   {value: 'labour', label: 'Labour inspection'},

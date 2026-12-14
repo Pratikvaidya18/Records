@@ -273,7 +273,7 @@ async function validateAnswer(e) {
 export function requestFor(e, ds) {
   const months = e.period.months.filter(m => (ds.periods || []).includes(m));
   const scope = scopeOf(e);
-  const req = buildBundleRequest({datasetId: ds.id, from: months[0], to: months.at(-1), acts: e.inspection ? [] : (e.acts || []).filter(a => !a.startsWith('code_')),
+  const req = buildBundleRequest({datasetId: ds.id, from: months[0], to: months.at(-1), acts: e.inspection ? [] : [...(e.acts || [])], // Code acts are sent as named: the resolver serves a Code for its months and the old Act for earlier ones
     scope: scope.zones ? 'zones' : 'locations', locationIds: scope.location_ids || [], zones: scope.zones || [], inspection: e.inspection || ''});
   return {req, scopeLabel: scope.label, months};
 }

@@ -12,6 +12,7 @@ package platform
 import (
 	"strings"
 
+	"interim-registers/compliance"
 	"interim-registers/workforce"
 )
 
@@ -434,7 +435,7 @@ func (s *Server) applicabilityPerContractor(orgID string, items []workforce.Appl
 			out = append(out, it)
 			continue
 		}
-		if f, ok := lib.Get(it.FormatID); !ok || f.ActCode != "clra" || !clraPerContractor(f) {
+		if f, ok := lib.Get(it.FormatID); !ok || !perContractor(f) {
 			out = append(out, it)
 			continue
 		}
@@ -446,6 +447,36 @@ func (s *Server) applicabilityPerContractor(orgID string, items []workforce.Appl
 		}
 	}
 	return out
+}
+
+// perContractor reports whether a format is kept by each contractor at a
+// site: CLRA registers (clraPerContractor) and, for months under the Labour
+// Codes, the worker registers of the OSH Code (oshPerContractor).
+func perContractor(f workforce.FormatEntry) bool {
+	switch f.ActCode {
+	case "clra":
+		return clraPerContractor(f)
+	case "code_oshwc":
+		return oshPerContractor(f)
+	}
+	return false
+}
+
+// oshPerContractor: the OSH Code replaced CLRA, and a contractor still keeps
+// its own registers for the workers it engages. The registers that record
+// workers (employees, attendance/muster, wages, leave) are therefore kept
+// once per contractor; establishment-level registers (accidents, health,
+// establishment) and the register of contractors stay one per site. D-029:
+// the owner should confirm this split against the OSH Code rules.
+func oshPerContractor(f workforce.FormatEntry) bool {
+	if strings.Contains(strings.ToLower(f.Title), "register of contractors") {
+		return false
+	}
+	switch compliance.RegisterKind(f) {
+	case "employees", "attendance", "wages", "leave":
+		return true
+	}
+	return false
 }
 
 // clraPerContractor reports whether a CLRA format is kept by each contractor.
