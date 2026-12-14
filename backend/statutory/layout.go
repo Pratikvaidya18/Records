@@ -823,23 +823,27 @@ func (lp *layoutPlan) note(s string) {
 	}
 }
 
+// isFormTitleLine reports whether a title line is (or contains) the form code
+// or form title, which print bold; other lines are sub-titles.
+func isFormTitleLine(e workforce.FormatEntry, s string) bool {
+	l := strings.ToLower(strings.TrimSpace(s))
+	if l == "" {
+		return false
+	}
+	for _, k := range []string{e.FormCode, e.Title} {
+		k = strings.ToLower(strings.TrimSpace(k))
+		if k != "" && (l == k || strings.Contains(l, k) || (len(l) > 5 && strings.Contains(k, l))) {
+			return true
+		}
+	}
+	return false
+}
+
 // planTitle wraps the printed title lines (centred; form code and title bold)
 // and the rule reference when no title line already carries it.
 func (lp *layoutPlan) planTitle(m *docModel, ms measurer) {
 	e, pc := m.Entry, lp.PC
-	isTitle := func(s string) bool {
-		l := strings.ToLower(strings.TrimSpace(s))
-		if l == "" {
-			return false
-		}
-		for _, k := range []string{e.FormCode, e.Title} {
-			k = strings.ToLower(strings.TrimSpace(k))
-			if k != "" && (l == k || strings.Contains(l, k) || (len(l) > 5 && strings.Contains(k, l))) {
-				return true
-			}
-		}
-		return false
-	}
+	isTitle := func(s string) bool { return isFormTitleLine(e, s) }
 	addTitle := func(s string, size float64, bold bool) {
 		lp.note(s)
 		lh := lineH(size, hasIndic(s))

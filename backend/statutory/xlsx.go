@@ -83,6 +83,76 @@ type xlsxOutcome struct {
 	Notes  []string
 }
 
+// newXLSXGenerated builds the generated-workbook request: title lines, column
+// groups, labels, numbers and widths. Every list is non-nil so none is sent to
+// the helper as JSON null.
+//
+// The title lines come from the planned print title. With the Register Editor
+// canvas on and a title block placed, the plan prints the title inside the
+// canvas band and leaves lp.Title empty (EDG-01), so the workbook takes the
+// entry's own title lines instead (the form code and title are bold), then the
+// form code and title, and ends up with an empty list only when the entry has
+// no title at all. A placed act/rule block adds its text as a sub-title.
+func newXLSXGenerated(e workforce.FormatEntry, m *docModel, lp *layoutPlan) *xlsxGenerated {
+	g := &xlsxGenerated{Sheet: strings.TrimSpace(e.FormCode), FooterLines: e.FooterLines, Orientation: "landscape", Paper: "a4",
+		TitleLines: []xlsxTitle{}, Groups: []string{}, Labels: []string{}, Numbers: []string{}, Widths: []float64{}}
+	if m != nil {
+		g.Note = m.EmptyNote
+	}
+	if g.Sheet == "" {
+		g.Sheet = "Register"
+	}
+	if g.FooterLines == nil {
+		g.FooterLines = []string{}
+	}
+	if lp == nil {
+		return g
+	}
+	for _, t := range lp.Title {
+		g.TitleLines = append(g.TitleLines, xlsxTitle{Text: strings.Join(t.Lines, " "), Bold: t.Bold})
+	}
+	if len(g.TitleLines) == 0 {
+		for _, s := range e.TitleLines {
+			if s = strings.TrimSpace(strings.ReplaceAll(s, "\u00a0", " ")); s != "" {
+				g.TitleLines = append(g.TitleLines, xlsxTitle{Text: s, Bold: isFormTitleLine(e, s)})
+			}
+		}
+	}
+	if len(g.TitleLines) == 0 {
+		for _, s := range []string{e.FormCode, e.Title} {
+			if s = strings.TrimSpace(s); s != "" {
+				g.TitleLines = append(g.TitleLines, xlsxTitle{Text: s, Bold: true})
+			}
+		}
+	}
+	if lp.Canvas != nil {
+		for _, b := range lp.Canvas.Boxes {
+			if b.Kind != "act_rule" || len(b.Lines) == 0 {
+				continue
+			}
+			txt := strings.Join(b.Lines, " ")
+			dup := false
+			for _, t := range g.TitleLines {
+				dup = dup || strings.EqualFold(t.Text, txt)
+			}
+			if !dup {
+				g.TitleLines = append(g.TitleLines, xlsxTitle{Text: txt})
+			}
+		}
+	}
+	for j, c := range e.Columns {
+		g.Groups = append(g.Groups, strings.TrimSpace(c.Group))
+		g.Labels = append(g.Labels, strings.TrimSpace(c.Label))
+		g.Numbers = append(g.Numbers, strings.TrimSpace(c.Number))
+		w := 0.0
+		if j < len(lp.ColW) {
+			w = lp.ColW[j]
+		}
+		g.Widths = append(g.Widths, math.Round(w/5.6*100)/100)
+	}
+	return g
+}
+
 // sourcePath resolves entry.Source.Path inside FormatsDir without escaping it.
 func sourcePath(formatsDir, rel string) (string, error) {
 	if formatsDir == "" || !filepath.IsAbs(formatsDir) {
@@ -173,27 +243,12 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 		xr.KarmaPack = e.Source.Origin == "karma_pack_v1"
 		xr.NoWatermark = !req.Watermark
 	} else {
-		g := &xlsxGenerated{Sheet: strings.TrimSpace(e.FormCode), FooterLines: e.FooterLines, Note: m.EmptyNote, Orientation: "landscape", Paper: "a4"}
-		if g.Sheet == "" {
-			g.Sheet = "Register"
-		}
-		for _, t := range lp.Title {
-			g.TitleLines = append(g.TitleLines, xlsxTitle{Text: strings.Join(t.Lines, " "), Bold: t.Bold})
-		}
-		for j, c := range e.Columns {
-			g.Groups = append(g.Groups, strings.TrimSpace(c.Group))
-			g.Labels = append(g.Labels, strings.TrimSpace(c.Label))
-			g.Numbers = append(g.Numbers, strings.TrimSpace(c.Number))
-			g.Widths = append(g.Widths, math.Round(lp.ColW[j]/5.6*100)/100)
-		}
+		g := newXLSXGenerated(e, m, lp)
 		switch lp.PC.Size.Name {
 		case "a4_portrait":
 			g.Orientation = "portrait"
 		case "a3_landscape":
 			g.Paper = "a3"
-		}
-		if g.FooterLines == nil {
-			g.FooterLines = []string{}
 		}
 		xr.Mode, xr.Generated = "generated", g
 	}
@@ -216,30 +271,45 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 		xr.Rows, xr.Totals = [][]string{}, nil
 	}
 
-	dir, err := os.MkdirTemp("", "records-statutory-xlsx-")
+	b, notes, err := r.runXLSXHelper(ctx, xr, tmpl)
 	if err != nil {
 		return nil, err
+	}
+	out.Notes = notes
+	if out.Bytes, err = normalizeZip(b, preparedAt(req)); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// runXLSXHelper writes the request (and the owner template, if any) to a
+// private temp dir and runs xlsx_fill.py there. It returns the workbook bytes
+// and the helper's notes.
+func (r *Renderer) runXLSXHelper(ctx context.Context, xr xlsxRequest, tmpl []byte) ([]byte, []string, error) {
+	dir, err := os.MkdirTemp("", "records-statutory-xlsx-")
+	if err != nil {
+		return nil, nil, err
 	}
 	defer os.RemoveAll(dir)
 	helper, err := assets.ReadFile("xlsx_fill.py")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "xlsx_fill.py"), helper, 0600); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if tmpl != nil {
 		if err := os.WriteFile(filepath.Join(dir, "template.xlsx"), tmpl, 0600); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		xr.Template = filepath.Join(dir, "template.xlsx")
 	}
 	in, err := json.Marshal(xr)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "request.json"), in, 0600); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	python := r.cfg.Python
 	if python == "" {
@@ -264,13 +334,13 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	}
 	if err != nil {
 		if strings.Contains(string(o), "No module named 'openpyxl'") || errorsIsNotFound(err) {
-			return nil, &blockErr{code: "XLSX_ENGINE_UNAVAILABLE", field: "python3", msg: "python3 with openpyxl is required to write the register workbook."}
+			return nil, nil, &blockErr{code: "XLSX_ENGINE_UNAVAILABLE", field: "python3", msg: "python3 with openpyxl is required to write the register workbook."}
 		}
-		return nil, fmt.Errorf("XLSX_HELPER_FAILED: %w: %.1000s", err, o)
+		return nil, nil, fmt.Errorf("XLSX_HELPER_FAILED: %w: %.1000s", err, o)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, "out.xlsx"))
 	if err != nil {
-		return nil, fmt.Errorf("XLSX_HELPER_FAILED: no workbook produced: %w", err)
+		return nil, nil, fmt.Errorf("XLSX_HELPER_FAILED: no workbook produced: %w", err)
 	}
 	var res struct {
 		Notes []string `json:"notes"`
@@ -278,11 +348,7 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	if rb, err := os.ReadFile(filepath.Join(dir, "result.json")); err == nil {
 		_ = json.Unmarshal(rb, &res)
 	}
-	out.Notes = res.Notes
-	if out.Bytes, err = normalizeZip(b, preparedAt(req)); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return b, res.Notes, nil
 }
 
 // sheetName returns a unique Excel-safe sheet title (max 31 characters).
