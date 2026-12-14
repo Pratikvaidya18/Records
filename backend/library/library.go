@@ -87,6 +87,7 @@ func (c *Catalogue) add(extra []workforce.FormatEntry) error {
 		ids[e.ID] = true
 	}
 	var errs []error
+	extra = canonicalStates(extra)
 	for _, e := range extra {
 		if e.ID != "" && ids[e.ID] {
 			errs = append(errs, fmt.Errorf("duplicate id %q", e.ID))
@@ -110,6 +111,37 @@ func (c *Catalogue) add(extra []workforce.FormatEntry) error {
 	}
 	c.entries, c.byID = all, byID
 	return nil
+}
+
+// stateAliases maps a state spelling to the one locations are stored under
+// (platform/locations.go): Delhi's formats are catalogued as "New Delhi".
+// Five Code on Wages sheets were catalogued as "Delhi", so a Delhi location
+// never matched them and an explicit request for them came back 422 with no
+// reason (AI-R-03, sweep 2bcae11).
+var stateAliases = map[string]string{"Delhi": "New Delhi", "NCT of Delhi": "New Delhi"}
+
+// CanonicalState returns the catalogue spelling of a state name.
+func CanonicalState(s string) string {
+	if c, ok := stateAliases[strings.TrimSpace(s)]; ok {
+		return c
+	}
+	return s
+}
+
+func canonicalStates(in []workforce.FormatEntry) []workforce.FormatEntry {
+	var out []workforce.FormatEntry
+	for i, e := range in {
+		if c := CanonicalState(e.State); c != e.State {
+			if out == nil {
+				out = append([]workforce.FormatEntry(nil), in...)
+			}
+			out[i].State = c
+		}
+	}
+	if out == nil {
+		return in
+	}
+	return out
 }
 
 func less(a, b workforce.FormatEntry) bool {

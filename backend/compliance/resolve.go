@@ -148,16 +148,45 @@ type codeBasis struct {
 // in force on or before the first day of the period (code_rules.final for the
 // state, category = act, or category "" for all Codes), else the Central Code
 // format as interim practice. A state's draft formats are never used.
+// lookupState is Registry.Lookup under every spelling of the state: the
+// parameters record Delhi's final Code rules as "Delhi", locations are stored
+// as "New Delhi" (AI-R-03).
+func (e *Engine) lookupState(key, state, category, date string) (Param, bool) {
+	if p, ok := e.reg.Lookup(key, state, category, date); ok {
+		return p, true
+	}
+	for _, alt := range stateSpellings(state) {
+		if p, ok := e.reg.Lookup(key, alt, category, date); ok {
+			return p, true
+		}
+	}
+	return Param{}, false
+}
+
+// stateSpellings lists the other names a state is recorded under.
+func stateSpellings(state string) []string {
+	if ruleStateKey(state) == "delhi" {
+		out := []string{}
+		for _, s := range []string{"Delhi", "New Delhi", "NCT of Delhi"} {
+			if s != state {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
 func (e *Engine) basisFor(state, act, first string, rulesStatus map[[2]string]string) codeBasis {
-	p, ok := e.reg.Lookup("code_rules.final", state, act, "9999-12-31")
+	p, ok := e.lookupState("code_rules.final", state, act, "9999-12-31")
 	if !ok {
-		p, ok = e.reg.Lookup("code_rules.final", state, "", "9999-12-31")
+		p, ok = e.lookupState("code_rules.final", state, "", "9999-12-31")
 	}
 	if ok && p.Value != "" && p.Value <= first {
 		return codeBasis{true, fmt.Sprintf("State final: %s %s final rules in force from %s (%s)", state, act, p.Value, p.Provenance.Status)}
 	}
 	var why string
-	rs := rulesStatus[[2]string{state, act}]
+	rs := rulesStatus[[2]string{ruleStateKey(state), act}]
 	switch {
 	case ok && p.Value != "":
 		why = fmt.Sprintf("%s %s final rules in force only from %s, after the start of this wage period", state, act, p.Value)
@@ -203,7 +232,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 	stateHas := map[[2]string]bool{}
 	for _, f := range all {
 		if f.Regime == RegimeLabourCode && f.State != "Central" {
-			k := [2]string{f.State, f.ActCode}
+			k := [2]string{ruleStateKey(f.State), f.ActCode} // one key per state whatever its spelling (AI-R-03)
 			if strings.HasPrefix(f.RulesStatus, "final") {
 				stateHas[k] = true
 			}
@@ -257,7 +286,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				if !ok {
 					b = e.basisFor(loc.State, act, ref, rulesStatus)
 					b = scopeCentralBasis(loc, act, b) // appropriate government (resolve_scope.go)
-					if b.stateFinal && !stateHas[[2]string{loc.State, act}] {
+					if b.stateFinal && !stateHas[[2]string{ruleStateKey(loc.State), act}] {
 						b = codeBasis{false, FallbackReason + ": " + strings.TrimPrefix(b.detail, "State final: ") + " but no state format in the library; Central Code format used per " + ownerGuide}
 					}
 					bases[act] = b
@@ -270,7 +299,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 			codeServed := map[string]bool{}
 			var items []workforce.Applicability
 			for _, f := range entries {
-				if f.State != loc.State && f.State != "Central" {
+				if f.State != "Central" && !SameState(f.State, loc.State) {
 					continue
 				}
 				if skip, why := scopeSphereSkip(loc, f); skip { // appropriate government (resolve_scope.go)

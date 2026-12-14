@@ -374,7 +374,7 @@ func addPack(locs []workforce.Location, periods []string, from, to, today, comme
 	for _, loc := range locs {
 		// 1. Universe_Statutory rules
 		for _, r := range pack.Statutory {
-			if r.Jurisdiction != "Central" && r.Jurisdiction != loc.State && r.Jurisdiction != "(all states)" {
+			if r.Jurisdiction != "Central" && !SameState(r.Jurisdiction, loc.State) && r.Jurisdiction != "(all states)" {
 				continue
 			}
 			name := r.Return
@@ -436,7 +436,7 @@ func addPack(locs []workforce.Location, periods []string, from, to, today, comme
 		}
 		// 2. Calendar_2026 dated entries
 		for _, c := range pack.Calendar {
-			if c.State != "*" && c.State != loc.State {
+			if c.State != "*" && !SameState(c.State, loc.State) {
 				continue
 			}
 			if !calendarFamilyApplies(c.Family, loc) {
@@ -488,7 +488,7 @@ func addPack(locs []workforce.Location, periods []string, from, to, today, comme
 		}
 		// 3. Universe rows with no due-date rule
 		for _, cv := range pack.Coverage {
-			if cv.Jurisdiction != "Central" && cv.Jurisdiction != loc.State {
+			if cv.Jurisdiction != "Central" && !SameState(cv.Jurisdiction, loc.State) {
 				continue
 			}
 			name := cv.Return

@@ -437,6 +437,30 @@
    }
   },
   {
+   "key": "lwf.employee_contribution",
+   "value": "50.00",
+   "unit": "INR/year per employee",
+   "effective_from": "2025-01-10",
+   "jurisdiction": "Karnataka",
+   "provenance": {
+    "source": "Karnataka Labour Welfare Fund Act, 1965 s.7A(2) as amended by the Karnataka Labour Welfare Fund (Amendment) Act, 2024 (Karnataka Act No. 05 of 2025; assent 08-01-2025; Notification No. DPAL 60 SHASANA 2024 dated 10-01-2025, Karnataka Gazette Extra-ordinary Part IV-A No. 19 dated 10-01-2025; s.1(2): comes into force at once). Copy of the Gazette on the Karnataka Labour Welfare Board host: https://klwb.karnataka.gov.in/uploads/Govt%20Gazette%20copy%20Lwf%2050&100_1766057899.pdf (sha256 b7707e1a057b002b6bac9edf99e685877f718824ce74f5859d4295589ea01793)",
+    "status": "official_verified",
+    "note": "Read in the Gazette page images: 'twenty rupees, forty rupees and twenty rupees' substituted by 'fifty rupees, one hundred rupees and fifty rupees' (employee, employer, Government) per employee per year. Contributions for a calendar year are paid to the Board on or before 15 January of the following year (s.7A(3); returns_researched KA-LWF-7A). The earlier Rs 20/40 rates are not recorded here (their effective date was not re-read), so a contribution year ending before 10-01-2025 stays blocked rather than assumed. Recorded in docs/project/catalogue/STATE_RULES_STATUS.md (other state Acts read in the Gazette)."
+   }
+  },
+  {
+   "key": "lwf.employer_contribution",
+   "value": "100.00",
+   "unit": "INR/year per employee",
+   "effective_from": "2025-01-10",
+   "jurisdiction": "Karnataka",
+   "provenance": {
+    "source": "Karnataka Labour Welfare Fund Act, 1965 s.7A(2) as amended by the Karnataka Labour Welfare Fund (Amendment) Act, 2024 (Karnataka Act No. 05 of 2025; assent 08-01-2025; Notification No. DPAL 60 SHASANA 2024 dated 10-01-2025, Karnataka Gazette Extra-ordinary Part IV-A No. 19 dated 10-01-2025; s.1(2): comes into force at once). Copy of the Gazette on the Karnataka Labour Welfare Board host: https://klwb.karnataka.gov.in/uploads/Govt%20Gazette%20copy%20Lwf%2050&100_1766057899.pdf (sha256 b7707e1a057b002b6bac9edf99e685877f718824ce74f5859d4295589ea01793)",
+    "status": "official_verified",
+    "note": "Same substitution: employer Rs 100 per employee per year (Government contributes Rs 50, not collected from the employer). Recorded in docs/project/catalogue/STATE_RULES_STATUS.md (other state Acts read in the Gazette)."
+   }
+  },
+  {
    "key": "min_wage.daily_divisor",
    "value": "26",
    "unit": "days",

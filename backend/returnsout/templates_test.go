@@ -130,14 +130,19 @@ func TestLWFMaharashtraStatement(t *testing.T) {
 	if c["E8"] != "Maharashtra" || c["E9"] != "January–June 2026" || c["E10"] != "2" || c["E11"] != "50" || c["E13"] != "200" {
 		t.Errorf("LWF cells %v", c)
 	}
-	// Karnataka: no sourced amounts → blocked, nothing assumed
-	kreq := request("lwf_karnataka", "2026-12", emps, nil)
-	kres, err := g.Generate(context.Background(), kreq)
+	// Karnataka: Rs 50 employee / Rs 100 employer per year from 10-01-2025
+	// (KLWF Amendment Act 2024, Gazette 10-01-2025; finding AI-T-02). E2 left
+	// in June and is not on the December record.
+	kms := []workforce.MonthRecord{month("E1", "2026-12", "30000.00", "", "30000.00", "31"), month("E3", "2026-12", "20000.00", "", "20000.00", "31")}
+	kres, err := g.Generate(context.Background(), request("lwf_karnataka", "2026-12", emps, kms))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if kres.Status != "blocked" || !hasFinding(kres, "RET_LWF_RATES", "") {
-		t.Errorf("Karnataka LWF %s", kres.Status)
+	if kres.Status == "blocked" || hasFinding(kres, "RET_LWF_RATES", "") || len(kres.Files) == 0 {
+		t.Fatalf("Karnataka LWF %s, %d files: %+v", kres.Status, len(kres.Files), kres.Findings)
+	}
+	if kres.Totals["employees_liable"] != "2" || kres.Totals["employee_contribution"] != "100.00" || kres.Totals["employer_contribution"] != "200.00" || kres.Totals["total_contribution"] != "300.00" {
+		t.Errorf("Karnataka LWF totals %v", kres.Totals)
 	}
 }
 

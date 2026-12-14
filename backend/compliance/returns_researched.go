@@ -249,6 +249,34 @@ var researched = func() []researchedRow {
 }()
 
 // researchedApplies extends packApplies with facts Records does not hold.
+// placeholderActs maps the generic "not yet researched" obligations
+// (returns_due_rules.v1.json not_researched) to the researched sheet's act code.
+var placeholderActs = map[string]string{"Professional tax": "pt", "Labour welfare fund": "lwf"}
+
+// researchedCovers reports whether the researched sheet has at least one row
+// for the state and the act behind a generic placeholder obligation. Such a
+// state has been researched: its rows are scheduled or listed as not computed
+// with their own reason, so the generic "not yet researched" line would be
+// stale (AI-T-03).
+func researchedCovers(state, obligation string) bool {
+	act, ok := placeholderActs[obligation]
+	if !ok {
+		return false
+	}
+	return ResearchedHas(state, act)
+}
+
+// ResearchedHas reports whether the researched sheet has a row for the state
+// (any spelling) and act code.
+func ResearchedHas(state, act string) bool {
+	for _, r := range researched {
+		if r.ActCode == act && SameState(r.Jurisdiction, state) {
+			return true
+		}
+	}
+	return false
+}
+
 func researchedApplies(kind string, loc workforce.Location) (bool, string) {
 	switch kind {
 	case "mah_installation":
@@ -350,7 +378,7 @@ func whyNotScheduled(r researchedRow) string {
 func addResearched(locs []workforce.Location, periods []string, today, commencement string, items *[]workforce.ReturnDue, unsupported *[]workforce.ReturnUnsupported, ruleOf map[string]string) {
 	for _, loc := range locs {
 		for _, r := range researched {
-			if r.Jurisdiction != "Central" && r.Jurisdiction != loc.State {
+			if r.Jurisdiction != "Central" && !SameState(r.Jurisdiction, loc.State) {
 				continue
 			}
 			name := researchedName(r)

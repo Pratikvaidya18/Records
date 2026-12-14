@@ -134,6 +134,8 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	switch {
 	case gazetteRebuilt(e):
 		out.Mode, out.Reason = "generated", "sheet rebuilt from the state Gazette form; the pack workbook carries other columns and titles"
+	case boundEquivalentCopy(e):
+		out.Mode, out.Reason = "generated", "columns taken from the bound equivalent form; the pack workbook carries other column headings"
 	case !strings.EqualFold(e.Source.Type, "xlsx"):
 		out.Mode, out.Reason = "generated", "source type "+e.Source.Type+" is not an xlsx workbook"
 	case e.DataStartRow <= 0 && m.Mode != modeForm:
@@ -354,6 +356,18 @@ func normalizeZip(b []byte, t time.Time) ([]byte, error) {
 // state_wage_sets.py). Its columns, numbering and titles no longer match the
 // pack workbook sheet it names, so it is never filled as a template.
 const gazetteNote = "State final rules, verified against the Gazette text: "
+
+// boundEquivalentCopy reports a register whose columns were taken from the
+// bound equivalent form (tools/catalogue/allindia_bindings.py, finding
+// AI-R-01): the pack sheet's headings do not match them, so it is generated.
+func boundEquivalentCopy(e workforce.FormatEntry) bool {
+	for _, n := range e.Notes {
+		if strings.HasPrefix(n, "AI-R-01 (sweep 2bcae11): columns taken from the bound equivalent ") {
+			return true
+		}
+	}
+	return false
+}
 
 func gazetteRebuilt(e workforce.FormatEntry) bool {
 	return len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], gazetteNote)

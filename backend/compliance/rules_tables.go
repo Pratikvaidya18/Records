@@ -317,6 +317,24 @@ func RuleLWFTable() []RuleLWFState     { return ruleLWF.States }
 func RuleLeaveTable() []RuleLeaveState { return ruleLeave.States }
 func RuleNFHTable() []RuleNFHState     { return ruleNFH.States }
 
+// SameState reports whether two state names denote the same state or UT:
+// the location records and the format catalogue use "New Delhi", the owner's
+// tables and several researched sheets use "Delhi" (AI-R-03, AI-T-03).
+func SameState(a, b string) bool { return ruleStateKey(a) == ruleStateKey(b) }
+
+// stateIn reports whether set holds state under any of its spellings.
+func stateIn(set map[string]bool, state string) bool {
+	if set[state] {
+		return true
+	}
+	for k, v := range set {
+		if v && SameState(k, state) {
+			return true
+		}
+	}
+	return false
+}
+
 func ruleStateKey(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	s = strings.ReplaceAll(s, "&", "and")
