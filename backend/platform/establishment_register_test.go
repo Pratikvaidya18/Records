@@ -66,8 +66,9 @@ func TestBundlePrintsFormIIIAndFormXXWithData(t *testing.T) {
 }
 
 // The 39 all-India failures by format: the establishment-level registers now
-// print; the Bihar wage register, whose pack sheet lost its data columns, is
-// still blocked rather than printed as an empty wage register.
+// print; the Bihar wage register, whose pack sheet lost its data columns, was
+// blocked rather than printed as an empty wage register until FLX-01 rebuilt
+// it from the Gazette form (33 items), so it is no longer blocked.
 func TestAllIndiaNoBindingFailuresResolved(t *testing.T) {
 	e := newGovEnv(t)
 	for id, blocked := range map[string]bool{
@@ -76,7 +77,7 @@ func TestAllIndiaNoBindingFailuresResolved(t *testing.T) {
 		"karma-lc-bihar-code-oshwc-iii-register-of-establishment":                 false,
 		"karma-lc-bihar-code-ss-iii-register-of-proceedings":                      false,
 		"karma-lc-uttarakhand-code-ir-h-form-of-register-of-certification-of-sta": false,
-		"karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine":   true,
+		"karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine":   false, // FLX-01: rebuilt from the Gazette form
 	} {
 		f, ok := e.srv.lib.Get(id)
 		if !ok {
