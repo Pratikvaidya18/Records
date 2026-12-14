@@ -24,8 +24,8 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 	}
 	skip := rowsSkip(ctx) // tenants whose employee and month rows are unchanged (rows_sig.go)
 	for _, o := range st.Orgs {
-		if o.ID == "" {
-			continue
+		if o.ID == "" || projSkipOf(ctx).Core[o.ID] {
+			continue // this tenant's rows are current (projection_sig.go)
 		}
 		if err := setTenant(ctx, tx, o.ID); err != nil {
 			return err

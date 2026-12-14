@@ -116,12 +116,17 @@ func (d *pgDocs) project(ctx context.Context, st *fileState) error {
 	if err := writeProjection(ctx, tx, st, p); err != nil {
 		return err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	d.sigs = tenantSigs(st, p) // a full projection: the first save need not repeat it
+	return nil
 }
 
 func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected) error {
+	skip := projSkipOf(ctx) // sections already current (projection_sig.go)
 	for _, o := range st.Orgs {
-		if o.ID == "" {
+		if o.ID == "" || skip.Core[o.ID] {
 			continue
 		}
 		kind := o.Kind
@@ -142,7 +147,7 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 		}
 	}
 	for _, l := range st.Locations {
-		if l.OrgID == "" || l.ID == "" {
+		if l.OrgID == "" || l.ID == "" || skip.Core[l.OrgID] {
 			continue
 		}
 		state, city, name := l.State, l.City, l.Name
@@ -167,7 +172,7 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 		}
 	}
 	for _, ds := range st.Datasets {
-		if ds.OrgID == "" || ds.ID == "" {
+		if ds.OrgID == "" || ds.ID == "" || skip.Core[ds.OrgID] {
 			continue
 		}
 		origin := ds.Origin
@@ -191,27 +196,5 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 	if err := writeScreenRows(ctx, tx, st); err != nil {
 		return err
 	}
-	for _, out := range p.Outputs {
-		if _, err := tx.Exec(ctx, "SELECT set_config('records.tenant', $1, true)", out.Tenant); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, "SELECT set_config('records.catalogue_write', 'true', true)"); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO records.format (id, act_code, state, form_code, kind, title) VALUES ($1, '-', 'IN', $1, 'register', $1) ON CONFLICT (id) DO NOTHING`, out.Format); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO records.format_version (format_id, version, regime, language, body, source_sha256) VALUES ($1, 1, 'pre_code', 'en', '{}'::jsonb, $2) ON CONFLICT DO NOTHING`, out.Format, out.SHA); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO records.register_run (tenant_id, id, period_from, period_to, pack_id) VALUES ($1, $2, $3, $3, 'issued') ON CONFLICT DO NOTHING`, out.Tenant, out.RunID, out.Period); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO records.register_output (tenant_id, id, run_id, location_id, period, format_id, format_version, status, file_sha256, object_key, dataset_id)
-			VALUES ($1, $2, $3, $4, $5, $6, 1, 'issued', $7, $8, $9) ON CONFLICT DO NOTHING`,
-			out.Tenant, out.ID, out.RunID, out.Location, out.Period, out.Format, out.SHA, "issued/"+out.ID, out.Dataset); err != nil {
-			return err
-		}
-	}
-	return nil
+	return writeOutputs(ctx, tx, p.Outputs, skip.Outs)
 }

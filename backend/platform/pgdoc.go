@@ -31,9 +31,10 @@ type docStore interface {
 
 type pgDocs struct {
 	pool *pgxpool.Pool
-	// rowSigs is each tenant's employee/month fingerprint as of the last
-	// committed SaveState (rows_sig.go). Guarded by the FileStore write lock.
-	rowSigs map[string]string
+	// sigs is each tenant's fingerprints (employee/month rows, core rows,
+	// register outputs) as of the last committed save (rows_sig.go,
+	// projection_sig.go). Guarded by the FileStore write lock.
+	sigs map[string]tenantSig
 }
 
 func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
@@ -191,25 +192,23 @@ func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision
 		err = tx.QueryRow(ctx, `UPDATE records.platform_document SET body = $2::jsonb, revision = revision + 1, updated_at = now() WHERE id = $1 AND revision = $3 RETURNING revision`, id, body, revision).Scan(&next)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
+		d.sigs = nil // another process saved: its rows may differ from ours
 		return 0, ErrConflict
 	}
 	if err != nil {
 		return 0, err
 	}
-	sigs := tenantRowSigs(st)
-	skip := map[string]bool{}
-	for id, sig := range sigs {
-		if sig != "" && d.rowSigs[id] == sig {
-			skip[id] = true
-		}
-	}
-	if err := writeProjection(withRowsSkip(ctx, skip), tx, st, projectState(st)); err != nil {
+	proj := projectState(st)
+	sigs := tenantSigs(st, proj)
+	rowsSkipSet, skip := skipFor(d.sigs, sigs)
+	ctx = withProjSkip(withRowsSkip(ctx, rowsSkipSet), skip)
+	if err := writeProjection(ctx, tx, st, proj); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, err
 	}
-	d.rowSigs = sigs
+	d.sigs = sigs
 	return next, nil
 }
 
