@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
@@ -44,6 +43,16 @@ func scopeFilePath(dir, orgID, entityID, ext string) (string, bool) {
 		return "", false
 	}
 	return filepath.Join(filepath.Clean(dir), "scope-files", orgID, entityID+ext), true
+}
+
+// scopeArtifact is the ArtifactStore name of a scope file: the same relative
+// path as scopeFilePath, so disk copies written before object storage are
+// read and backfilled unchanged.
+func scopeArtifact(orgID, entityID, ext string) (string, bool) {
+	if _, ok := scopeFilePath(".", orgID, entityID, ext); !ok {
+		return "", false
+	}
+	return "scope-files/" + orgID + "/" + entityID + ext, true
 }
 
 func safeScopeID(id string) bool {
@@ -101,22 +110,19 @@ func (s *Server) handleScopeFile(w http.ResponseWriter, r *http.Request, p param
 	if !ok {
 		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload a PDF, PNG, JPEG or WEBP of the scope section")
 	}
-	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, ent.ID, ext)
+	sname, ok := scopeArtifact(a.Org.ID, ent.ID, ext)
 	if !ok {
 		return storageErr(errors.New("invalid scope file path"))
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return storageErr(err)
-	}
-	if err := writeFileAtomic(path, data); err != nil {
+	if _, err := s.arts.Put(a.Org.ID, sname, data); err != nil {
 		return storageErr(err)
 	}
 	for _, old := range []string{".pdf", ".png", ".jpg", ".webp"} {
 		if old == ext {
 			continue
 		}
-		if p, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, ent.ID, old); ok {
-			_ = os.Remove(p)
+		if p, ok := scopeArtifact(a.Org.ID, ent.ID, old); ok {
+			_ = s.arts.Remove(a.Org.ID, p)
 		}
 	}
 	name := filepath.Base(hdr.Filename)
@@ -145,11 +151,11 @@ func (s *Server) handleScopeFileGet(w http.ResponseWriter, r *http.Request, p pa
 		return errNotFoundAPI
 	}
 	ext := map[string]string{"application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}[eng.ScopeFileType]
-	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, ent.ID, ext)
+	sname, ok := scopeArtifact(a.Org.ID, ent.ID, ext)
 	if !ok {
 		return errNotFoundAPI
 	}
-	b, err := os.ReadFile(path)
+	b, err := s.arts.Get(a.Org.ID, sname)
 	if err != nil {
 		return errNotFoundAPI
 	}
@@ -172,8 +178,8 @@ func (s *Server) handleScopeFileDelete(w http.ResponseWriter, r *http.Request, p
 		return errNotFoundAPI
 	}
 	ext := map[string]string{"application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}[eng.ScopeFileType]
-	if path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, ent.ID, ext); ok {
-		_ = os.Remove(path)
+	if sname, ok := scopeArtifact(a.Org.ID, ent.ID, ext); ok {
+		_ = s.arts.Remove(a.Org.ID, sname)
 	}
 	eng.ScopeFileName, eng.ScopeFileType, eng.ScopeFileSize = "", "", 0
 	eng.Version++
@@ -214,22 +220,19 @@ func (s *Server) saveScopeFile(w http.ResponseWriter, r *http.Request, a *authCt
 	if !ok {
 		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload a PDF, PNG, JPEG or WEBP of the scope section")
 	}
-	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, ext)
+	sname, ok := scopeArtifact(a.Org.ID, entityID, ext)
 	if !ok {
 		return storageErr(errors.New("invalid scope file path"))
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return storageErr(err)
-	}
-	if err := writeFileAtomic(path, data); err != nil {
+	if _, err := s.arts.Put(a.Org.ID, sname, data); err != nil {
 		return storageErr(err)
 	}
 	for _, old := range []string{".pdf", ".png", ".jpg", ".webp"} {
 		if old == ext {
 			continue
 		}
-		if p, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, old); ok {
-			_ = os.Remove(p)
+		if p, ok := scopeArtifact(a.Org.ID, entityID, old); ok {
+			_ = s.arts.Remove(a.Org.ID, p)
 		}
 	}
 	name := filepath.Base(hdr.Filename)
@@ -243,11 +246,11 @@ func (s *Server) saveScopeFile(w http.ResponseWriter, r *http.Request, a *authCt
 
 func (s *Server) readScopeFile(w http.ResponseWriter, a *authCtx, entityID, fallbackType, fallbackName string) *apiError {
 	for _, ext := range []string{".pdf", ".png", ".jpg", ".webp"} {
-		path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, ext)
+		sname, ok := scopeArtifact(a.Org.ID, entityID, ext)
 		if !ok {
 			continue
 		}
-		b, err := os.ReadFile(path)
+		b, err := s.arts.Get(a.Org.ID, sname)
 		if err != nil {
 			continue
 		}

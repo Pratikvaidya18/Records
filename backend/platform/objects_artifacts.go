@@ -51,12 +51,23 @@ func checkArtifactName(orgID, name string) error {
 	if !validOrgID(orgID) {
 		return fmt.Errorf("platform: invalid artefact org %q", orgID)
 	}
-	if rest, ok := strings.CutPrefix(name, "returns/"); ok {
-		if seg, _, _ := strings.Cut(rest, "/"); seg != orgID {
-			return fmt.Errorf("platform: artefact %q does not belong to org %q", name, orgID)
-		}
+	if seg, ok := artifactOrgSegment(name); ok && seg != orgID {
+		return fmt.Errorf("platform: artefact %q does not belong to org %q", name, orgID)
 	}
 	return nil
+}
+
+// artifactOrgSegment returns the org a name carries in its path
+// (returns/, scope-files/, return-evidence/). Bundle and notice names carry
+// none; their owner is in the repository or the notices state.
+func artifactOrgSegment(name string) (string, bool) {
+	for _, p := range []string{"returns/", "scope-files/", "return-evidence/"} {
+		if rest, ok := strings.CutPrefix(name, p); ok {
+			seg, _, _ := strings.Cut(rest, "/")
+			return seg, true
+		}
+	}
+	return "", false
 }
 
 // artifactPrefixOK accepts the prefixes RemoveAll is used with.
@@ -67,7 +78,29 @@ func artifactPrefixOK(orgID, prefix string) bool {
 	if id, ok := strings.CutPrefix(prefix, "bundles/"); ok {
 		return validID(strings.TrimSuffix(id, "/"))
 	}
-	return prefix == "returns/"+orgID+"/"
+	return prefix == "returns/"+orgID+"/" || prefix == "scope-files/"+orgID+"/" || prefix == "return-evidence/"+orgID+"/"
+}
+
+// artifactOwner is objectArtifacts.owns for a server: a bundle must be in
+// the org's repository rows, a notices pack in the org's notices state.
+func (s *Server) artifactOwner(orgID, name string) bool {
+	switch {
+	case strings.HasPrefix(name, "bundles/"):
+		id := strings.TrimPrefix(name, "bundles/")
+		if i := strings.IndexAny(id, "./"); i >= 0 {
+			id = id[:i]
+		}
+		_, err := s.repo.Bundle(orgID, id)
+		return err == nil
+	case strings.HasPrefix(name, "notices/"):
+		st, aerr := s.noticeStore()
+		if aerr != nil {
+			return false
+		}
+		_, err := st.pack(orgID, strings.TrimSuffix(strings.TrimPrefix(name, "notices/"), ".zip"))
+		return err == nil
+	}
+	return false
 }
 
 func (a fsArtifacts) Remove(orgID, name string) error {
@@ -99,6 +132,10 @@ type objectArtifacts struct {
 	// reports no failures, and the store's tenant prefix is then the only
 	// path to an artefact.
 	fallback bool
+	// owns, when set, confirms that orgID owns a bundle or notices pack
+	// before a disk fallback read of a name that carries no org segment, so
+	// the disk fallback is tenant-checked for every artefact kind.
+	owns func(orgID, name string) bool
 }
 
 func newObjectArtifacts(st objects.Store, dataDir string, dualWrite bool) *objectArtifacts {
@@ -181,6 +218,9 @@ func (o *objectArtifacts) Get(orgID, name string) ([]byte, error) {
 	if !o.fallback {
 		return nil, ErrNotFound
 	}
+	if _, carries := artifactOrgSegment(name); !carries && o.owns != nil && !o.owns(orgID, name) {
+		return nil, ErrNotFound
+	}
 	// Not migrated yet: serve the disk copy and copy it up.
 	b, ferr := o.legacy.Get(orgID, name)
 	if ferr != nil {
@@ -247,7 +287,7 @@ type ArtifactBackfillReport struct {
 }
 
 // BackfillArtifacts copies every legacy artefact under DataDir (bundles/,
-// returns/, notices/) into the object store. It is idempotent and resumable:
+// returns/, notices/, scope-files/, return-evidence/) into the object store. It is idempotent and resumable:
 // an object already present with the same sha256 is skipped, a different one
 // is reported as a conflict and left alone, and every upload is re-read with
 // Stat and checked for size and sha256. Disk files are never changed. The
@@ -273,15 +313,13 @@ func (s *Server) BackfillArtifacts(ctx context.Context) (ArtifactBackfillReport,
 		}
 	}
 	if st, err := s.noticeStore(); err == nil {
-		st.mu.Lock()
-		for id, p := range st.st.Packs {
-			owner["notices/"+id] = p.OrgID
+		for _, p := range st.packs("") {
+			owner["notices/"+p.ID] = p.OrgID
 		}
-		st.mu.Unlock()
 	}
 	root := oa.legacy.root
 	var names []string
-	for _, top := range []string{"bundles", "returns", "notices"} {
+	for _, top := range []string{"bundles", "returns", "notices", "scope-files", "return-evidence"} {
 		_ = filepath.WalkDir(filepath.Join(root, top), func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() || strings.HasPrefix(d.Name(), ".tmp") {
 				return nil
@@ -307,9 +345,10 @@ func (s *Server) BackfillArtifacts(ctx context.Context) (ArtifactBackfillReport,
 		}
 		rep.Scanned++
 		var org string
+		seg, carries := artifactOrgSegment(name)
 		switch {
-		case strings.HasPrefix(name, "returns/"):
-			org, _, _ = strings.Cut(strings.TrimPrefix(name, "returns/"), "/")
+		case carries:
+			org = seg
 		case strings.HasPrefix(name, "notices/"):
 			org = owner[strings.TrimSuffix(name, ".zip")]
 		default:

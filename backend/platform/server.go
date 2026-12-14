@@ -112,6 +112,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 	if cfg.Objects != nil {
 		oa := newObjectArtifacts(cfg.Objects, cfg.DataDir, cfg.ObjectsDualWrite)
 		oa.fallback = !cfg.ObjectsNoDiskFallback
+		oa.owns = s.artifactOwner
 		s.arts = oa
 	}
 	s.limits = limiterStoreFor(repo)

@@ -80,7 +80,20 @@ type Meta struct { Key string; Size int64; SHA256, ContentType string; Created t
 - A conditional put that finds a different object replaces it. Re-rendering an item after an interrupted bundle already overwrote the file, and bundle metadata records the sha that readers verify.
 - Downloads are still buffered (`[]byte`) as before. Streaming, and presigned GETs issued after the gate, are later work.
 
-**Still on per-replica disk.** `notices.json` (notice pack state), scope files (`portfolio_scope.go`) and return evidence uploads (`returns_workspace.go`). They need the same treatment before notices or uploads work across replicas.
+**Uploads and notices state (second commit).**
+- Client scope files (`scope-files/<org>/<entity>.<ext>`) and return-evidence uploads (`return-evidence/<org>/<evd>.<ext>`) now go through `ArtifactStore` under the same names as their old disk paths. They get the same tenant-prefixed keys, dual-write, disk fallback and backfill, and deleting or replacing them removes both copies.
+- Notice-pack state moved to `records.notice_state` (`storage/notices.sql`, a new file applied by `platform/notices_pg.go`) whenever Postgres is configured.
+  - One row holds the state document and a version.
+  - Every change is a `SELECT .. FOR UPDATE` read-modify-write, so concurrent replicas serialise on the row lock and no change is lost.
+  - Reads compare versions and reload when another replica has written.
+  - On first start the row is seeded from `notices.json`, and `notices.json` is still written after each commit as a cache and rollback copy.
+  - A table was chosen over an object with `If-Match` because it gives a real transaction and does not depend on the object store's conditional-write support (R2 and older S3 deployments vary).
+  - Without Postgres, `notices.json` behaves as before.
+- **Tenant-checked disk fallback (risk 1).** Names that carry an org segment (`returns/`, `scope-files/`, `return-evidence/`) are checked against the caller's org on disk as well. For bundle and notice-pack names, which have no org on disk, the fallback first asks the server who owns the id (`Server.artifactOwner`: the bundle row in the repository, or the pack in the shared notices state) and refuses another org.
+  - Keep `RECORDS_OBJECT_DISK_FALLBACK=off` as the final state anyway, set once the backfill report shows `failed=0` and `conflicts=0`. After that, the object store's tenant prefix is the only path to an artefact.
+  - The fallback only helps on the server that still holds the old disk files. A new replica has none, so it is harmless there.
+
+**Still per replica.** The in-memory notice-pack and bundle job queues: a job runs on the replica that accepted it, and a replica that dies mid-job leaves it to the existing restart recovery on that replica. Shared job claiming is a later step.
 
 ## (e) Splitting `platform_document`
 

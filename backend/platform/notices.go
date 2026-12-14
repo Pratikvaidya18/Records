@@ -21,6 +21,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"io"
 	"log"
 	"net/http"
@@ -117,9 +118,11 @@ type noticeStore struct {
 	dir  string
 	path string
 	st   noticeState
+	pg   *pgxpool.Pool // shared records.notice_state when set (notices_pg.go)
+	ver  int64         // version of st in records.notice_state
 }
 
-func openNoticeStore(dir string) (*noticeStore, error) {
+func openNoticeStore(dir string, pool ...*pgxpool.Pool) (*noticeStore, error) {
 	if err := os.MkdirAll(filepath.Join(dir, "notices"), 0o700); err != nil {
 		return nil, err
 	}
@@ -141,6 +144,9 @@ func openNoticeStore(dir string) (*noticeStore, error) {
 	if ns.st.Packs == nil {
 		ns.st.Packs = map[string]NoticePack{}
 	}
+	if len(pool) > 0 && pool[0] != nil {
+		ns.attachNoticePG(pool[0])
+	}
 	return ns, nil
 }
 
@@ -149,6 +155,9 @@ func openNoticeStore(dir string) (*noticeStore, error) {
 func (n *noticeStore) mutate(fn func(st *noticeState) error) error {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.pg != nil {
+		return n.mutatePG(fn)
+	}
 	before, err := json.Marshal(&n.st)
 	if err != nil {
 		return err
@@ -170,11 +179,32 @@ func (n *noticeStore) mutate(fn func(st *noticeState) error) error {
 	return nil
 }
 
+// readLock takes the read lock; with the shared table it takes the write
+// lock and reloads the state first, so reads see other replicas' changes.
+func (n *noticeStore) readLock() {
+	if n.pg == nil {
+		n.mu.RLock()
+		return
+	}
+	n.mu.Lock()
+	if err := n.refreshLocked(); err != nil {
+		log.Printf("platform: notices state reload failed, serving the cached copy: %v", err)
+	}
+}
+
+func (n *noticeStore) readUnlock() {
+	if n.pg == nil {
+		n.mu.RUnlock()
+		return
+	}
+	n.mu.Unlock()
+}
+
 func dataKey(orgID, locID string) string { return orgID + "|" + locID }
 
 func (n *noticeStore) data(orgID, locID string) (NoticeDataRecord, bool) {
-	n.mu.RLock()
-	defer n.mu.RUnlock()
+	n.readLock()
+	defer n.readUnlock()
 	r, ok := n.st.Data[dataKey(orgID, locID)]
 	return r, ok
 }
@@ -187,8 +217,8 @@ func (n *noticeStore) putData(r NoticeDataRecord) error {
 }
 
 func (n *noticeStore) pack(orgID, id string) (NoticePack, error) {
-	n.mu.RLock()
-	defer n.mu.RUnlock()
+	n.readLock()
+	defer n.readUnlock()
 	p, ok := n.st.Packs[id]
 	if !ok || p.OrgID != orgID {
 		return NoticePack{}, ErrNotFound
@@ -197,8 +227,8 @@ func (n *noticeStore) pack(orgID, id string) (NoticePack, error) {
 }
 
 func (n *noticeStore) packs(orgID string) []NoticePack {
-	n.mu.RLock()
-	defer n.mu.RUnlock()
+	n.readLock()
+	defer n.readUnlock()
 	var out []NoticePack
 	for _, p := range n.st.Packs {
 		if orgID == "" || p.OrgID == orgID {
@@ -258,7 +288,7 @@ type noticeTask struct{ orgID, id string }
 
 func (s *Server) noticeStore() (*noticeStore, *apiError) {
 	h := &s.notices
-	h.once.Do(func() { h.store, h.err = openNoticeStore(s.cfg.DataDir) })
+	h.once.Do(func() { h.store, h.err = openNoticeStore(s.cfg.DataDir, noticePool(s.repo)) })
 	if h.err != nil {
 		log.Printf("platform: notices store: %v", h.err)
 		return nil, storageErr(h.err)

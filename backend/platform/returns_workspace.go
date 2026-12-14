@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -103,6 +102,15 @@ func rwHasAck(f ReturnFiling) bool {
 		}
 	}
 	return false
+}
+
+// rwEvidenceArtifact is the ArtifactStore name of an evidence upload: the
+// same relative path as rwEvidencePath, so older disk copies stay readable.
+func rwEvidenceArtifact(orgID, evID, ext string) (string, error) {
+	if !validOrgID(orgID) || !validID(evID) {
+		return "", fmt.Errorf("platform: invalid evidence id")
+	}
+	return "return-evidence/" + orgID + "/" + evID + ext, nil
 }
 
 func (s *Server) rwEvidencePath(orgID, evID, ext string) (string, error) {
@@ -401,14 +409,11 @@ func (s *Server) handleRWUpload(w http.ResponseWriter, r *http.Request, p params
 		name = kind + ext
 	}
 	ev := ReturnEvidence{ID: newID("evd_"), Kind: kind, Name: name, ContentType: ct, Size: len(data), SHA256: sha256Hex(data), UploadedBy: svcDisplayName(a.User), UploadedAt: s.now()}
-	path, err := s.rwEvidencePath(a.Org.ID, ev.ID, ext)
+	evName, err := rwEvidenceArtifact(a.Org.ID, ev.ID, ext)
 	if err != nil {
 		return storageErr(err)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return storageErr(err)
-	}
-	if err := writeFileAtomic(path, data); err != nil {
+	if _, err := s.arts.Put(a.Org.ID, evName, data); err != nil {
 		return storageErr(err)
 	}
 	var apiErr *apiError
@@ -430,11 +435,11 @@ func (s *Server) handleRWUpload(w http.ResponseWriter, r *http.Request, p params
 		return nil
 	})
 	if apiErr != nil {
-		_ = os.Remove(path)
+		_ = s.arts.Remove(a.Org.ID, evName)
 		return apiErr
 	}
 	if err != nil {
-		_ = os.Remove(path)
+		_ = s.arts.Remove(a.Org.ID, evName)
 		return repoErr(err)
 	}
 	writeJSON(w, http.StatusCreated, s.rwView(a, *it))
@@ -454,11 +459,11 @@ func (s *Server) handleRWEvidenceFile(w http.ResponseWriter, r *http.Request, p 
 		if ext == "" {
 			ext = ".xlsx"
 		}
-		path, err := s.rwEvidencePath(a.Org.ID, ev.ID, ext)
+		evName, err := rwEvidenceArtifact(a.Org.ID, ev.ID, ext)
 		if err != nil {
 			return errNotFoundAPI
 		}
-		data, err := os.ReadFile(path)
+		data, err := s.arts.Get(a.Org.ID, evName)
 		if err != nil || sha256Hex(data) != ev.SHA256 {
 			return errf(http.StatusInternalServerError, "integrity", "the stored evidence file failed its integrity check")
 		}
