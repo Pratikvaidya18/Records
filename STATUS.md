@@ -3,6 +3,18 @@
 Updated 28 October 2026. Branch `main`, commit `f365b9b`. Staging is
 https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
+## Update, 14 December 2026
+
+The text below is the status of 28 October 2026. Since then `main` has moved to `9435345`, and staging has run
+it since 10:34 IST on 14 December 2026. Changes: the modular code structure, Tamil Nadu IR Form II and OSH&WC
+Forms XVIII-E and XVIII-F as fixed-row hand-entry copies (25, 13 and 13 rows), no failed `/api/v2/me` call when a
+signed-out visitor opens Help, sign-in limiter state in Postgres, and a sign-in that takes a median 2.41 s instead
+of 8.92 s. The staging store is still PostgreSQL. Object storage and the platform-document split are on branches
+and are not merged. Run one API server until they are. The staging verification record is in
+[docs/handover/VALIDATION_AND_ACCEPTANCE.md](docs/handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
+Notice PDFs: the staging compose override sets the LibreOffice path (`deploy/compose.staging.yaml`), so the
+"Notice PDFs on staging" row in the table below may be out of date. It was not re-checked for this update.
+
 ## Working on staging
 
 - Sign-in, including show-password and forgot password. The Karma desk

@@ -39,13 +39,26 @@ Records is owned by Karma Management Global Consulting Solutions Pvt Ltd.
 Outputs are prepared drafts. They are not legally certified, and Records does not file returns with
 any authority.
 
+## Current status
+
+As of 14 December 2026, `main` is at `9435345` and staging runs it. Since the 12 December documentation, `main` gained:
+
+- the modular structure (domain packages in `backend/internal/` and large files split by responsibility);
+- Tamil Nadu IR Form II and OSH&WC Forms XVIII-E and XVIII-F as fixed-row, one-page hand-entry copies (25, 13 and 13 rows);
+- a fix for the failed `/api/v2/me` call when a signed-out visitor opens Help;
+- sign-in limiter state in Postgres, durable last-seen times and six indexes (Phase 2 step 1);
+- a sign-in speed fix: staging median 8.92 s before, 2.41 s after.
+
+Object storage for generated files and the split of the platform document are on their own branches and are
+not merged. Until they are, run one API server. See [Architecture](docs/ARCHITECTURE.md#shared-state-and-running-more-than-one-server-phase-2).
+
 ## Architecture
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| API | Go | Authentication, roles, intake, mapping, validation, applicability, generation, approvals, administration |
+| API | Go (a modular monolith) | Authentication, roles, intake, mapping, validation, applicability, generation, approvals, administration |
 | Web app | Vue 3, Quasar, Vite | Role-based workspace, Register Editor, Help Centre, SMERA assistant |
-| Database | PostgreSQL (file store for local development) | Tenant data, documents, audit trail |
+| Database | PostgreSQL (file store for local development) | Tenant data, the platform document, audit trail, sign-in limiter state |
 | PDF pipeline | Pinned Chromium for registers; LibreOffice for notice PDFs; Noto fonts for Indic scripts | Rendering prescribed formats |
 
 ```
@@ -94,7 +107,7 @@ cd frontend && npm run build && npx vitest run
 
 | Path | Contents |
 |---|---|
-| `backend/` | Go API and domain packages (`platform`, `compliance`, `library`, `statutory`, `notices`, `editor`, `workforce`, `returnsout`, `privacy`, `storage`) |
+| `backend/` | Go API and domain packages (`platform`, `compliance`, `library`, `statutory`, `notices`, `editor`, `workforce`, `returnsout`, `privacy`, `storage`), and `internal/identity` and `internal/dpdp` |
 | `frontend/` | Vue 3 / Quasar web application, unit tests and Playwright journeys |
 | `formats/` | Statutory format catalogue and templates |
 | `deploy/` | Container image and Docker Compose files |
@@ -112,7 +125,10 @@ cd frontend && npm run build && npx vitest run
 - [Development guide](docs/DEVELOPMENT.md) — local setup, configuration and testing
 - [Contributing](docs/CONTRIBUTING.md) — branches, commits, checks and pull requests
 - [User guides](docs/USER_GUIDES.md) — in-app Help Centre and the End-User Manual
-- [Database architecture](docs/database-architecture.md) — shared database, billing and coverage model
+- [Database architecture](docs/database-architecture.md) — shared database, billing and coverage model, with the December 2026 update
+- [Modular architecture plan](docs/architecture/layer2-modular-plan.md) and [Phase 2 next steps](docs/architecture/phase2-next.md) — module boundaries, scale readiness, object storage and the document split
+- [Runbook](docs/project/RUNBOOK.md) — development run, staging deploy and rollback, check rounds
+- [Decision log](docs/project/DECISIONS.md) and [delivery tracker](docs/project/TRACKER.md)
 - [Security notes](docs/security) — staff password rotation and TOTP secret storage
 - [Engineering standards](docs/project/ENGINEERING_STANDARDS.md) — code, security and latency standards
 - [BRD/PRD and as-built status](docs/handover/PRODUCT_BRD_PRD.md) — requirements baseline and December 2026 as-built status
