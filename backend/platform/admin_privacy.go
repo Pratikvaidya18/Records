@@ -194,21 +194,25 @@ func retentionCutoff(now time.Time, dpdpDays, months int) (time.Time, string, bo
 	return time.Time{}, "", false
 }
 
-// removeBundleFiles deletes a bundle's rendered items and ZIP.
-func (s *Server) removeBundleFiles(id string) {
+// removeBundleFiles deletes a bundle's rendered items and ZIP (disk and,
+// when configured, the object store).
+func (s *Server) removeBundleFiles(orgID, id string) {
 	if !validID(id) {
 		return
 	}
-	root := filepath.Clean(s.cfg.DataDir)
-	_ = os.RemoveAll(filepath.Join(root, "bundles", id))
-	_ = os.Remove(filepath.Join(root, "bundles", id+".zip"))
+	if err := s.arts.RemoveAll(orgID, "bundles/"+id+"/"); err != nil {
+		log.Printf("bundle %s: removing item files: %v", id, err)
+	}
+	if err := s.arts.Remove(orgID, "bundles/"+id+".zip"); err != nil {
+		log.Printf("bundle %s: removing zip: %v", id, err)
+	}
 }
 
 func (s *Server) deleteBundle(orgID, id string) error {
 	if err := s.repo.DeleteBundle(orgID, id); err != nil {
 		return err
 	}
-	s.removeBundleFiles(id)
+	s.removeBundleFiles(orgID, id)
 	return nil
 }
 
@@ -237,9 +241,12 @@ func (s *Server) executeOrgDelete(orgID string) (map[string]int, error) {
 	}
 	if validOrgID(orgID) {
 		dir := filepath.Join(filepath.Clean(s.cfg.DataDir), "returns", orgID)
-		if _, err := os.Stat(dir); err == nil {
+		_, statErr := os.Stat(dir)
+		if err := s.arts.RemoveAll(orgID, "returns/"+orgID+"/"); err != nil {
+			return n, err
+		}
+		if statErr == nil {
 			n["return_generations"]++
-			_ = os.RemoveAll(dir)
 		}
 	}
 	if st, e := s.noticeStore(); e == nil {
@@ -264,8 +271,8 @@ func (s *Server) executeOrgDelete(orgID string) (map[string]int, error) {
 			return n, err
 		}
 		for _, id := range zips {
-			if p, err := st.zipPath(id); err == nil {
-				_ = os.Remove(p)
+			if validID(id) {
+				_ = s.arts.Remove(orgID, "notices/"+id+".zip")
 			}
 		}
 	}

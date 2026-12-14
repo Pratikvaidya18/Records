@@ -12,8 +12,10 @@ import (
 
 type failArts struct{ err error }
 
-func (f failArts) Put(string, []byte) (string, error) { return "", f.err }
-func (f failArts) Get(string) ([]byte, error)         { return nil, f.err }
+func (f failArts) Put(string, string, []byte) (string, error) { return "", f.err }
+func (f failArts) Get(string, string) ([]byte, error)         { return nil, f.err }
+func (f failArts) Remove(string, string) error                { return f.err }
+func (f failArts) RemoveAll(string, string) error             { return f.err }
 
 // A storage failure must keep the generic client body and write the real
 // cause, the request method and path, and the org id to the server log.

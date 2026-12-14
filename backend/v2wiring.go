@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"interim-registers/internal/objects"
 	"log"
 	"net/http"
 	"os"
@@ -73,13 +75,22 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if err != nil {
 		return nil, nil, err
 	}
+	// Artefact object storage (internal/objects; docs/architecture/phase2-next.md (d)).
+	// Unset RECORDS_OBJECT_STORE keeps artefacts in DataDir as before.
+	objStore, err := objects.FromEnv(getenv)
+	if err != nil {
+		return nil, nil, err
+	}
 	srv, err := platform.NewServer(platform.Config{
-		DataDir:          v2dir,
-		DatabaseURL:      databaseDSN(getenv),
-		Clock:            time.Now,
-		SecureCookies:    getenv("RECORDS_SECURE_COOKIES") == "true",
-		TrustedProxies:   strings.Split(getenv("RECORDS_TRUSTED_PROXIES"), ","),
-		TestModePayments: testPayments,
+		Objects:               objStore,
+		ObjectsDualWrite:      getenv("RECORDS_OBJECT_DUAL_WRITE") != "off",
+		ObjectsNoDiskFallback: getenv("RECORDS_OBJECT_DISK_FALLBACK") == "off",
+		DataDir:               v2dir,
+		DatabaseURL:           databaseDSN(getenv),
+		Clock:                 time.Now,
+		SecureCookies:         getenv("RECORDS_SECURE_COOKIES") == "true",
+		TrustedProxies:        strings.Split(getenv("RECORDS_TRUSTED_PROXIES"), ","),
+		TestModePayments:      testPayments,
 	}, lib, renderer, engine)
 	if err != nil {
 		return nil, nil, err
@@ -140,6 +151,15 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	}
 	if err := srv.EnsureKarmaDesk(); err != nil {
 		log.Printf("karma desk sign-ins were not checked: %v", err)
+	}
+	if objStore != nil && getenv("RECORDS_OBJECT_BACKFILL") == "on" {
+		// Copy legacy DataDir artefacts into the object store in the
+		// background; reads fall back to disk until each file is copied.
+		go func() {
+			rep, err := srv.BackfillArtifacts(context.Background())
+			log.Printf("artefact backfill: scanned=%d uploaded=%d already=%d orphans=%d conflicts=%d failed=%d err=%v",
+				rep.Scanned, rep.Uploaded, rep.Already, rep.Orphans, rep.Conflicts, rep.Failed, err)
+		}()
 	}
 	legacyGate = srv.LegacyGate // legacy /api/* requires sign-in (platform/legacy_gate.go)
 	v2srv = srv                 // session hint cookie on the SPA shell (platform/session_hint.go)

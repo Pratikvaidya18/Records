@@ -966,7 +966,7 @@ func (s *Server) handleBundleAdvisoryPDF(w http.ResponseWriter, r *http.Request,
 	if _, e := s.requireApprovedDownload(a, b); e != nil {
 		return e
 	}
-	zipBytes, err := s.arts.Get("bundles/" + b.ID + ".zip")
+	zipBytes, err := s.arts.Get(b.OrgID, "bundles/"+b.ID+".zip")
 	if err != nil {
 		return repoErr(err)
 	}

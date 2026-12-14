@@ -410,7 +410,7 @@ func mpRegisters(t *testing.T, c *client, e *testEnv, out, dsID string, entries 
 				var it BundleItem
 				json.Unmarshal(raw, &it)
 				f := byID[it.FormatID]
-				st, reason, pdf := mpClassifyItem(e, out, bid, it, f, locByID[k[0]])
+				st, reason, pdf := mpClassifyItem(e, c.org, out, bid, it, f, locByID[k[0]])
 				mu.Lock()
 				res := results[it.FormatID]
 				// a format printed per contractor has two items; keep the better one
@@ -579,7 +579,7 @@ func mpEmployeeLevel(f workforce.FormatEntry) bool {
 
 var mpSpace = regexp.MustCompile(`\s+`)
 
-func mpClassifyItem(e *testEnv, out, bid string, it BundleItem, f workforce.FormatEntry, p mpPlace) (status, reason, pdfPath string) {
+func mpClassifyItem(e *testEnv, org, out, bid string, it BundleItem, f workforce.FormatEntry, p mpPlace) (status, reason, pdfPath string) {
 	if it.Status != "done" {
 		msg := it.Error
 		if len(it.Blockers) > 0 {
@@ -598,7 +598,7 @@ func mpClassifyItem(e *testEnv, out, bid string, it BundleItem, f workforce.Form
 		}
 		return "ERROR", it.Status + ": " + msg, ""
 	}
-	pdf, err := e.srv.arts.Get(itemArtifact(bid, it.N, "pdf"))
+	pdf, err := e.srv.arts.Get(org, itemArtifact(bid, it.N, "pdf"))
 	if err != nil {
 		return "ERROR", "done but no PDF artifact: " + err.Error(), ""
 	}

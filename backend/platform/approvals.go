@@ -161,7 +161,7 @@ func (s *Server) bundleSubject(a *authCtx, id string) (reviewSubject, *apiError)
 	return reviewSubject{Type: "bundle", ID: b.ID, Title: title, VersionHash: bundleManifestHash(b), LocationIDs: bundleLocations(b),
 		ArtefactSHA: b.ZipSHA256, Filename: "records-bundle-" + b.ID + ".zip", ContentType: "application/zip",
 		load: func() ([]byte, *apiError) {
-			data, err := s.arts.Get("bundles/" + b.ID + ".zip")
+			data, err := s.arts.Get(b.OrgID, "bundles/"+b.ID+".zip")
 			if err != nil {
 				return nil, repoErr(err)
 			}
@@ -191,7 +191,7 @@ func (s *Server) returnSubject(a *authCtx, id string) (reviewSubject, *apiError)
 		f := g.Result.Files[0]
 		sub.ArtefactSHA, sub.Filename, sub.ContentType = f.SHA256, f.Name, f.ContentType
 		sub.load = func() ([]byte, *apiError) {
-			data, err := s.arts.Get(returnArtifact(g.OrgID, g.ReturnID, g.GenerationID, f.Name))
+			data, err := s.arts.Get(g.OrgID, returnArtifact(g.OrgID, g.ReturnID, g.GenerationID, f.Name))
 			if err != nil {
 				return nil, repoErr(err)
 			}

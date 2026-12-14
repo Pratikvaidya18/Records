@@ -19,14 +19,14 @@ import (
 func TestArtifactNameAcceptsFixedDeskOrg(t *testing.T) {
 	a := fsArtifacts{root: t.TempDir()}
 	name := returnArtifact(karmaDeskOrgID, "ret_0123456789abcdef0123", "rgn_0123456789abcdef01234567", "ECR_2026-08_Head-office.txt")
-	if _, err := a.Put(name, []byte("x")); err != nil {
+	if _, err := a.Put(karmaDeskOrgID, name, []byte("x")); err != nil {
 		t.Fatalf("desk org artefact refused: %v", err)
 	}
-	if b, err := a.Get(name); err != nil || string(b) != "x" {
+	if b, err := a.Get(karmaDeskOrgID, name); err != nil || string(b) != "x" {
 		t.Fatalf("get: %q %v", b, err)
 	}
 	latest := returnArtifact(karmaDeskOrgID, "ret_0123456789abcdef0123", "", "")
-	if _, err := a.Put(latest, []byte("{}")); err != nil {
+	if _, err := a.Put(karmaDeskOrgID, latest, []byte("{}")); err != nil {
 		t.Fatalf("desk org latest refused: %v", err)
 	}
 	// Names that must stay refused.
@@ -38,7 +38,7 @@ func TestArtifactNameAcceptsFixedDeskOrg(t *testing.T) {
 		"returns/karma_desk/ret_0123456789abcdef0123/latest.json",
 		"returns/org_karma_desk_extra/ret_0123456789abcdef0123/latest.json",
 	} {
-		if _, err := a.Put(bad, []byte("x")); err == nil {
+		if _, err := a.Put(karmaDeskOrgID, bad, []byte("x")); err == nil {
 			t.Errorf("name %q accepted", bad)
 		}
 	}

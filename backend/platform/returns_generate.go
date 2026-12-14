@@ -197,7 +197,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if !returnFileNameRe.MatchString(f.Name) {
 			return errf(http.StatusInternalServerError, "generation_failed", "generated file name %q is not storable", f.Name)
 		}
-		sha, err := s.arts.Put(returnArtifact(a.Org.ID, item.ID, gen.GenerationID, f.Name), f.Data)
+		sha, err := s.arts.Put(a.Org.ID, returnArtifact(a.Org.ID, item.ID, gen.GenerationID, f.Name), f.Data)
 		if err != nil {
 			return repoErr(err)
 		}
@@ -207,7 +207,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	if err != nil {
 		return storageErr(err)
 	}
-	if _, err := s.arts.Put(returnArtifact(a.Org.ID, item.ID, "", ""), meta); err != nil {
+	if _, err := s.arts.Put(a.Org.ID, returnArtifact(a.Org.ID, item.ID, "", ""), meta); err != nil {
 		return repoErr(err)
 	}
 	s.returnCharge(a, item.ID, gen.GenerationID) // phase 2: credits deducted on success only
@@ -248,7 +248,7 @@ func (s *Server) generationView(g returnGeneration, item workforce.ReturnDue) ma
 
 func (s *Server) loadGeneration(orgID, retID string) (returnGeneration, error) {
 	var g returnGeneration
-	b, err := s.arts.Get(returnArtifact(orgID, retID, "", ""))
+	b, err := s.arts.Get(orgID, returnArtifact(orgID, retID, "", ""))
 	if err != nil {
 		return g, err
 	}
@@ -312,7 +312,7 @@ func (s *Server) handleReturnFile(w http.ResponseWriter, r *http.Request, p para
 	if file == nil || !returnFileNameRe.MatchString(file.Name) {
 		return errNotFoundAPI
 	}
-	data, err := s.arts.Get(returnArtifact(a.Org.ID, g.ReturnID, g.GenerationID, file.Name))
+	data, err := s.arts.Get(a.Org.ID, returnArtifact(a.Org.ID, g.ReturnID, g.GenerationID, file.Name))
 	if err != nil {
 		return repoErr(err)
 	}

@@ -203,7 +203,7 @@ func TestGenerateReturnFiles(t *testing.T) {
 				for _, x := range res["files"].([]any) {
 					fm := x.(map[string]any)
 					// read straight from the store: the trial allowance is not the point here
-					b, err := e.srv.arts.Get(returnArtifact(admin.org, id, res["generation_id"].(string), fm["name"].(string)))
+					b, err := e.srv.arts.Get(admin.org, returnArtifact(admin.org, id, res["generation_id"].(string), fm["name"].(string)))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -231,3 +231,5 @@ func TestDefaultReturnDatasetPrefersLocationData(t *testing.T) {
 		}
 	}
 }
+
+var returnsEnvClock = time.Date(2026, 10, 19, 9, 0, 0, 0, time.UTC)

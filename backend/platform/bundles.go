@@ -124,10 +124,10 @@ func (j *jobRunner) run(t itemTask) {
 	if rerr == nil {
 		if len(res.PDF) == 0 {
 			rerr = errors.New("renderer returned an empty PDF")
-		} else if pdfSHA, err = s.arts.Put(itemArtifact(b.ID, it.N, "pdf"), res.PDF); err != nil {
+		} else if pdfSHA, err = s.arts.Put(b.OrgID, itemArtifact(b.ID, it.N, "pdf"), res.PDF); err != nil {
 			rerr = fmt.Errorf("storing PDF: %v", err)
 		} else if len(res.XLSX) > 0 {
-			if xlsxSHA, err = s.arts.Put(itemArtifact(b.ID, it.N, "xlsx"), res.XLSX); err != nil {
+			if xlsxSHA, err = s.arts.Put(b.OrgID, itemArtifact(b.ID, it.N, "xlsx"), res.XLSX); err != nil {
 				rerr = fmt.Errorf("storing XLSX: %v", err)
 			}
 		}
@@ -766,7 +766,7 @@ func (s *Server) finishBundle(b Bundle) {
 	var sha string
 	var err error
 	if zerr == nil {
-		sha, err = s.arts.Put("bundles/"+b.ID+".zip", zipBytes)
+		sha, err = s.arts.Put(b.OrgID, "bundles/"+b.ID+".zip", zipBytes)
 		zerr = err
 	}
 	_, err = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
@@ -819,7 +819,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		if it.Status != "done" {
 			continue
 		}
-		pdf, err := s.arts.Get(itemArtifact(b.ID, it.N, "pdf"))
+		pdf, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, it.N, "pdf"))
 		if err != nil {
 			return nil, err
 		}
@@ -830,7 +830,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 			return nil, err
 		}
 		if s.excelReleased(b.OrgID, b.ID, it.N) && it.XLSXSHA256 != "" {
-			x, err := s.arts.Get(itemArtifact(b.ID, it.N, "xlsx"))
+			x, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, it.N, "xlsx"))
 			if err != nil {
 				return nil, err
 			}
@@ -1070,7 +1070,7 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	if it.Status != "done" {
 		return errf(http.StatusConflict, "item_not_ready", "item %d is %s", n, it.Status)
 	}
-	pdf, err := s.arts.Get(itemArtifact(b.ID, n, "pdf"))
+	pdf, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, n, "pdf"))
 	if err != nil {
 		return repoErr(err)
 	}
@@ -1104,7 +1104,7 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	if e != nil {
 		return e
 	}
-	data, err := s.arts.Get("bundles/" + b.ID + ".zip")
+	data, err := s.arts.Get(b.OrgID, "bundles/"+b.ID+".zip")
 	if err != nil {
 		return repoErr(err)
 	}

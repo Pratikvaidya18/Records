@@ -39,6 +39,49 @@ type Meta struct { Key string; Size int64; SHA256, ContentType string; Created t
 
 **Existing data.** Nothing is rewritten in place. Bundle rows keep their relative paths, and the key is derived from them, so old links keep working.
 
+### (d) As built (branch feat-phase2-objects-20261214)
+
+- `backend/internal/objects`: `Store` with `Put` (conditional: `If-None-Match: *` on S3, `link(2)` on disk), `Replace`, `Open`, `Stat`, `Delete` and `List`. `Meta` carries the sha256. Every write is checked against its declared sha256 before it becomes visible. On S3 the request is signed with the payload hash, so the service rejects a mismatched body, and the hash is kept as `x-amz-meta-sha256`.
+- `FSStore` (a directory or shared volume) and `S3Store` (AWS S3, Cloudflare R2, MinIO). Both are tested on every run against the in-process fake (`objects/objectstest`), and `S3Store` also against a real MinIO when `RECORDS_TEST_S3_*` is set.
+- `platform/objects_artifacts.go`: `objectArtifacts` sits behind the existing `ArtifactStore`. Keys are `tenant/<org>/<legacy name>`.
+  - Writes go to the object store, then to the disk path while dual-write is on.
+  - Reads come from the object store first (sha-checked), then from the disk file, which is copied up.
+  - Deletes (bundle delete, retention, org erase, notice packs) go through `Remove`/`RemoveAll` on both.
+- `ArtifactStore` now takes the owning org on every call. A `returns/<org>/...` name must match that org on disk too.
+- Notice pack ZIPs moved behind `ArtifactStore` as `notices/<id>.zip` (same disk path as before).
+- Backfill: `Server.BackfillArtifacts`, run in the background at start-up when `RECORDS_OBJECT_BACKFILL=on`.
+  - It walks `DataDir/{bundles,returns,notices}` and maps bundle and pack ids to their org.
+  - It skips objects already present with the same sha256, and reports a differing object instead of overwriting it.
+  - It re-`Stat`s every upload for size and sha256, and writes `DataDir/objects-backfill-report.json`.
+  - Orphans (files of deleted bundles) are counted and skipped.
+
+**Environment (names only).** Unset `RECORDS_OBJECT_STORE` gives exactly the old behaviour.
+- `RECORDS_OBJECT_STORE`: unset, `fs` or `s3`.
+- `RECORDS_OBJECT_STORE_DIR`.
+- `RECORDS_S3_ENDPOINT`, `RECORDS_S3_BUCKET`, `RECORDS_S3_REGION` (`auto` for R2).
+- `RECORDS_S3_ACCESS_KEY_ID_FILE` or `RECORDS_S3_ACCESS_KEY_ID`; `RECORDS_S3_SECRET_ACCESS_KEY_FILE` or `RECORDS_S3_SECRET_ACCESS_KEY`.
+- `RECORDS_S3_PATH_STYLE`, `RECORDS_S3_SSE`, `RECORDS_S3_PREFIX`.
+- `RECORDS_OBJECT_DUAL_WRITE`: on by default; `off` stops disk writes.
+- `RECORDS_OBJECT_DISK_FALLBACK`: on by default; set `off` after a clean backfill.
+- `RECORDS_OBJECT_BACKFILL`: `on` runs the backfill at start-up.
+
+**Rollout.**
+1. Configure the store with dual-write and fallback on, plus `RECORDS_OBJECT_BACKFILL=on`.
+2. Check the report for `failed=0` and `conflicts=0`.
+3. Set `RECORDS_OBJECT_DISK_FALLBACK=off`. Only then add a second replica. The legacy bundle layout has no org segment, so a disk fallback read relies on the caller's ownership check.
+4. After one release, set `RECORDS_OBJECT_DUAL_WRITE=off`, and archive `DataDir/bundles|returns|notices` after a restore drill.
+
+**Rollback.** Unset `RECORDS_OBJECT_STORE` and restart. While dual-write was on, every artefact is still on disk, so nothing is lost. If dual-write was already off, first copy each `tenant/<org>/` object back to its legacy name. The backfill never changes disk files.
+
+**Deviations from the plan above.**
+- No SDK dependency. SigV4 is about 100 lines of stdlib, checked against the AWS documented example and a real MinIO. This keeps `go.mod` at pgx + x/crypto, in line with DEPENDENCIES.md, and gives direct control of `If-None-Match` and the payload hash.
+- No `records.artifact_object` table. The object's own sha256 metadata is the progress record, and the backfill stays idempotent through `Stat`. This avoids touching `storage/*.sql` while the `platform_document` split is in flight. The table can be added later for audit.
+- Reads are object-store-first from the start, where the plan had disk-first during dual-write. The sha check makes the two copies equivalent, and store-first is what a second replica needs.
+- A conditional put that finds a different object replaces it. Re-rendering an item after an interrupted bundle already overwrote the file, and bundle metadata records the sha that readers verify.
+- Downloads are still buffered (`[]byte`) as before. Streaming, and presigned GETs issued after the gate, are later work.
+
+**Still on per-replica disk.** `notices.json` (notice pack state), scope files (`portfolio_scope.go`) and return evidence uploads (`returns_workspace.go`). They need the same treatment before notices or uploads work across replicas.
+
 ## (e) Splitting `platform_document`
 
 **Today.** `records.platform_document` is one `jsonb` row (`id = 'state'`) holding the whole `fileState`. Every mutation marshals and rewrites it (`FileStore.persist` → `pgDocs.SaveState`) and re-projects the relational rows. Writers are serialised by one process lock and one revision.

@@ -8,6 +8,7 @@ package platform
 
 import (
 	"errors"
+	"interim-registers/internal/objects"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -36,6 +37,16 @@ type Config struct {
 	// default (100 per 5 minutes). Negative max disables the limit.
 	LoginRateMax    int
 	LoginRateWindow time.Duration
+	// Objects, when set, stores artefacts (bundle PDFs/ZIPs, return files,
+	// notice packs) under tenant/<org>/ keys instead of only in DataDir
+	// (objects_artifacts.go). Nil keeps the DataDir files exactly as before.
+	Objects objects.Store
+	// ObjectsDualWrite also writes each artefact to its DataDir path while
+	// Objects is set, so switching the store off again loses nothing.
+	ObjectsDualWrite bool
+	// ObjectsNoDiskFallback stops serving DataDir copies that are missing
+	// from the object store (set after a clean backfill).
+	ObjectsNoDiskFallback bool
 }
 
 // Server serves the v2 API. Create with NewServer; call Close to stop the
@@ -97,6 +108,11 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 		lib:  lib,
 		rend: r,
 		comp: c,
+	}
+	if cfg.Objects != nil {
+		oa := newObjectArtifacts(cfg.Objects, cfg.DataDir, cfg.ObjectsDualWrite)
+		oa.fallback = !cfg.ObjectsNoDiskFallback
+		s.arts = oa
 	}
 	s.limits = limiterStoreFor(repo)
 	s.limiter = newLoginLimiter(s.limits, cfg.Clock)

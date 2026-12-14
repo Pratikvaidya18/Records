@@ -1027,26 +1027,36 @@ func (f *FileStore) ListEntitlements(orgID string) ([]Entitlement, error) {
 // ---------- artefacts ----------
 
 // ArtifactStore keeps binary artefacts outside the JSON state.
+//
+// Every call names the org that owns the artefact. A returns/ name carries
+// its org and must match; bundle and notice names are scoped by the caller's
+// org (objects_artifacts.go keys them under tenant/<org>/), so an org can
+// never read another org's object even with a guessed id.
 type ArtifactStore interface {
-	Put(name string, data []byte) (sha256hex string, err error)
-	Get(name string) ([]byte, error)
+	Put(orgID, name string, data []byte) (sha256hex string, err error)
+	Get(orgID, name string) ([]byte, error)
+	// Remove deletes one artefact; RemoveAll deletes every artefact whose
+	// name starts with prefix (a bundle directory or an org's returns).
+	// Missing artefacts are not an error.
+	Remove(orgID, name string) error
+	RemoveAll(orgID, prefix string) error
 }
 
 type fsArtifacts struct{ root string }
 
 // The org segment of a returns/ name is a generated org id or the fixed Karma
 // desk id (validOrgID); bundle ids are always generated.
-var artifactNameRe = regexp.MustCompile(`^(bundles/[a-z]{1,4}_[0-9a-f]{24}(\.zip|/[0-9]{1,6}\.(pdf|xlsx))|returns/(?:[a-z]{1,4}_[0-9a-f]{24}|` + karmaDeskOrgID + `)/ret_[0-9a-f]{20}/(latest\.json|rgn_[0-9a-f]{24}/[A-Za-z0-9][A-Za-z0-9._-]{0,120}))$`)
+var artifactNameRe = regexp.MustCompile(`^(bundles/[a-z]{1,4}_[0-9a-f]{24}(\.zip|/[0-9]{1,6}\.(pdf|xlsx))|notices/[a-z]{1,4}_[0-9a-f]{24}\.zip|returns/(?:[a-z]{1,4}_[0-9a-f]{24}|` + karmaDeskOrgID + `)/ret_[0-9a-f]{20}/(latest\.json|rgn_[0-9a-f]{24}/[A-Za-z0-9][A-Za-z0-9._-]{0,120}))$`)
 
-func (a fsArtifacts) resolve(name string) (string, error) {
-	if !artifactNameRe.MatchString(name) {
-		return "", fmt.Errorf("platform: invalid artefact name %q", name)
+func (a fsArtifacts) resolve(orgID, name string) (string, error) {
+	if err := checkArtifactName(orgID, name); err != nil {
+		return "", err
 	}
 	return filepath.Join(a.root, filepath.FromSlash(name)), nil
 }
 
-func (a fsArtifacts) Put(name string, data []byte) (string, error) {
-	p, err := a.resolve(name)
+func (a fsArtifacts) Put(orgID, name string, data []byte) (string, error) {
+	p, err := a.resolve(orgID, name)
 	if err != nil {
 		return "", err
 	}
@@ -1059,8 +1069,8 @@ func (a fsArtifacts) Put(name string, data []byte) (string, error) {
 	return sha256Hex(data), nil
 }
 
-func (a fsArtifacts) Get(name string) ([]byte, error) {
-	p, err := a.resolve(name)
+func (a fsArtifacts) Get(orgID, name string) ([]byte, error) {
+	p, err := a.resolve(orgID, name)
 	if err != nil {
 		return nil, err
 	}

@@ -691,7 +691,7 @@ func (s *Server) hHandlePacks(w http.ResponseWriter, r *http.Request, _ params, 
 // hLockIntact re-reads the stored ZIP and compares it with the hash bound at
 // lock time.
 func (s *Server) hLockIntact(l FinalPackLock) bool {
-	data, err := s.arts.Get("bundles/" + l.BundleID + ".zip")
+	data, err := s.arts.Get(l.OrgID, "bundles/"+l.BundleID+".zip")
 	return err == nil && sha256Hex(data) == l.ZipSHA256
 }
 
@@ -744,7 +744,7 @@ func (s *Server) hHandleLockPack(w http.ResponseWriter, r *http.Request, p param
 	if (b.Status != "done" && b.Status != "partial") || b.ZipSHA256 == "" {
 		return errf(http.StatusConflict, "not_generated", "only a generated pack can be locked (status %s)", b.Status)
 	}
-	data, err := s.arts.Get("bundles/" + b.ID + ".zip")
+	data, err := s.arts.Get(b.OrgID, "bundles/"+b.ID+".zip")
 	if err != nil || sha256Hex(data) != b.ZipSHA256 {
 		return errf(http.StatusInternalServerError, "integrity", "the stored pack failed its integrity check; it cannot be locked")
 	}
@@ -1004,7 +1004,7 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 				if actCode != "" && !strings.EqualFold(it.ActCode, actCode) {
 					continue
 				}
-				pdf, err := s.arts.Get(itemArtifact(b.ID, it.N, "pdf"))
+				pdf, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, it.N, "pdf"))
 				if err != nil || sha256Hex(pdf) != it.PDFSHA256 {
 					notes = append(notes, fmt.Sprintf("Bundle %s item %d failed its integrity check and was left out", b.ID, it.N))
 					continue
@@ -1038,7 +1038,7 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 			row := []string{it.LocationName, it.Obligation, it.Period, it.DueDate, it.Status, it.Reference, it.Note, "", ""}
 			if g, err := s.loadGeneration(a.Org.ID, it.ID); err == nil && s.hCharged(a.Org.ID, g.GenerationID) {
 				for _, f := range g.Result.Files {
-					data, err := s.arts.Get(returnArtifact(a.Org.ID, g.ReturnID, g.GenerationID, f.Name))
+					data, err := s.arts.Get(a.Org.ID, returnArtifact(a.Org.ID, g.ReturnID, g.GenerationID, f.Name))
 					if err != nil || sha256Hex(data) != f.SHA256 {
 						continue
 					}

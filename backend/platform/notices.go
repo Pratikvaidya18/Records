@@ -689,9 +689,8 @@ func (s *Server) runNoticePack(t noticeTask) {
 		zipBytes, man, zerr = notices.Zip(outs, s.noticeReadme(pk, outs), map[string]any{"pack_id": pk.ID, "generated_at": s.now().Format(time.RFC3339),
 			"pack_version": notices.PackVersion, "engine": pk.Engine}, s.now())
 		if zerr == nil {
-			var p string
-			if p, zerr = st.zipPath(pk.ID); zerr == nil {
-				zerr = writeFileAtomic(p, zipBytes)
+			if _, zerr = st.zipPath(pk.ID); zerr == nil {
+				_, zerr = s.arts.Put(pk.OrgID, "notices/"+pk.ID+".zip", zipBytes)
 			}
 		}
 	}
@@ -861,11 +860,10 @@ func (s *Server) noticeZip(pk NoticePack, st *noticeStore) ([]byte, *apiError) {
 	if pk.ZipSHA256 == "" || (pk.Status != "done" && pk.Status != "partial") {
 		return nil, errf(http.StatusConflict, "pack_not_ready", "the notices pack is %s; download is available when it is done or partial", pk.Status)
 	}
-	path, err := st.zipPath(pk.ID)
-	if err != nil {
+	if _, err := st.zipPath(pk.ID); err != nil {
 		return nil, errNotFoundAPI
 	}
-	data, err := os.ReadFile(path)
+	data, err := s.arts.Get(pk.OrgID, "notices/"+pk.ID+".zip")
 	if err != nil {
 		return nil, repoErr(err)
 	}

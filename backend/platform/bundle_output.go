@@ -229,13 +229,13 @@ func (s *Server) quickReuse(b Bundle, hash string) (*workforce.RenderResult, boo
 		if p.InputHash != hash || p.Status != "done" || p.PDFSHA256 == "" {
 			continue
 		}
-		pdf, err := s.arts.Get(itemArtifact(prev.ID, p.N, "pdf"))
+		pdf, err := s.arts.Get(prev.OrgID, itemArtifact(prev.ID, p.N, "pdf"))
 		if err != nil || sha256Hex(pdf) != p.PDFSHA256 {
 			continue
 		}
 		var xlsx []byte
 		if p.XLSXSHA256 != "" {
-			if xlsx, err = s.arts.Get(itemArtifact(prev.ID, p.N, "xlsx")); err != nil || sha256Hex(xlsx) != p.XLSXSHA256 {
+			if xlsx, err = s.arts.Get(prev.OrgID, itemArtifact(prev.ID, p.N, "xlsx")); err != nil || sha256Hex(xlsx) != p.XLSXSHA256 {
 				continue
 			}
 		}
@@ -456,7 +456,7 @@ func (s *Server) handleBundleFile(w http.ResponseWriter, r *http.Request, p para
 		}
 		sha, name, ctype = it.XLSXSHA256, path.Base(it.XLSXPath), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 	}
-	data, err := s.arts.Get(itemArtifact(b.ID, n, typ))
+	data, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, n, typ))
 	if err != nil {
 		return repoErr(err)
 	}
@@ -537,7 +537,7 @@ func (s *Server) locationZip(b Bundle, items []BundleItem) ([]byte, error) {
 	for _, it := range items {
 		pdfPath := ""
 		if it.Status == "done" {
-			pdf, err := s.arts.Get(itemArtifact(b.ID, it.N, "pdf"))
+			pdf, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, it.N, "pdf"))
 			if err != nil || sha256Hex(pdf) != it.PDFSHA256 {
 				return nil, fmt.Errorf("item %d PDF missing or changed", it.N)
 			}
@@ -546,7 +546,7 @@ func (s *Server) locationZip(b Bundle, items []BundleItem) ([]byte, error) {
 			}
 			pdfPath = it.PDFPath
 			if it.XLSXSHA256 != "" {
-				x, err := s.arts.Get(itemArtifact(b.ID, it.N, "xlsx"))
+				x, err := s.arts.Get(b.OrgID, itemArtifact(b.ID, it.N, "xlsx"))
 				if err != nil || sha256Hex(x) != it.XLSXSHA256 {
 					return nil, fmt.Errorf("item %d XLSX missing or changed", it.N)
 				}
