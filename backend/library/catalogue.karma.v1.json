@@ -75243,6 +75243,215 @@
         "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IX; columns and layout copied from that entry."
       ],
       "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-maharashtra-code-ss-xiii-notice-for-payment-of-gratuity",
+      "act": "Code on Social Security, 2020",
+      "act_code": "code_ss",
+      "state": "Maharashtra",
+      "form_code": "Form XIII",
+      "title": "Notice for Payment/Rejecting claim of Gratuity",
+      "rule_ref": "[See Rule 72(2)]",
+      "regime": "labour_code",
+      "kind": "notice",
+      "frequency": "event",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/Central/Central_SS_registers_forms.xlsx",
+        "sha256": "896c728ac23b19348ab3fb28dfc3d6b45f3844a55defe1bff448f8a1ad5758be",
+        "type": "xlsx",
+        "sheet": "XXII REGISTER OF WOMEN EMPLOYEE",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Reasons for which the claim for gratuity (Form XII) is not admissible (rejection only)",
+          "group": "",
+          "number": "1(a)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "A11",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Sum payable as gratuity / as share of gratuity (Rs.)",
+          "group": "",
+          "number": "1(b)",
+          "binding": "earn.gratuity",
+          "confidence": 0.9,
+          "cell": "B11",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "In terms of nomination made by / recorded on / as a legal heir of",
+          "group": "",
+          "number": "1(b)",
+          "binding": "emp.nominee",
+          "confidence": 0.9,
+          "cell": "C11",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Place, date and time for collecting payment of gratuity",
+          "group": "",
+          "number": "(2)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "D11",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Amount sent through demand draft / credited in bank account",
+          "group": "",
+          "number": "(3)",
+          "binding": "month.payment_mode",
+          "confidence": 0.9,
+          "cell": "E11",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Date of appointment",
+          "group": "",
+          "number": "4(a)",
+          "binding": "emp.doj",
+          "confidence": 0.9,
+          "cell": "F11",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Date of termination / superannuation / resignation / disablement / death",
+          "group": "",
+          "number": "4(b)",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "cell": "G11",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total period of service of the employee concerned (years, months)",
+          "group": "",
+          "number": "4(c)",
+          "binding": "calc.service_period",
+          "confidence": 0.9,
+          "cell": "H11",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Wages last drawn",
+          "group": "",
+          "number": "4(d)",
+          "binding": "calc.basic_da",
+          "confidence": 0.9,
+          "cell": "I11",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Proportion of the admissible gratuity payable in terms of nomination / as a legal heir",
+          "group": "",
+          "number": "4(e)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "J11",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Amount payable",
+          "group": "",
+          "number": "4(f)",
+          "binding": "earn.gratuity",
+          "confidence": 0.9,
+          "cell": "K11",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Signature of the Employer / authorised officer",
+          "group": "",
+          "number": "",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "L11",
+          "col": 12
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name or description of establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Address of establishment",
+          "binding": "loc.address",
+          "cell": "A7"
+        },
+        {
+          "label": "To (name of the applicant employee / nominee / legal heir)",
+          "binding": "emp.name",
+          "cell": "A8"
+        },
+        {
+          "label": "Address of the applicant",
+          "binding": "emp.address",
+          "cell": "A9"
+        },
+        {
+          "label": "Wage period",
+          "binding": "calc.period",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM XIII",
+        "[See Rule 72(2)]",
+        "Notice for Payment/Rejecting claim of Gratuity",
+        "(Strike out the words not applicable)",
+        "Under: Code on Social Security, 2020 | Maharashtra | Social Security (Maharashtra) Rules, 2026 | Applicable: 01-12-2026"
+      ],
+      "footer_lines": [
+        "You are hereby informed that (a)* your claim for payment of gratuity in Form XII is not admissible for the reasons in item 1(a) [rule 72(2)(a)(ii)]; or (b)* the sum in item 1(b) is payable to you as gratuity / as your share of gratuity [rule 72(2)(a)(i)]. *Strike out para, if not applicable.",
+        "Place:            Date:            Signature of the Employer/authorised officer. Name or description of establishment or rubber stamp thereof.",
+        "Copy to: The Competent Authority in case of denial of gratuity.",
+        "Records prints one notice per employee who left service or was paid gratuity (earning 'gratuity') in the wage period. Wages last drawn = basic + DA as supplied (Code s.2(88)); check retaining allowance and the s.53 ceiling by hand.",
+        "Ref: Social Security (Maharashtra) Rules, 2026, Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 103, p.191), Form XIII; in force on publication (rule 1(2))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        11,
+        12
+      ],
+      "data_start_row": 13,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Social Security (Maharashtra) Rules, 2026, Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 103, p.191), Form XIII; in force on publication (rule 1(2)) (Gazette copy sha256 9ccbe07981aaba74490b5a53dec410b6e360eb1002cf012bad555e6c0f102247)",
+        "Form XIII items 1-4 as columns, in the Gazette order; one page per qualifying employee. No Central counterpart in the library; layout uses the Central Code on Social Security sheet as a grid.",
+        "Supersedes the Payment of Gratuity (Maharashtra) Rules, 1972 (no form from those rules is in the library). The draft rules (5 May 2026) numbered this rule 73(2); the final rules number it 72(2)."
+      ],
+      "valid_from": "2026-12-01",
+      "rules_status": "final"
     }
   ]
 }

@@ -151,7 +151,7 @@ func (rc rowCtx) code() string {
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "day.", "day2.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
-		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "calc.leave_", "op."} {
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "calc.leave_", "calc.service_period", "op."} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}

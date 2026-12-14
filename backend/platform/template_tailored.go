@@ -308,6 +308,8 @@ func tplBindingCols(b string) []tplColRef {
 		switch rest {
 		case "age":
 			return emp("dob")
+		case "service_period":
+			return emp("doj", "dol")
 		case "age_sex":
 			return emp("dob", "gender")
 		case "name_address":
