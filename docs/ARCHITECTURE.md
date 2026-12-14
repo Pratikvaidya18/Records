@@ -74,6 +74,7 @@ flowchart LR
 
 | Component | Location | Responsibility |
 |---|---|---|
+| Internal domain modules | `backend/internal/identity`, `backend/internal/dpdp` | Rate windows and limiter interface; DPDP retention and erasure rules. See Module structure below |
 | HTTP API and application wiring | `backend/*.go`, `backend/platform` | Routing, sessions, roles and capabilities, organisations, locations, uploads, approvals, delivery, administration |
 | Access control | `backend/access` | Roles, granular capabilities and support-access grants |
 | Workforce and intake | `backend/workforce` | Workbook intake, column mapping, muster and wage rows, daily-wage calculation |
@@ -87,6 +88,63 @@ flowchart LR
 | Storage | `backend/storage`, `backend/migrations` | PostgreSQL persistence and schema |
 | Web application | `frontend/src` | Role-based workspace, Register Editor, Help Centre, SMERA assistant |
 | Deployment | `deploy/` | Container image and Docker Compose files |
+
+## Module structure and architecture decision
+
+Records is a **modular monolith**. One Go program serves the API, and the code inside it is divided into
+modules with one-way dependencies. The order of work is:
+
+1. **Modular monolith first.** Split the code into modules the compiler can check. No behaviour change.
+2. **Phase 2, scale readiness.** Move state that lives in process memory or in one big document into Postgres,
+   so that more than one API server can run safely.
+3. **Extract only heavy services.** An example is a PDF render worker. There are no microservices.
+
+| Package | Role |
+|---|---|
+| `backend/platform` | HTTP handlers, authorisation, the repository port, the file and Postgres stores, and most domain logic. It is the composition layer and is still one large package. |
+| `backend/internal/identity` | Standard library only: the sign-in sliding window, the `RECORDS_LOGIN_RATE_LIMIT` parser, device and IP helpers, the HSTS value, and the `LimiterStore` interface. |
+| `backend/internal/dpdp` | Standard library and `workforce`: the DPDP retention policy and bounds, subject references, pseudonyms, erasure confirmation, dataset holds and anonymisation. |
+| `backend/workforce`, `compliance`, `library`, `statutory`, `notices`, `returnsout`, `editor`, `privacy`, `storage` | Domain packages as listed under Components. |
+
+Rule for every module under `internal/`: it imports only the standard library, `workforce` and lower modules, and
+never imports `backend/platform`. The target modules (identity, tenant, ingestion, registers, render), the
+Phase 1 file splits and the remaining gaps are in
+[layer2-modular-plan.md](architecture/layer2-modular-plan.md).
+
+## Shared state and running more than one server (Phase 2)
+
+What is on `main` (`9435345`):
+
+- **Limiter state in Postgres.** The sign-in sliding window, the consecutive-failure lockout and the shared-link
+  limiter use `identity.LimiterStore`. The Postgres implementation is `records.rate_limit` (UNLOGGED, global, no
+  tenant column, keys stored as SHA-256 digests). Without a database the store is in memory, as before.
+- **Durable last seen.** `records.user_session.last_seen_at` is stored, so last-seen times survive a restart.
+- **Indexes.** Six secondary indexes for session, group-link, month-fact and employee lookups (`backend/storage/scale.sql`).
+- **Cheaper saves.** `projection_sig.go` fingerprints each tenant's core rows and issued-output rows and skips a
+  section that has not changed since the process's last committed save. A sign-in rewrites one tenant's core
+  rows and no outputs.
+
+What is **not** on `main` yet (branches, each needing three clean check rounds and the owner's go):
+
+- **Object storage** (`feat-phase2-objects-20261214`): an artefact store on S3, Cloudflare R2, MinIO or a shared
+  directory behind the existing `ArtifactStore`, with tenant-prefixed keys and no change unless it is configured.
+- **Document split** (`feat-phase2-docsplit-20261214`): conflict-safe writes through a row lock on the document,
+  and sessions, users and side stores in their own tables.
+
+Both are described in [phase2-next.md](architecture/phase2-next.md) as they land. Until they are merged, run one
+API server: every process holds the whole `platform_document` in memory and saves it with an optimistic
+revision, so a second server's save fails with a revision conflict.
+
+PDF rendering is unchanged: the API starts Chromium for registers and LibreOffice for notices. A separate render
+worker is an example of a heavy service that may be extracted later. It is not built.
+
+## Hand-entry reference copies
+
+Some Gazette forms give no usable column headings, or are filled in by hand. They are marked `hand_entry` in the
+format catalogue and print as reference copies: the form's grid, a note that entries are made by hand, and empty
+ruled rows. The row count is fixed per form in `backend/statutory/hand_entry_rows.go`: Tamil Nadu IR Form II has
+25 rows on A4 portrait, and Tamil Nadu OSH&WC Forms XVIII-E and XVIII-F have 13 each on A4 landscape. Each is one
+page. Records does not fill these forms from data and does not guess a heading.
 
 ## Multi-tenancy and access control
 
@@ -121,6 +179,11 @@ trails, download approvals and versioned templates. Generated files and preserve
 the evidence record for each period. A local developer run without a database URL uses a file store
 under `DATA_DIR`. Developer machines use synthetic data only.
 
+The platform state is held as one JSON document (`records.platform_document`, with a revision), and the
+relational rows of schema `records` are projected from it in the same transaction. Sign-in limiter state and
+last-seen times are in their own tables. Rendered files are still files under `DATA_DIR`. See
+[Database architecture](database-architecture.md) and Shared state below.
+
 ## Technical and BRD/PRD capability mapping
 
 | Business capability (BRD/PRD) | Module / package | Multi-tenancy and RBAC enforcement | Output artefacts |
@@ -148,6 +211,9 @@ under `DATA_DIR`. Developer machines use synthetic data only.
 - [Development guide](DEVELOPMENT.md)
 - [Engineering standards](project/ENGINEERING_STANDARDS.md)
 - [Decision log](project/DECISIONS.md)
+- [Modular architecture plan](architecture/layer2-modular-plan.md)
+- [Phase 2: scale readiness](architecture/phase2-next.md)
+- [Runbook](project/RUNBOOK.md): staging deploys, rollback and recovery
 
 ## Multi-tenant topology
 

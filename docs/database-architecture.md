@@ -90,3 +90,31 @@ erDiagram
   tenant ||--o{ payroll_connection : "connects"
   payment ||--o{ payment_attempt : "tries Razorpay"
 ```
+
+## Update, 14 December 2026
+
+The sections above are dated 28 October 2026. This update states what `main` (`9435345`) does now. The decision on
+one shared database stands.
+
+**What changed on `main`.**
+
+| Item | State |
+|---|---|
+| Working state | Still the document `records.platform_document` (`jsonb`, one row, optimistic revision). The relational rows of schema `records` are projected from it in the same transaction, and reads come back from those tables. The target of one table per aggregate is not reached. |
+| Sessions | `records.user_session` exists and is written by the projection. `last_seen_at` is a stored column, so last-seen times survive a restart. This replaces the 28 October statement that there is no session table. |
+| Limiter state | `records.rate_limit` is new. It is UNLOGGED and global: it has no tenant column and no row-level security, because sign-in and shared-link limits are keyed before any tenant is known. Keys are SHA-256 digests of the kind and key, never raw IP addresses or emails. A crash only resets the counters. |
+| Indexes | Six added by `backend/storage/scale.sql` (idempotent): `user_session (tenant_id, user_id) WHERE revoked_at IS NULL`, `user_session (expires_at)`, `group_link (tenant_id, group_id)`, `month_fact (tenant_id, dataset_id)`, `month_fact (tenant_id, period)` and `employee (tenant_id, code)` (non-unique, because employee codes can repeat). The new table has one more index, `rate_limit (last_at)`. The six indexes were seen on staging on 14 December. |
+| Save cost | A save used to re-project every tenant. `projection_sig.go` keeps two fingerprints per tenant, one for the core rows (organisation, locations, datasets, users, sessions, subscription) and one for the issued register outputs, and writes only a section whose fingerprint changed since this process's last committed save. The fingerprints are updated only after the commit and are cleared on a revision conflict. Issued outputs that do change are written with four set-based statements per tenant instead of six statements per output. |
+| Tenant isolation | Forced row-level security stays on every tenant table. `records.rate_limit` is the one deliberate exception, as above. |
+
+**Not changed.** Generated files are still files under `DataDir`. Several smaller stores are still JSON files
+under `DataDir` (alerts, admin audit, feedback, access grants, weekly-off policy, notice-pack state).
+Two or more API servers on one database are not supported.
+
+**In progress, not on `main`.**
+
+- `feat-phase2-objects-20261214` puts artefacts behind an object store (S3, Cloudflare R2, MinIO or a directory) and moves notice-pack state to `records.notice_state`. It is off unless configured.
+- `feat-phase2-docsplit-20261214` makes sessions and users authoritative in their own tables (`user_session`, a new `work_context` table, `app_user` with `membership`), moves feedback, weekly-off policy, access grants and the admin audit chain to Postgres, and takes a row lock on the document for every write. Its deploys must be stop-then-start. Rolling back to an older build signs everyone out, and a rollback script, `backend/storage/docsplit_rollback_users.sql`, must be run first to put users back into the document.
+
+Design, migration order and risks are in [phase2-next.md](architecture/phase2-next.md) and the gaps list in
+[layer2-modular-plan.md](architecture/layer2-modular-plan.md).
