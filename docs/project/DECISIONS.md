@@ -174,14 +174,14 @@ The object-storage work (branch `feat-phase2-objects-20261214`) signs S3 request
 against the AWS documented example and a real MinIO), so `go.mod` gains no dependency. With `RECORDS_OBJECT_STORE`
 unset nothing changes. Keys are `tenant/<org>/...`, writes are dual (object store then disk) until the disk
 fallback is turned off, and downloads stay proxied through the API so the approval gate still applies. Notice-pack
-state moves to `records.notice_state` with a row lock. A later fix (`faf1ac7`) makes the import on first start safe when servers use separate disks: a populated `notices.json` is imported once, an empty seed left by a server without the file is replaced under a row lock, and an empty state never overwrites a populated `notices.json`. Status: merged to `main` on 14 December 2026 as `faf1ac7`; deploy to staging waiting for the owner's approval.
+state moves to `records.notice_state` with a row lock. A later fix (`faf1ac7`) makes the import on first start safe when servers use separate disks: a populated `notices.json` is imported once, an empty seed left by a server without the file is replaced under a row lock, and an empty state never overwrites a populated `notices.json`. Status: merged to `main` on 14 December 2026 as `faf1ac7` and deployed to staging with `2bcae11` at 13:47 IST, with the object storage settings unset.
 
 ## D-026 Document split uses a row lock and stop-then-start deploys (2026-12-14, merged as `a0eef81` and `2bcae11`)
 The document split (branch `feat-phase2-docsplit-20261214`) serialises writers with `SELECT ... FOR UPDATE` on the document row instead of
 relying on optimistic retries, which ran out under load in a test. Sessions, users and several side stores move
 to their own tables. Deploys must stop the old server before starting the new one, because an old server's
 projection deletes the new one's session rows, and a rollback signs everyone out unless the users rollback script
-is run first (`backend/storage/docsplit_rollback_users.sql`). Status: merged to `main` on 14 December 2026 as `a0eef81` and `2bcae11`; deploy to staging waiting for the owner's approval. Staging still runs `9435345`.
+is run first (`backend/storage/docsplit_rollback_users.sql`). Status: merged to `main` on 14 December 2026 as `a0eef81` and `2bcae11` and deployed to staging at 13:47 IST by stop-then-start. A rollback to `9435345` needs `backend/storage/docsplit_rollback_users.sql` first, with all servers stopped.
 
 ## D-027 Process: three consecutive clean rounds, owner's go, fast-forward merges, manual staging deploys (2026-12-11)
 Before a merge to `main`: three consecutive clean check rounds (previously ten), each on the exact commit; any

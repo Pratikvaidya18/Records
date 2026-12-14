@@ -124,7 +124,7 @@ What the sign-in fix (`9435345`) put on `main`:
   section that has not changed since the process's last committed save. A sign-in rewrites one tenant's core
   rows and no outputs.
 
-Merged on 14 December 2026, not yet deployed to staging (`main` is `2bcae11`; staging runs `9435345`):
+Merged on 14 December 2026 and deployed to staging at 13:47 IST the same day (staging runs `2bcae11`; `main` is `2bef9f2`, documentation only):
 
 - **Object storage** (`faf1ac7`): an artefact store on S3, Cloudflare R2, MinIO or a shared directory behind the
   existing `ArtifactStore`, with tenant-prefixed keys and no change unless it is configured. Notice-pack state is

@@ -2,7 +2,7 @@ Note of 14 December 2026: this file is the handover instruction of 18 October 20
 historical record. The code has moved on. For the current state read docs/handover/PRODUCT_BRD_PRD.md
 (As-Built Application Status and the 13-14 December 2026 changes), docs/handover/TECHNICAL_BASELINE.md
 (December 2026 update), docs/handover/VALIDATION_AND_ACCEPTANCE.md (staging verification record) and
-docs/project/TRACKER.md (section 0).
+docs/project/TRACKER.md (section 0). Staging has run 2bcae11 since 13:47 IST on 14 December 2026.
 
 Handover - start here
 

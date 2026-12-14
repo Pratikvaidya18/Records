@@ -9,9 +9,8 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 ## 0. Status as of 14 December 2026
 
 Sections 1 to 5 below are the tracker as of 19 October 2026 and have not been updated since. This section is
-current. `main` is at `2bcae11`: object storage (`faf1ac7`) and the document split (`a0eef81`, `2bcae11`) were merged on
-14 December 2026. The deploy of `2bcae11` to staging is waiting for the owner's approval. Staging still runs `9435345`,
-which it has run since 10:34 IST on 14 December 2026.
+current. Object storage (`faf1ac7`) and the document split (`a0eef81`, `2bcae11`) were merged on 14 December 2026.
+`2bcae11` was deployed to staging at 13:47:15 IST on 14 December 2026, by stop-then-start, and the deploy passed its checks. `main` is now `2bef9f2`, which adds only documentation. It is not deployed to staging, and it changes nothing the program runs except the Help text, so deploying it is optional.
 
 | Item | Status | Commits and evidence |
 |---|---|---|
@@ -21,16 +20,17 @@ which it has run since 10:34 IST on 14 December 2026.
 | Help sign-in error for signed-out visitors | Done, on `main`, retested on staging | `48bcf7a` |
 | Phase 2 step 1: shared limiter store, durable last-seen, six indexes | Done, on `main` | `08fc48c`, `594e94f`, `3396521` |
 | Sign-in speed (staging median 8.92 s to 2.41 s) | Done, on `main`, deployed 14 Dec 10:34 IST, retest passed | `1b422b3`, `9435345`. Evidence: `verify-9435345` (see [VALIDATION_AND_ACCEPTANCE.md](../handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026)) |
-| Phase 2 step 2 (d): object storage for generated files | Merged to `main` on 14 Dec (`faf1ac7`, after 3 clean rounds); deploy to staging waiting for the owner's approval | `6c86c8c`, `d38b2e2`, `faf1ac7`. Off unless configured. A populated `notices.json` is imported once into `records.notice_state`; see the runbook |
-| Phase 2 step 2 (e): split the platform document | Merged to `main` on 14 Dec (`a0eef81`, `2bcae11`); deploy to staging waiting for the owner's approval | Sessions, users, feedback, weekly-off policy, access grants, admin audit and alerts move to tables. Datasets, bundles and returns, governance, review, scope and MySpace stay in the document. Stop-then-start deploys; rollback signs everyone out and needs `docsplit_rollback_users.sql` |
-| Documentation pass for the items above | This branch (`docs-dec14-20261214`), rebased onto `2bcae11` | Lands after the document split |
+| Phase 2 step 2 (d): object storage for generated files | Merged to `main` on 14 Dec (`faf1ac7`, after 3 clean rounds); deployed to staging with `2bcae11` at 13:47 IST, object storage settings unset | `6c86c8c`, `d38b2e2`, `faf1ac7`. Off unless configured. A populated `notices.json` is imported once into `records.notice_state`; see the runbook |
+| Phase 2 step 2 (e): split the platform document | Merged to `main` on 14 Dec (`a0eef81`, `2bcae11`); deployed to staging at 13:47 IST by stop-then-start, retest passed | Sessions, users, feedback, weekly-off policy, access grants, admin audit and alerts move to tables. Datasets, bundles and returns, governance, review, scope and MySpace stay in the document. Stop-then-start deploys; rollback signs everyone out and needs `docsplit_rollback_users.sql` |
+| Documentation pass for the items above | Merged to `main` as `2bef9f2` on 14 Dec | Follow-up on `docs-deploy-2bcae11-20261214` records the 13:47 IST deploy and its verification |
+| Staging deploy of `2bcae11` (object storage and document split) | Done, 14 Dec 13:47:15 IST, stop-then-start; smoke test and Records Workflow retest passed | [VALIDATION_AND_ACCEPTANCE.md](../handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026) |
 
 **Still open after Phase 2 step 2.** Move datasets, bundles and returns, and the remaining sections out of the
 document; shared job claiming for the in-memory bundle and notice-pack queues; streaming downloads and presigned
 reads after the approval gate; any extraction of a heavy service such as a PDF render worker. The plan is in
 [phase2-next.md](../architecture/phase2-next.md).
 
-**Needs the owner.** Approval of the deploy of `2bcae11` to staging, and approval of each later staging deploy.
+**Needs the owner.** Approval of each later staging deploy.
 
 ## 1. Phase 2 — every specified screen built
 

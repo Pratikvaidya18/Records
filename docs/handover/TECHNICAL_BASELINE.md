@@ -14,7 +14,7 @@ This document was prepared by reading the packaged source and its documentation.
 
 Everything below this section is the audit of 18 October 2026 and is kept as the historical record. The
 running application moved on. Where this section and the October text disagree, this section describes
-`main` at `2bcae11`. The as-built requirements status is in
+`main` at `2bef9f2`, which is `2bcae11` plus documentation only. The as-built requirements status is in
 [PRODUCT_BRD_PRD.md](PRODUCT_BRD_PRD.md#as-built-application-status--december-2026-v10-handover), and
 `CODE_GAP_MATRIX.csv` is the October audit and has not been re-run.
 
@@ -40,7 +40,7 @@ running application moved on. Where this section and the October text disagree, 
   (Postgres, UNLOGGED, global) through `identity.LimiterStore`, with an in-memory fallback.
 - **Artefacts.** Generated PDFs, ZIPs and return files are files under `DataDir` while `RECORDS_OBJECT_STORE` is
   unset. Main has the object store (`backend/internal/objects`: S3, Cloudflare R2, MinIO or a directory) since
-  `faf1ac7`. Staging still runs `9435345`.
+  `faf1ac7`. Staging runs `2bcae11` since 13:47 IST on 14 December, with the object storage settings unset.
 - **Replicas.** On `9435345`, every process holds the whole document and a second process's save fails with a
   revision conflict. On `2bcae11`, writers take a row lock on the document and sessions, users and several side
   stores are in their own tables; datasets, bundles and returns and some other sections are still in the document,

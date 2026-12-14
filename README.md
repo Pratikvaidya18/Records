@@ -41,7 +41,7 @@ any authority.
 
 ## Current status
 
-As of 14 December 2026, `main` is at `2bcae11`: object storage (`faf1ac7`, which includes `d38b2e2`) and the document split (`a0eef81`, `2bcae11`) were merged on 14 December 2026. The deploy of `2bcae11` to staging is waiting for the owner's approval. Staging still runs `9435345`. Since the 12 December documentation, `main` gained:
+As of 14 December 2026, `2bcae11` was deployed to staging at 13:47:15 IST on 14 December 2026, by stop-then-start, and the deploy passed its checks. `main` is now `2bef9f2`, which adds only documentation. It is not deployed to staging, and it changes nothing the program runs except the Help text, so deploying it is optional. Since the 12 December documentation, `main` gained:
 
 - the modular structure (domain packages in `backend/internal/` and large files split by responsibility);
 - Tamil Nadu IR Form II and OSH&WC Forms XVIII-E and XVIII-F as fixed-row, one-page hand-entry copies (25, 13 and 13 rows);
@@ -51,7 +51,7 @@ As of 14 December 2026, `main` is at `2bcae11`: object storage (`faf1ac7`, which
 - object storage for generated files (`6c86c8c`, `d38b2e2`, `faf1ac7`), which does nothing unless its settings are set, and moves notice-pack state to Postgres;
 - the split of the platform document (`a0eef81`, `2bcae11`): sessions, users and several side stores in their own Postgres tables.
 
-The deploy of these two is waiting for approval, and staging still runs `9435345`. See [Architecture](docs/ARCHITECTURE.md#shared-state-and-running-more-than-one-server-phase-2).
+Both are live on staging since 13:47 IST on 14 December 2026; the object storage settings are unset, so generated files stay on disk. See [Architecture](docs/ARCHITECTURE.md#shared-state-and-running-more-than-one-server-phase-2).
 
 ## Architecture
 

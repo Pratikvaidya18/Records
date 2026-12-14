@@ -212,10 +212,47 @@ Evidence: `/workspace/records/staging-e2e/verify-9435345/` (`SUMMARY.md`, `REPOR
 | Help, P-01, E-01, H-01 | Pass; Help has 0 console errors and 0 HTTP 4xx signed in and signed out. |
 | Failures | None. The 402 responses are an entitlement matter, and premium validation was not retested on a premium plan. |
 
+### Deployment 3: `2bcae11` (object storage and document split)
+
+Deployed 14 December 2026 at 13:47:15 IST by stop-then-start, with no overlap between the old and the new
+server. Image `7ceeebc5223f`, 0 restarts. `/api/health` answered 200, store postgres. No `RECORDS_OBJECT_*` or
+`RECORDS_S3_*` setting was set, so generated files stayed on disk. A database backup was taken first:
+`/home/karma/records-staging/backups/records-pre-2bcae11-20261214-1346.dump` (4.7 MB). Rollback tag
+`records-demo:pre-main-9435345-20261214` (image `90589d33719b`). A rollback to `9435345` needs
+`backend/storage/docsplit_rollback_users.sql` first, with all servers stopped; it was not run.
+
+Evidence: `/workspace/records/staging-e2e/verify-2bcae11/rb/SUMMARY_records_backend.md` (Records Backend smoke
+test) and `/workspace/records/staging-e2e/verify-2bcae11/REPORT_records_workflow.md` (independent retest,
+13:49 to 14:15 IST).
+
+| Check | Result |
+|---|---|
+| Sign-in time (API) | 12 sign-ins, all HTTP 200: median 0.849 s (0.786 to 1.909 s), against 2.406 s on `9435345`. The independent retest measured an API login median of 0.842 s, login plus `/me` 1.89 s, and 0.39 s in the browser. |
+| Users and sign-in | 12 known test users signed in, with the roles expected. Sign-out: logout 204, then `/me` 401. A wrong password is refused with 401. Compared with the pre-deploy backup: 83 of 83 user rows with the same ids, 87 of 87 memberships identical, all 35 users that were in the document before the deploy present with the same password hash, role, organisation, locations, consents and MFA. |
+| Users table | 83 rows: 35 with `doc_rev` (the users the split moved) and 48 older rows without `doc_rev`. The 48 belong to organisations that are not in the document and are not loaded as document users. This is the expected state. |
+| Roles | All five retested users get `/me` 200 with the right role and capabilities. |
+| Notices | `records.notice_state` holds 82 packs (1 row, `imported` true), the same 82 as `notices.json`. 22 approved packs download, 427 PDFs, 0 blank; 60 are held by the approval gate. A new pack was created and passed the gate. The independent retest found the old packs download (72 and 69 PDFs, 0 blank). |
+| Registers | Independent retest: 6 new bundles, 57 PDFs, 193 pages, 0 blank, 0 unfilled tokens, 0 HTTP 500 in 165 calls. Extracted text identical to the `9435345` baselines for the 11, 16, 11, 3 and 1 PDFs compared. |
+| Tamil Nadu hand-entry rows | 25, 13 and 13, one page each, in both runs. |
+| Old bundles | 18 bundles, 159 of 159 items download with identical text (Records Backend). The independent retest: 12 older bundles, 102 of 102 items, identical text, and existing approvals still honoured. |
+| Help | Signed out and signed in, with reload: 0 console errors, 0 HTTP 4xx. 74 links checked, 0 bad (Records Backend); the independent retest checked 73 links, 0 bad. |
+| P-01, E-01, H-01 | Pass in the independent retest. |
+| Failures | None in either run. |
+
+**Observations checked, none a failure.**
+
+- The `sales` user has the capability `support.unrestricted`, which was not in its 8 December capabilities. It is a default of the `consultant_admin` role since `df8499f` (11 December) and was already present on `9435345`; `abhishek` (`consultant_admin`) has it too. The document split did not cause it.
+- Poonam gets 403 `not_assigned` from `GET /locations` when no client is chosen. Her saved context points at a client she is not assigned to, and she has 0 clients. This behaviour was added on 9 December (`7bc5452`), `locations.go` is unchanged between `9435345` and `2bcae11`, and her Locations page in the browser shows no error. It is expected.
+- Premium validation and advisory return 402 payment required. The premium entitlement of the test client expired on 10 December 2026, so the client is on the free plan. This is unchanged from `9435345`.
+
+**Open minor item.** `/brand/karma-k.png` answers 404. It has been referenced since 18 October 2026, so it predates this deploy. It is not fixed.
+
 ### Gaps in this record
 
 - The premium validation and advisory path was not exercised on a premium plan.
-- Object storage (`faf1ac7`) and the document split (`a0eef81`, `2bcae11`) are merged on `main`. Neither is deployed to staging, so there is no staging result for them in this record.
+- Object storage is deployed with its settings unset, so the object store itself was not exercised on staging. Generated files stayed on disk.
+- The documentation-only `main` `2bef9f2` is not deployed. It changes nothing the program runs except the Help text.
+- The premium validation and advisory path was not exercised on a premium plan after the split either.
 - The local check rounds that gate a merge are described in [CONTRIBUTING.md](../../CONTRIBUTING.md). Their logs are on the build machine and are not part of this repository.
 
 ## Release gates and handover evidence

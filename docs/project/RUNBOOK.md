@@ -128,7 +128,8 @@ are the operator's. They are not scripted in this repository.
   and Tamil Nadu register bundle, check the download approval gate, and count the Tamil Nadu hand-entry rows.
 
 **Rollback.** Point `records-demo:local` at the rollback tag's image and recreate the container. Check health as
-above. Once the document split has been deployed, a rollback also needs the extra steps below.
+above. Since `2bcae11` was deployed, a rollback to `9435345` or an older build also needs the extra steps below:
+stop every server and run `backend/storage/docsplit_rollback_users.sql` once before starting the older build.
 
 **Rollback tags, 14 December 2026.** A tag is named after the commit whose build it holds. Tag names and image ids
 are copied from the deploy records of that day. They were not re-read from the server when this page was written.
@@ -139,14 +140,15 @@ are copied from the deploy records of that day. They were not re-read from the s
 | `records-demo:pre-main-e2be3a0-20261214` | `0b0c43074720` |
 | `records-demo:pre-main-3396521-20261214` | `80889aeaf070` |
 | `records-demo:pre-main-4559c14-20261214` | `1489dc607270` (the build that ran until `9435345` was deployed at 10:34 IST) |
+| `records-demo:pre-main-9435345-20261214` | `90589d33719b` (the build that ran until `2bcae11` was deployed at 13:47:15 IST) |
 
 **Two URLs that look like faults and are not.** `/records/api/*` returns the web app's HTML page, because the
 web app calls `/api/v2` at the site root. Health checks use `/api/health`.
 
 ### Object storage (merged on main as `faf1ac7`, 14 December 2026)
 
-Merged on `main`, which is now `2bcae11`. Not deployed to staging: the deploy is waiting for the owner's approval, and staging
-still runs `9435345`. These settings do nothing unless they are set. Names only, with no values. If
+Merged on `main` and deployed to staging with `2bcae11` at 13:47:15 IST on 14 December 2026. No `RECORDS_OBJECT_*` or
+`RECORDS_S3_*` setting is set there, so generated files stay on disk. These settings do nothing unless they are set. Names only, with no values. If
 `RECORDS_OBJECT_STORE` is unset the program behaves exactly as before.
 
 | Variable | Meaning |
@@ -176,8 +178,8 @@ Rollout order, and rollback (unset `RECORDS_OBJECT_STORE` and restart), are in [
 
 ### Document split (merged on main as `a0eef81` and `2bcae11`, 14 December 2026)
 
-Merged on `main`. Not deployed to staging: the deploy is waiting for the owner's approval, and staging still runs
-`9435345`. When it is deployed:
+Merged on `main` and deployed to staging with `2bcae11` at 13:47:15 IST on 14 December 2026, by stop-then-start, with a database
+backup taken first (`records-pre-2bcae11-20261214-1346.dump`, 4.7 MB). Every deploy of this code follows these rules:
 
 - **Stop, then start.** Stop the running server completely, then start the new one. Never run an old and a new
   server at the same time: the old one's projection deletes the new one's session rows.
