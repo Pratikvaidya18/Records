@@ -432,3 +432,91 @@ func TestSEOnContractorSiteExplainsTheEstablishmentType(t *testing.T) {
 		}
 	}
 }
+
+// CLRA-05: the ISMW reason names the one type that admits the formats, never
+// "apply to contractor_site" for a location typed contractor_site.
+func TestIsmwNotApplicableReasonNamesTypeIsmw(t *testing.T) {
+	lib := realLib(t)
+	e := eng_(t)
+	for _, per := range []string{"2025-10", "2026-10"} {
+		for _, ag := range []string{"central", "state"} {
+			loc := workforce.Location{ID: "L1", OrgID: "o", Name: "Mumbai site", State: "Maharashtra", EstablishmentTypes: []string{"contractor_site"}, AppropriateGovernment: ag}
+			items := e.Resolve(lib, []workforce.Location{loc}, workforce.BundleRequest{PeriodFrom: per, PeriodTo: per, ActCodes: []string{"ismw"}})
+			if len(items) == 0 {
+				t.Fatalf("%s %s: no row at all", per, ag)
+			}
+			for _, a := range items {
+				if a.State == "applicable" && per == "2025-10" {
+					t.Fatalf("%s %s: matching changed, ISMW applicable without the ismw type", per, ag)
+				}
+				// In a Labour Code month the ticked Act is served by the OSH Code (RB-71), which is not gated on the ismw type.
+				if a.State != "not_applicable" || per != "2025-10" {
+					continue
+				}
+				if !strings.Contains(a.Reason, "need the establishment type ismw") || !strings.Contains(a.Reason, "typed contractor_site") ||
+					strings.Contains(a.Reason, "apply to contractor_site") {
+					t.Errorf("%s %s: reason %q", per, ag, a.Reason)
+				}
+			}
+		}
+	}
+	// With the ismw type the formats apply, and no explanation row remains.
+	loc := workforce.Location{ID: "L1", OrgID: "o", Name: "Mumbai site", State: "Maharashtra", EstablishmentTypes: []string{"contractor_site", "ismw"}, AppropriateGovernment: "central"}
+	items := e.Resolve(lib, []workforce.Location{loc}, workforce.BundleRequest{PeriodFrom: "2025-10", PeriodTo: "2025-10", ActCodes: []string{"ismw"}})
+	n := 0
+	for _, a := range items {
+		if a.State == "applicable" {
+			n++
+		}
+		if strings.HasPrefix(a.FormatID, "not_applicable_type:") {
+			t.Errorf("explanation row with the ismw type present: %+v", a)
+		}
+	}
+	if n == 0 {
+		t.Fatal("ISMW formats did not apply to an ismw-typed location")
+	}
+}
+
+// S&E has no successor Code: a state with no S&E format in the library must not
+// be told to "tick the Code that replaced the Act"; a repealed Act still is.
+func TestNoSuccessorHintForActsWithoutSuccessor(t *testing.T) {
+	lib := realLib(t)
+	e := eng_(t)
+	have := map[string]bool{}
+	for _, f := range lib.All() {
+		if f.ActCode == "se" {
+			have[f.State] = true
+		}
+	}
+	state := ""
+	for _, f := range lib.All() {
+		if f.State != "Central" && !have[f.State] {
+			state = f.State
+			break
+		}
+	}
+	if state == "" {
+		t.Skip("every state has S&E formats")
+	}
+	loc := workforce.Location{ID: "L1", OrgID: "o", Name: state + " site", State: state, EstablishmentTypes: []string{"contractor_site", "commercial"}}
+	items := e.Resolve(lib, []workforce.Location{loc}, workforce.BundleRequest{PeriodFrom: "2026-10", PeriodTo: "2026-10", ActCodes: []string{"se"}})
+	if len(items) != 1 || items[0].State != "format_not_supplied" {
+		t.Fatalf("want one format_not_supplied row, got %+v", items)
+	}
+	r := items[0].Reason
+	if strings.Contains(r, "tick the Code that replaced") || strings.Contains(r, "leave the Acts empty") {
+		t.Errorf("successor hint for an Act without a successor: %q", r)
+	}
+	for _, want := range []string{"library holds no format of these Acts for " + state, "Not repealed by the Labour Codes", "Shops & Establishments"} {
+		if !strings.Contains(r, want) {
+			t.Errorf("reason missing %q: %q", want, r)
+		}
+	}
+	// A repealed Act with nothing applying keeps its hint, naming that Act only.
+	cl := workforce.Location{ID: "L2", OrgID: "o", Name: "Mumbai central", State: "Maharashtra", EstablishmentTypes: []string{"contractor_site"}, AppropriateGovernment: "central"}
+	for _, a := range e.Resolve(lib, []workforce.Location{cl}, workforce.BundleRequest{PeriodFrom: "2026-10", PeriodTo: "2026-10", ActCodes: []string{"pf"}, Inspection: "labour"}) {
+		if a.State == "format_not_supplied" && strings.Contains(a.FormatID, "none") && !strings.Contains(a.Reason, "tick the Code that replaced EPF & MP Act") {
+			t.Errorf("repealed Act lost its hint: %q", a.Reason)
+		}
+	}
+}

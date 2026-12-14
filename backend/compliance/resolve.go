@@ -233,6 +233,7 @@ var oldActName = map[string]string{
 	"mb": "Maternity Benefit Act", "esi": "ESI Act", "pf": "EPF & MP Act", "pg": "Payment of Gratuity Act", "ec": "Employees' Compensation Act", "iesoa": "Industrial Employment (Standing Orders) Act",
 	"eecnv": "Employment Exchanges (Compulsory Notification of Vacancies) Act", "eoc": "Ease of Compliance registers (EoC Rules 2017)", "common": "common wage register (old law)",
 	"apprentices": "Apprentices Act", "clpra": "Child and Adolescent Labour (P&R) Act",
+	"se": "Shops & Establishments Act (state)", "pt": "Professional Tax (state)", "lwf": "Labour Welfare Fund (state)",
 }
 
 func actDisplay(a string) string {
@@ -560,7 +561,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					if explicit {
 						a.State = "not_applicable"
 						if f.ActCode == "ismw" {
-							a.Reason = fmt.Sprintf("Inter-State Migrant Workmen formats need the establishment type ismw; location is %s. Add the ismw type to the location only if inter-State migrant workmen are engaged there", strings.Join(known, "/"))
+							a.Reason = ismwTypeReason(known)
 						} else if len(f.EstTypes) == 0 {
 							a.Reason = fmt.Sprintf("Format did not declare establishment types; %s was not applied because the Act does not match the location type (%s)", f.ActCode, strings.Join(known, "/"))
 						} else {
@@ -650,7 +651,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					})
 				}
 			}
-			items = append(items, e.nothingApplies(loc, per, regime, known, items, drop, entries, explicit)...)
+			items = append(items, e.nothingApplies(loc, per, regime, known, items, drop, entries, explicit, req.ActCodes)...)
 			out = append(out, items...)
 		}
 	}
@@ -661,7 +662,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 // request that silently loses every format (valid dates, appropriate
 // government, regime) would otherwise end in "no format is applicable" with an
 // empty list of reasons.
-func (e *Engine) nothingApplies(loc workforce.Location, per, regime string, known []string, items []workforce.Applicability, drop map[string]int, entries []workforce.FormatEntry, explicit bool) []workforce.Applicability {
+func (e *Engine) nothingApplies(loc workforce.Location, per, regime string, known []string, items []workforce.Applicability, drop map[string]int, entries []workforce.FormatEntry, explicit bool, acts []string) []workforce.Applicability {
 	if len(entries) == 0 || explicit {
 		return nil
 	}
@@ -686,12 +687,35 @@ func (e *Engine) nothingApplies(loc workforce.Location, per, regime string, know
 	if n := drop["code_basis"]; n > 0 {
 		why = append(why, fmt.Sprintf("%d Labour Code format(s) not used for the state's rules status", n))
 	}
+	inLib := false
+	for _, f := range entries {
+		if f.State == loc.State || f.State == "Central" {
+			inLib = true
+			break
+		}
+	}
+	if !inLib {
+		why = append(why, fmt.Sprintf("the library holds no format of these Acts for %s or for the Centre; the %s form must be added to the library", loc.State, loc.State))
+	}
 	reason := fmt.Sprintf("No format of the requested Acts applies to %s (%s, %s, appropriate government %s) for %s", loc.Name, loc.State, strings.Join(known, "/"), map[bool]string{true: "central", false: "state"}[strings.EqualFold(loc.AppropriateGovernment, "central")], per)
 	if len(why) > 0 {
 		reason += ": " + strings.Join(why, "; ")
 	}
 	if regime == RegimeLabourCode {
-		reason += ". For a month after the Labour Codes, tick the Code that replaced the Act or leave the Acts empty"
+		var repealed, continuing []string
+		for _, a := range acts {
+			if len(successorsOf(a)) > 0 {
+				repealed = append(repealed, actDisplay(a))
+			} else {
+				continuing = append(continuing, actDisplay(a))
+			}
+		}
+		if len(repealed) > 0 {
+			reason += ". For a month after the Labour Codes, tick the Code that replaced " + strings.Join(repealed, ", ") + " or leave the Acts empty"
+		}
+		if len(continuing) > 0 {
+			reason += ". Not repealed by the Labour Codes, so no Code replaces it and there is no Code to tick instead: " + strings.Join(continuing, ", ") + "; its forms are the state's own formats"
+		}
 	}
 	return []workforce.Applicability{{FormatID: "format_not_supplied:none:" + loc.State, LocationID: loc.ID, Period: per, State: "format_not_supplied", Reason: reason}}
 }
@@ -724,7 +748,11 @@ func typeMismatchRows(loc workforce.Location, per string, known []string, miss m
 		need := miss[act] // in the order the library tags them
 		have := strings.Join(known, "/")
 		var reason string
-		if act == "se" {
+		if act == "ismw" {
+			// scopeTypeMatch gates ISMW on the location type ismw alone; the
+			// contractor_site tag on the format is not what admits it.
+			reason = ismwTypeReason(known)
+		} else if act == "se" {
 			reason = fmt.Sprintf("Shops & Establishments formats apply to %s establishments; this location is typed %s; add 'commercial' to the location's establishment types if the site is an office or commercial premises", strings.Join(need, "/"), have)
 		} else {
 			reason = fmt.Sprintf("%s formats for %s apply to %s establishments; this location is typed %s; add the matching establishment type to the location only if it truly describes the site", actDisplay(act), loc.State, strings.Join(need, "/"), have)
@@ -732,4 +760,10 @@ func typeMismatchRows(loc workforce.Location, per string, known []string, miss m
 		out = append(out, workforce.Applicability{FormatID: "not_applicable_type:" + act + ":" + loc.State, LocationID: loc.ID, Period: per, State: "not_applicable", Reason: reason})
 	}
 	return out
+}
+
+// ismwTypeReason: Inter-State Migrant Workmen formats are admitted only by the
+// establishment type ismw (scopeTypeMatch), whatever other types the location has.
+func ismwTypeReason(known []string) string {
+	return fmt.Sprintf("Inter-State Migrant Workmen formats need the establishment type ismw; this location is typed %s. Add the ismw type to the location only if inter-State migrant workmen are engaged there", strings.Join(known, "/"))
 }

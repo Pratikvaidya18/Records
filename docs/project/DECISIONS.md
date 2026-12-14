@@ -236,3 +236,19 @@ site counts as commercial premises is the owner's decision). The engine now retu
 ticked Act when that Act has in-scope formats but none match the location's types; for S&E it says to add 'commercial' if the site is an
 office or commercial premises. S&E stays a continuing state Act (not repealed by the Codes), so it applies in Labour Code months once the
 type matches. Test: TestSEOnContractorSiteExplainsTheEstablishmentType.
+
+**CLRA-05 and the S&E successor hint (D-029 follow-up, 2026-12-14).**
+- ISMW formats are admitted only by the location type "ismw" (scopeTypeMatch), whatever other types they are tagged with. The not-applicable
+  reason now says so ("Inter-State Migrant Workmen formats need the establishment type ismw; this location is typed ..."), in both the
+  explicit-format and the Act-ticked paths, and no longer claims the formats "apply to contractor_site". Matching is unchanged.
+- The "tick the Code that replaced the Act" hint in the nothing-applies reason is now given only for Acts that have a successor Code. For
+  S&E (and other continuing Acts: pt, lwf, apprentices, clpra) the reason says the Act was not repealed by the Labour Codes, so no Code
+  replaces it, and, when the library holds no format of the Act for the state or the Centre, that the state's form must be added.
+- **Form XIX (accidents and dangerous occurrences) stays one per site.** OSH Central Rules r.75: "The registers of accident and dangerous
+  occurrences required by sub-clause (v) of clause (a) of section 33 of the Code shall be maintained in FORM-XIX"; the form (See rule 75)
+  has "Name of the Establishment" in its header and an employer signature column. OSH Code s.33(a): "An employer of an establishment shall
+  maintain register ... containing such particulars of workers as may be prescribed", and s.2(1)(u) defines the employer as a person who
+  employs workers "directly or through any person ... in his establishment". Unlike rules 74/76 (employee, wages, leave: per worker) the
+  accident register is an establishment event register, and the old CLRA Central formats in the library (XII-XXIII) contain no accident
+  register at all, so there is no per-contractor CLRA precedent either. No code change. **Unverified:** whether an inspector would expect a
+  contractor to keep its own accident register under the OSH Code (the rules text does not say so); owner / Audit Compliance to confirm.
