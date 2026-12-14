@@ -65,7 +65,10 @@ func TestEDG01ValidationFailsWhenWorkbookCannotBeBuilt(t *testing.T) {
 	if v.OK {
 		t.Fatalf("a layout whose workbook cannot be built passed validation: %+v", v.Issues)
 	}
-	if !hasIssue(v.Issues, "test_failed") && !hasIssue(v.Issues, "overflow") {
-		t.Fatalf("no issue names the failure: %+v", v.Issues)
+	if !hasIssue(v.Issues, "workbook_failed") {
+		t.Fatalf("no issue names the workbook failure: %+v", v.Issues)
+	}
+	if hasIssue(v.Issues, "overflow") {
+		t.Fatalf("a workbook failure is not an overflow: %+v", v.Issues)
 	}
 }
