@@ -45,6 +45,14 @@ func TestEDG01CanvasLayoutPreviewValidateAndSandboxWithWorkbook(t *testing.T) {
 	if !v.OK {
 		t.Fatalf("canvas layout not valid: %+v", v.Issues)
 	}
+	// the sandbox run prints the page and builds the workbook for real
+	r = author.do("POST", "/gov/sandbox/runs", map[string]any{"layout_ids": []string{l.ID}})
+	if r.Status != 201 {
+		t.Fatalf("sandbox run: %d %s", r.Status, r.Body)
+	}
+	if st := r.json(t)["status"]; st != "passed" {
+		t.Fatalf("sandbox status %v: %s", st, r.Body)
+	}
 }
 
 // Validation must not say "Ready" for a layout whose workbook cannot be built.
