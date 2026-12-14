@@ -175,3 +175,6 @@ why (form number differs from the draft, draft text not readable, no data bindin
 final Gazette (03-12-2026) because the 2021 draft text was not read. Ladakh OSH uses a new leave-with-wages sheet
 built from the Gazette Form-19 (S.O. 238 of 30-07-2026, rule 43(1)); the older Ladakh "Form 19" sheet, which has
 accident columns, is not used.
+
+## Ladakh Wages Form I and Mizoram OSH Form II (14 Dec 2026)
+Two Karma pack sheets of final, in-force sets are not offered as employer registers. The Ladakh Code on Wages sheet numbered Form I (10 columns, headings Column1 to Column7) is not a Ladakh form: rule 42(1) of the Code on Wages (Ladakh) Rules, 2026 (S.O. 231, Gazette SG-LD-E-04082026-1787) prescribes Form I as the Employee Register, Form IV as the wages register and Form IX as the muster roll. Mizoram OSH Form II is kept by the registering officer (Mizoram OSH&WC Rules, 2026, rule 4(7)-(8)), not the employer. Both stay in the library as reference copies (preferred = false) with the reason in their notes; see backend/library/gazette_corrections.go.

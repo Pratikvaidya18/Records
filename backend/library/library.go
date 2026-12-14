@@ -65,6 +65,9 @@ func Load() (*Catalogue, error) {
 	if err := c.applyStateDrafts(stateDraftsJSON); err != nil {
 		return nil, err
 	}
+	if err := c.applyGazetteCorrections(); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 
