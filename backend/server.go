@@ -65,7 +65,9 @@ func withHSTS(next http.Handler) http.Handler {
 }
 
 // spaCSP is the policy of the application shell. The Razorpay checkout script
-// and frame are allowed only when online payment is configured.
+// and frame are allowed only when online payment is configured. img-src allows
+// blob: for the Register Editor preview image (a blob: URL of the rendered PNG);
+// no other directive allows it.
 func spaCSP(razorpay bool) string {
 	script, frame, connect := "'self'", "'self'", "'self'"
 	if razorpay {
@@ -73,7 +75,7 @@ func spaCSP(razorpay bool) string {
 		frame += " https://checkout.razorpay.com https://api.razorpay.com"
 		connect += " https://checkout.razorpay.com https://api.razorpay.com https://lumberjack.razorpay.com"
 	}
-	return "default-src 'self'; script-src " + script + "; connect-src " + connect + "; img-src 'self' data: https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src " + frame + "; object-src 'self'; base-uri 'none'; form-action 'self'"
+	return "default-src 'self'; script-src " + script + "; connect-src " + connect + "; img-src 'self' data: blob: https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src " + frame + "; object-src 'self'; base-uri 'none'; form-action 'self'"
 }
 
 func spaHandler(dir string) http.Handler {
