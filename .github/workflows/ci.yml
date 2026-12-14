@@ -49,9 +49,11 @@ jobs:
       - name: Python XLSX dependency (openpyxl, pinned as in deploy/Dockerfile)
         # The renderers run python3 -I, which ignores user site and PYTHONPATH,
         # so openpyxl must be in the system site-packages.
-        # lxml is installed too: openpyxl serialises XML differently with and
-        # without it, and the committed golden XLSX digests were taken with lxml.
-        run: sudo python3 -m pip install --break-system-packages --no-cache-dir openpyxl==3.1.5 lxml==6.2.1
+        # lxml and Pillow are installed too: openpyxl serialises XML differently
+        # without lxml, and it silently drops embedded images (the logo on the
+        # CLRA forms) without Pillow. The committed golden XLSX digests were
+        # taken with both present.
+        run: sudo python3 -m pip install --break-system-packages --no-cache-dir openpyxl==3.1.5 lxml==6.2.1 pillow==13.0.0
       - name: Build
         run: go build ./...
       - name: Vet
@@ -125,9 +127,11 @@ jobs:
       - name: Python XLSX dependency (openpyxl, pinned as in deploy/Dockerfile)
         # The renderers run python3 -I, which ignores user site and PYTHONPATH,
         # so openpyxl must be in the system site-packages.
-        # lxml is installed too: openpyxl serialises XML differently with and
-        # without it, and the committed golden XLSX digests were taken with lxml.
-        run: sudo python3 -m pip install --break-system-packages --no-cache-dir openpyxl==3.1.5 lxml==6.2.1
+        # lxml and Pillow are installed too: openpyxl serialises XML differently
+        # without lxml, and it silently drops embedded images (the logo on the
+        # CLRA forms) without Pillow. The committed golden XLSX digests were
+        # taken with both present.
+        run: sudo python3 -m pip install --break-system-packages --no-cache-dir openpyxl==3.1.5 lxml==6.2.1 pillow==13.0.0
       - name: Build
         run: go build ./...
       - name: Vet
