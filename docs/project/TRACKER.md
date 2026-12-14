@@ -1,10 +1,34 @@
 # Delivery tracker
 
 Single source of truth for what is done, in progress and left. Updated at every pushed snapshot.
-Last update: 19 October 2026, 19:50 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
+Last full update: 19 October 2026, 19:50 UTC. Section 0 was added on 14 December 2026. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
 
 Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a workstream is on it now.
 **Next** = queued. **Owner** = needs a decision or action from Pratik / Karma.
+
+## 0. Status as of 14 December 2026
+
+Sections 1 to 5 below are the tracker as of 19 October 2026 and have not been updated since. This section is
+current. `main` is at `9435345`, and staging has run it since 10:34 IST on 14 December 2026.
+
+| Item | Status | Commits and evidence |
+|---|---|---|
+| Layer 2 modular monolith, Phase 1 (split large files, extract `internal/identity` and `internal/dpdp`) | Done, on `main` | `14d2c6b`, merged through `faee0f0`, `f0cb905`, `e2be3a0`, `48bcf7a`. [layer2-modular-plan.md](../architecture/layer2-modular-plan.md) |
+| Staging findings P-01, E-01, H-01 | Done, on `main`, retested on staging | `f0cb905` |
+| Tamil Nadu Form II, XVIII-E, XVIII-F as fixed-row hand-entry copies (25, 13, 13) | Done, on `main`, retested on staging | `48bcf7a`, `4559c14` |
+| Help sign-in error for signed-out visitors | Done, on `main`, retested on staging | `48bcf7a` |
+| Phase 2 step 1: shared limiter store, durable last-seen, six indexes | Done, on `main` | `08fc48c`, `594e94f`, `3396521` |
+| Sign-in speed (staging median 8.92 s to 2.41 s) | Done, on `main`, deployed 14 Dec 10:34 IST, retest passed | `1b422b3`, `9435345`. Evidence: `verify-9435345` (see [VALIDATION_AND_ACCEPTANCE.md](../handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026)) |
+| Phase 2 step 2 (d): object storage for generated files | In progress, branch `feat-phase2-objects-20261214` (head `d38b2e2` when written), not merged | Needs three clean rounds on the rebased commit and the owner's go. Off unless configured |
+| Phase 2 step 2 (e): split the platform document | In progress, branch `feat-phase2-docsplit-20261214` (head `11b1fa0` when written), not merged | Sessions, users, feedback, weekly-off policy, access grants, admin audit and alerts move to tables. Datasets, bundles and returns, governance, review, scope and MySpace stay in the document. Stop-then-start deploys; rollback signs everyone out and needs `docsplit_rollback_users.sql` |
+| Documentation pass for the items above | This branch (`docs-dec14-20261214`) | Lands after the document split |
+
+**Still open after Phase 2 step 2.** Move datasets, bundles and returns, and the remaining sections out of the
+document; shared job claiming for the in-memory bundle and notice-pack queues; streaming downloads and presigned
+reads after the approval gate; any extraction of a heavy service such as a PDF render worker. The plan is in
+[phase2-next.md](../architecture/phase2-next.md).
+
+**Needs the owner.** An explicit go to merge each branch to `main`, and approval of each staging deploy.
 
 ## 1. Phase 2 — every specified screen built
 

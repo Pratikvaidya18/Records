@@ -136,3 +136,60 @@ anonymised aggregate results go to the repository (file counts, parse and mappin
 pass/fail per step); macros and embedded content are never executed; working copies and the instance's data
 directory are deleted when the run ends. Reference material in the transfers (notifications, matrices, calendars,
 holiday lists, register formats) remains usable as owner-supplied, unverified sources as before.
+
+## D-020 Modular monolith first, then scale readiness, then only heavy services (2026-12-12)
+Records stays one Go program. The order is: (1) a modular monolith, with boundaries the compiler checks and no
+behaviour change; (2) Phase 2, scale readiness, so more than one API server can run safely; (3) extract only
+heavy services, for example a PDF render worker. No microservices. Phase 1 (commit `14d2c6b`, 12 Dec 2026) split
+the large files and extracted `internal/identity` and `internal/dpdp`; the plan and the gaps are in
+[layer2-modular-plan.md](../architecture/layer2-modular-plan.md). The date is that of the plan commit. The conversation in which the owner agreed the order was not re-read for this entry.
+
+## D-021 Tamil Nadu Form II, XVIII-E and XVIII-F are fixed-row hand-entry copies (2026-12-14)
+The Gazette copy of these forms gives no usable headings, so Records prints a one-page reference copy of the form's
+grid with empty ruled rows and a hand-entry note, and does not guess headings or fill it from data. The row count is
+fixed per form: Form II 25 (A4 portrait), XVIII-E 13 and XVIII-F 13 (A4 landscape), in
+`backend/statutory/hand_entry_rows.go` (`48bcf7a` added the rows; `4559c14` fixed the counts). The first version filled
+whatever room was left on the page, so the landscape forms showed 14 rows instead of 13. Evidence:
+[VALIDATION_AND_ACCEPTANCE.md](../handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
+
+## D-022 A signed-out visitor to Help does not call /me (2026-12-14)
+The 401 from `GET /api/v2/me` on `/records/help` was the session probe of a visitor who was not signed in, which the
+browser logs as a console error. The server now sets a readable cookie `records_signed_in` (1 or 0, no secret) and
+the web app skips the probe only when it is 0. `/me` still answers 401 to API clients (`48bcf7a`).
+
+## D-023 Limiter state lives in Postgres, in one global UNLOGGED table (2026-12-14)
+Sign-in window, lockout and shared-link limits were per process, so with N servers an attacker had N times the
+budget and a restart cleared it. They now use `identity.LimiterStore` backed by `records.rate_limit`, which is global
+(keyed before any tenant is known, so no tenant column and no row-level security), stores SHA-256 digests of the
+keys and is UNLOGGED (a crash only resets counters). An in-memory store is used without a database (`08fc48c`).
+
+## D-024 Sign-in speed: write only the sections that changed (2026-12-14)
+A staging sign-in took a median 8.92 s because every save re-projected every tenant and a sign-in saved three
+times. `projection_sig.go` fingerprints each tenant's core rows and issued-output rows per process and skips an
+unchanged section; fingerprints change only after the commit and are cleared on a revision conflict (`9435345`).
+Staging median is now 2.41 s. The document split (D-026) is planned to remove the sign-in saves altogether.
+
+## D-025 Object storage without an SDK, off unless configured (2026-12-14, branch not merged)
+Branch `feat-phase2-objects-20261214` signs S3 requests with about 100 lines of standard-library SigV4 (checked
+against the AWS documented example and a real MinIO), so `go.mod` gains no dependency. With `RECORDS_OBJECT_STORE`
+unset nothing changes. Keys are `tenant/<org>/...`, writes are dual (object store then disk) until the disk
+fallback is turned off, and downloads stay proxied through the API so the approval gate still applies. Notice-pack
+state moves to `records.notice_state` with a row lock. Status: in progress, not merged.
+
+## D-026 Document split uses a row lock and stop-then-start deploys (2026-12-14, branch not merged)
+Branch `feat-phase2-docsplit-20261214` serialises writers with `SELECT ... FOR UPDATE` on the document row instead of
+relying on optimistic retries, which ran out under load in a test. Sessions, users and several side stores move
+to their own tables. Deploys must stop the old server before starting the new one, because an old server's
+projection deletes the new one's session rows, and a rollback signs everyone out unless the users rollback script
+is run first (`backend/storage/docsplit_rollback_users.sql`). Status: in progress, not merged.
+
+## D-027 Process: three consecutive clean rounds, owner's go, fast-forward merges, manual staging deploys (2026-12-11)
+Before a merge to `main`: three consecutive clean check rounds (previously ten), each on the exact commit; any
+failure is fixed (the code, or a test that expects the wrong behaviour) and the count restarts. A merge needs the
+owner's explicit go and is fast-forward only; `main` is never force-pushed. After the merge, staging is deployed by
+hand with a rollback tag and the feature is tested there as a user would use it. See
+[CONTRIBUTING.md](../../CONTRIBUTING.md) and the [runbook](RUNBOOK.md#staging-deploy-health-and-rollback).
+
+## D-028 /records/api/* returning HTML is expected (2026-12-14)
+The web app calls `/api/v2` at the site root, and health checks use `/api/health`. A request to `/records/api/...` is
+served the web app's HTML page. This is not a fault and is not to be "fixed".
