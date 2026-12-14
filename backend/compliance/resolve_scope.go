@@ -82,7 +82,7 @@ func scopeCentralBasis(loc workforce.Location, act string, b codeBasis) codeBasi
 	if !scopeCentralSphere(loc, act) {
 		return b
 	}
-	return codeBasis{false, "Appropriate government is central: Central Code rules apply"}
+	return codeBasis{detail: "Appropriate government is central: Central Code rules apply"}
 }
 
 // scopeTypeMatch decides whether format f fits a location with the known

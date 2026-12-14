@@ -193,3 +193,18 @@ hand with a rollback tag and the feature is tested there as a user would use it.
 ## D-028 /records/api/* returning HTML is expected (2026-12-14)
 The web app calls `/api/v2` at the site root, and health checks use `/api/health`. A request to `/records/api/...` is
 served the web app's HTML page. This is not a fault and is not to be "fixed".
+
+## D-029 State draft Labour Code rules are followed before the final rules (2026-12-14, branch `feat-draft-state-lc-formats-20261214`)
+Owner instruction, 14 December 2026: registers follow each state's Labour Code rules even when those rules are
+only drafts, instead of falling back to the Central form. This narrows D-015. A state sheet listed for use in
+`backend/library/state_drafts.v1.json` (checked one by one against the draft's prescribed form; each entry carries the
+draft notification number, date, Gazette, publication date and source URL) replaces the Central sheet of the
+same register (employee register, attendance/muster roll, wages, wage slip, women employees, leave with wages,
+accidents, standing orders) within the same Code, from the first wage period starting on or after the draft's
+publication. Central sheets with no state counterpart stay, with the fallback reason. Rules that are final but not
+yet in force (Maharashtra Wages before 05-11-2026 and SS before 01-12-2026, Mizoram SS, Ladakh OSH) are treated the
+same way and print "As per state rules not yet in force". A sheet whose number or content differs from the draft,
+or that cannot print from Records data, is not used. Central-sphere locations keep the Central rules. The row
+reason starts "As per draft rules" and the API format entry carries `state_draft`; when the final rules come into
+force, recording `code_rules.final` switches the state to the final path (D-015) with no change to the sheets.
+Status: on the branch, not merged.

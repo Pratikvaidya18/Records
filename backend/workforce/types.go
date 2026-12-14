@@ -475,9 +475,36 @@ type FormatEntry struct {
 	// hand, instead of being refused as a layout without data bindings.
 	HandEntry bool `json:"hand_entry,omitempty"`
 
+	// StateDraft is set on a state Labour Code sheet that Records uses in
+	// place of the Central fallback while the state's rules are a draft, or
+	// are final but not yet in force (library/state_drafts.v1.json, owner
+	// instruction of 14 Dec 2026). The resolver says "as per draft rules" on
+	// the row. StateDraftSkip carries the reason a state sheet of such a
+	// state and Code is not used (its form number or columns do not match
+	// the draft).
+	StateDraft     *StateDraftRef `json:"state_draft,omitempty"`
+	StateDraftSkip string         `json:"state_draft_skip,omitempty"`
+
 	// Canvas is the Register Editor's optional free-form positioning
 	// (canvas.go); nil keeps the automatic layout.
 	Canvas *Canvas `json:"canvas,omitempty"`
+}
+
+// StateDraftRef identifies the state rules a sheet follows before they are
+// in force: the draft notification, where it was read, and how the sheet was
+// checked against it.
+type StateDraftRef struct {
+	Status       string `json:"status"` // draft | final_pending (final rules published, in-force date not reached or not recorded)
+	Rules        string `json:"rules"`
+	Notification string `json:"notification"`      // draft notification number
+	Date         string `json:"date,omitempty"`    // draft notification date, YYYY-MM-DD ("" when the copy shows none)
+	Gazette      string `json:"gazette,omitempty"` // Gazette issue that published the draft
+	Published    string `json:"published"`         // YYYY-MM-DD; used for wage periods that start on or after it
+	SourceURL    string `json:"source_url"`        // where the draft (or the final Gazette form) was read
+	SourceKind   string `json:"source_kind"`       // official | gazette_mirror | third_party_copy
+	Final        string `json:"final,omitempty"`   // final notification, for final_pending
+	Note         string `json:"note,omitempty"`
+	Check        string `json:"check,omitempty"` // how this sheet was checked against the draft
 }
 
 type FormatSource struct {

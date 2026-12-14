@@ -9,8 +9,11 @@ import (
 
 // State final rules read in the Gazette (docs/project/catalogue/STATE_RULES_STATUS.md):
 // Gujarat all four Codes from 21-11-2025, Maharashtra Wages 05-11-2026 and
-// IR/SS 01-12-2026, Delhi Wages 03-12-2026. A state sheet replaces the Central
-// set only when it is the final form; draft or incomplete sheets stay unused.
+// IR/SS 01-12-2026, Delhi Wages 03-12-2026. Before the in-force date a state
+// sheet checked against the rules prints "as per state rules not yet in force"
+// in place of the Central sheet of the same register (owner instruction,
+// 14 Dec 2026); the Delhi sheets wait for the final Gazette (03-12-2026)
+// because the 2021 draft text was not read.
 func TestOfficialStateRulesFinal(t *testing.T) {
 	const (
 		cXXII  = "karma-lc-central-code-ss-xxii-register-of-women-employees"
@@ -57,7 +60,7 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 
 	mh := workforce.Location{ID: "L-MH", Name: "Pune plant (synthetic)", State: "Maharashtra", EstablishmentTypes: []string{"factory"}}
 	m, _ = resolveOne(t, mh, "2026-11")
-	if !applicable(m, cXXII) || applicable(m, mhXX) {
+	if applicable(m, cXXII) || !applicable(m, mhXX) || !strings.HasPrefix(m[mhXX].Reason, StatePendingBasis+": ") {
 		t.Errorf("MH Nov 2026 is before the SS rules (01-12-2026): XXII %+v XX %+v", m[cXXII], m[mhXX])
 	}
 	m, _ = resolveOne(t, mh, "2026-12")

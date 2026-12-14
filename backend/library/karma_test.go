@@ -41,8 +41,12 @@ func TestKarmaMergedWithOwnerCatalogue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Len() != own.Len()+k.Len() {
-		t.Fatalf("merged %d, want %d + %d", c.Len(), own.Len(), k.Len())
+	sd, err := parseStateDrafts(stateDraftsJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Len() != own.Len()+k.Len()+len(sd.Formats) {
+		t.Fatalf("merged %d, want %d + %d + %d (state drafts)", c.Len(), own.Len(), k.Len(), len(sd.Formats))
 	}
 	for _, e := range own.All() {
 		if got, ok := c.Get(e.ID); !ok || got.Source.Origin != "owner_supplied" {
@@ -360,6 +364,22 @@ func TestKarmaKeyBindings(t *testing.T) {
 // layout of the Central pack sheet with the same items
 // (tools/catalogue/state_wage_sets.py). It is not one of the pack's sheets.
 func stateClone(e workforce.FormatEntry) bool {
-	return e.State != "Central" && strings.Contains(e.Source.Path, "/Central/") &&
-		len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], "State final rules, verified against the Gazette text: ")
+	if len(e.Notes) == 0 || !strings.HasPrefix(e.Notes[0], "State final rules, verified against the Gazette text: ") {
+		return false
+	}
+	if e.State != "Central" && strings.Contains(e.Source.Path, "/Central/") {
+		return true
+	}
+	// Built from the Gazette text over a state's own pack sheet
+	// (state_drafts.v1.json formats).
+	sd, err := parseStateDrafts(stateDraftsJSON)
+	if err != nil {
+		return false
+	}
+	for _, f := range sd.Formats {
+		if f.ID == e.ID {
+			return true
+		}
+	}
+	return false
 }

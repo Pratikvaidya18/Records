@@ -42,13 +42,16 @@ var stateFormIDs = map[string][]string{
 const supersededDraft = "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc"
 
 // TestStateDraftSheetsOnRequest: in Dec 2026 the five Maharashtra sheets from
-// final rules in force apply by default; the 13 state DRAFT sheets stay
-// not_applicable (decision D-015) unless the request names them and sets
+// final rules in force apply by default. Of the 13 state DRAFT sheets, the
+// five checked against the state's draft rules (library/state_drafts.v1.json:
+// Karnataka OSH XIV accidents, XXX-A, SS XXVI; Tamil Nadu IR II, VI) print
+// "as per draft rules" by default (owner instruction, 14 Dec 2026); the rest
+// stay not_applicable unless the request names them and sets
 // include_state_drafts, when they are printed as reference copies that say
-// they are not in force. The Central format is never dropped for them.
+// they are not in force.
 func TestStateDraftSheetsOnRequest(t *testing.T) {
 	lib := realLib(t)
-	total, finals, drafts := 0, 0, 0
+	total, finals, drafts, used := 0, 0, 0, 0
 	for state, ids := range stateFormIDs {
 		loc := workforce.Location{ID: "L-" + state, Name: state + " site (synthetic)", State: state, EstablishmentTypes: []string{"shop", "commercial", "factory"}}
 		for _, opt := range []bool{false, true} {
@@ -74,9 +77,17 @@ func TestStateDraftSheetsOnRequest(t *testing.T) {
 					}
 					continue
 				}
+				checked := !final && draftCandidate(e)
 				switch {
 				case final && a.State != "applicable":
 					t.Errorf("%s final sheet: %s %s", id, a.State, a.Reason)
+				case checked:
+					if a.State != "applicable" || !strings.HasPrefix(a.Reason, StateDraftBasis+": ") {
+						t.Errorf("%s checked draft sheet (opt %v): %s %s", id, opt, a.State, a.Reason)
+					}
+					if opt {
+						used++
+					}
 				case !final && !opt && a.State != "not_applicable":
 					t.Errorf("%s draft without opt-in: %s %s", id, a.State, a.Reason)
 				case !final && opt && (a.State != "applicable" || !strings.HasPrefix(a.Reason, StateDraftReference) || !strings.Contains(a.Reason, "not in force")):
@@ -93,8 +104,8 @@ func TestStateDraftSheetsOnRequest(t *testing.T) {
 			}
 		}
 	}
-	if total != 18 || finals != 5 || drafts != 13 {
-		t.Fatalf("forms %d (final %d, draft %d), want 18 (5, 13)", total, finals, drafts)
+	if total != 18 || finals != 5 || drafts != 13 || used != 5 {
+		t.Fatalf("forms %d (final %d, draft %d, used as per draft rules %d), want 18 (5, 13, 5)", total, finals, drafts, used)
 	}
 	// Default (no format list): Central wage register still applies in Karnataka.
 	m, _ := resolveOne(t, locKAShop, "2026-12")
