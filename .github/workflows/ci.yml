@@ -15,11 +15,11 @@ name: CI
 #   - gofmt check (backend), full Go tests against a Postgres 16 service,
 #     frontend build + vitest, secret scan and a markdown link check.
 #   - Every action is pinned to a full commit SHA.
-#   - Making these jobs required checks on main is an owner setting
-#     (branch protection); this file does not change repository settings.
+#   - The five job names are required status checks in the ruleset on main
+#     (docs/project/CI_GATE.md); this file does not change repository settings.
 on:
   push:
-    branches: [main]
+    branches: ['**']  # every branch, so a tested SHA has green checks before it is fast-forwarded to main
   pull_request:
   workflow_dispatch:
 

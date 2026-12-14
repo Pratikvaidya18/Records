@@ -1,12 +1,12 @@
 # CI gate
 
 Status: prepared on branch `ci-gate-rotation-prep-20261214` (14 Dec 2026).
-The workflow change is in the repository, but **branch protection is not
-changed**. Turning the gate on is a repository-owner setting (see below).
+The workflow is in the repository. The ruleset on `main` is described below
+but is not applied (GitHub plan), and Actions cannot run (billing).
 
 ## What runs
 
-`.github/workflows/ci.yml` runs on every pull request, every push to `main`,
+`.github/workflows/ci.yml` runs on every pull request, every push to any branch,
 and manually (`workflow_dispatch`). It mirrors the local check-round scripts
 (build, vet, gofmt, full Go tests against Postgres, frontend build, vitest,
 secret scan, markdown link check):
@@ -34,29 +34,56 @@ Changes in this preparation:
 
 The workflow was checked with actionlint 1.7.12 (no findings).
 
-## Settings the owner must turn on (not done by this change)
+## Branch ruleset on `main` (NOT applied: blocked by the GitHub plan)
 
-In GitHub: repository **Settings → Branches → Add branch ruleset** (or
-**Add rule**) for `main`:
+The owner approved ("Go", 14 Dec 2026) a ruleset on `main`. It could not be
+created: the repository is **private on the GitHub Free plan**, and the
+rulesets and branch-protection APIs both answer HTTP 403 ("Upgrade to GitHub
+Pro or make this repository public to enable this feature"). Nothing was
+changed on GitHub.
 
-1. Target: branch `main` (include default branch). Enforcement: Active.
-2. **Require a pull request before merging**: on. Required approvals can stay
-   0 if the owner merges their own PRs; otherwise 1.
-3. **Require status checks to pass**: on, and **Require branches to be up to
-   date before merging**: on. Required checks (exact names):
+To apply it, the owner must either upgrade the account to GitHub Pro (or move
+the repository to a plan that supports rulesets), or make the repository
+public. Then create the ruleset below (Settings → Rules → Rulesets → New
+branch ruleset).
+
+Why no pull-request requirement: the owner's flow is fast-forward-only pushes
+of SHAs that already passed 3 local check rounds (CONTRIBUTING.md). GitHub's
+"rebase and merge" would rewrite those SHAs, so a PR requirement would break
+the "merge exactly the tested SHA" rule.
+
+How a change should reach `main` once the ruleset exists: push the branch (CI
+runs on every branch push and on every pull request), wait for the five checks
+to be green on that SHA, then fast-forward `main` to the same SHA. GitHub
+rejects a push to `main` whose SHA does not already have the required checks
+passing.
+
+Settings:
+
+1. Target: the default branch (`main`). Enforcement: **Active**. No bypass actors.
+2. **Require status checks to pass**, with **Require branches to be up to
+   date before merging** (strict) on. Required checks (exact names):
    - `core-gate`
    - `backend`
    - `frontend`
    - `security`
    - `markdown-links`
-4. **Require linear history**: on.
-5. **Block force pushes** (do not allow force pushes): on.
-6. **Restrict deletions** (do not allow deletions): on.
-7. Recommended: do not allow bypassing the rules, so the gate applies to
-   administrators too.
+3. **Require linear history**: on.
+4. **Block force pushes** (`non_fast_forward`): on.
+5. **Restrict deletions**: on.
+6. **Require a pull request**: off (see above).
 
-The checks appear in the list only after the workflow has run once on a pull
-request or on `main`.
+## GitHub Actions is not running (billing)
+
+Every CI run on `main` since at least 12 Dec has failed in about 2 seconds
+with zero steps and this annotation: "The job was not started because recent
+account payments have failed or your spending limit needs to be increased.
+Please check the 'Billing & plans' section in your settings." The workflow
+itself has not been exercised on GitHub (it is checked locally with
+actionlint and by the local check rounds). The owner must fix billing (payment
+method or Actions spending limit) before any job can run, and before the five
+check names can exist. Do not make the checks required until a run has
+passed, or no push to `main` would be accepted.
 
 Merges to `main` still follow the project rules: fast-forward only, 3
 consecutive clean local check rounds, and the owner's explicit go.
