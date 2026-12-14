@@ -93,3 +93,101 @@ RECORDS_E2E_BASE_URL=http://127.0.0.1:5197 RECORDS_E2E_CHROMIUM=$CHROME RECORDS_
 - Use a fresh API per run: failed sign-ins in the lockout scenario count towards the per-IP limit (20 per hour).
 - `matrix.spec.js` (1,241 data-driven tests) needs only the API and takes about 1.5 minutes.
 - Three tests are `test.fail` records of open gaps (SC-083b PG-17, SC-176 PG-19, SC-204 PG-20); they pass while the gap exists and flag when it is fixed.
+
+## Staging deploy, health and rollback
+
+The sections above are for a private development run. This section is for the staging site
+(https://staging.karmamgmt.in/records). It uses synthetic data only.
+
+**Rules.**
+- Staging is deployed by hand. Nothing deploys automatically from a push or a merge.
+- Merge to `main` first (fast-forward only, after three consecutive clean check rounds and the owner's explicit
+  go, see [CONTRIBUTING.md](../../CONTRIBUTING.md)). Then deploy `main` to staging, and then test the feature on
+  staging as a user would. Report what you find.
+- The owner approves each deploy before it runs.
+- Never put a password, token or database connection string in a command line that is logged, in a document or
+  in a ticket. The staging compose override and its secret mounts are kept on the server, not in git
+  (see the header of `deploy/compose.staging.yaml`).
+
+**Before the deploy.**
+1. Note the commit that is running (the server checkout) and the running image id and start time.
+2. Tag the running image as a rollback point named after the commit it holds:
+   `records-demo:pre-main-<short sha>-<YYYYMMDD>`. If a tag already exists for that commit and date, do not reuse it.
+3. Check free disk space. Staging was at 86 to 88 % used on 14 December 2026 (12 to 14 GB free).
+4. Before any step of the document split (see below), take the backup listed there.
+
+**Deploy.** Build the image `records-demo:local` from the commit being deployed and recreate the `records` service
+with `deploy/compose.yaml` and the server's staging override. The container is `records-staging-records-1`. The exact commands
+are the operator's. They are not scripted in this repository.
+
+**After the deploy, check all of these.**
+- The container start time is new and it has 0 restarts.
+- `GET /api/health` answers 200 with `"status":"ok"`, `"store":"postgres"` and `"mode":"synthetic-development"`.
+- The server checkout is the commit you meant to deploy.
+- Then run the user-level checks: sign in, open Help signed in and signed out, produce a Maharashtra, Karnataka
+  and Tamil Nadu register bundle, check the download approval gate, and count the Tamil Nadu hand-entry rows.
+
+**Rollback.** Point `records-demo:local` at the rollback tag's image and recreate the container. Check health as
+above. Once the document split has been deployed, a rollback also needs the extra steps below.
+
+**Rollback tags, 14 December 2026.** A tag is named after the commit whose build it holds. Tag names and image ids
+are copied from the deploy records of that day. They were not re-read from the server when this page was written.
+
+| Tag | Image |
+|---|---|
+| `records-demo:pre-main-48bcf7a-20261214` | `c1e6ee2f473f` |
+| `records-demo:pre-main-e2be3a0-20261214` | `0b0c43074720` |
+| `records-demo:pre-main-3396521-20261214` | `80889aeaf070` |
+| `records-demo:pre-main-4559c14-20261214` | `1489dc607270` (the build that ran until `9435345` was deployed at 10:34 IST) |
+
+**Two URLs that look like faults and are not.** `/records/api/*` returns the web app's HTML page, because the
+web app calls `/api/v2` at the site root. Health checks use `/api/health`.
+
+### Coming with the object-storage branch (not on main)
+
+Branch `feat-phase2-objects-20261214`. These settings do nothing on main. Names only, with no values. If
+`RECORDS_OBJECT_STORE` is unset the program behaves exactly as before.
+
+| Variable | Meaning |
+|---|---|
+| `RECORDS_OBJECT_STORE` | Unset, `fs` or `s3` |
+| `RECORDS_OBJECT_STORE_DIR` | Directory for the `fs` store |
+| `RECORDS_S3_ENDPOINT`, `RECORDS_S3_BUCKET`, `RECORDS_S3_REGION` | S3-compatible target (`auto` for Cloudflare R2) |
+| `RECORDS_S3_ACCESS_KEY_ID_FILE` or `RECORDS_S3_ACCESS_KEY_ID`; `RECORDS_S3_SECRET_ACCESS_KEY_FILE` or `RECORDS_S3_SECRET_ACCESS_KEY` | Credentials. Prefer the `_FILE` form so the secret is a mounted file |
+| `RECORDS_S3_PATH_STYLE`, `RECORDS_S3_SSE`, `RECORDS_S3_PREFIX` | Addressing style, server-side encryption and key prefix |
+| `RECORDS_OBJECT_DUAL_WRITE` | On by default. `off` stops writing to disk |
+| `RECORDS_OBJECT_DISK_FALLBACK` | On by default. Set `off` only after a clean backfill |
+| `RECORDS_OBJECT_BACKFILL` | `on` copies existing files into the store at start-up and writes a report |
+
+Rollout order, and rollback (unset `RECORDS_OBJECT_STORE` and restart), are in the branch's
+`docs/architecture/phase2-next.md` and will be in [phase2-next.md](../architecture/phase2-next.md) once merged.
+
+### Coming with the document-split branch (not on main)
+
+Branch `feat-phase2-docsplit-20261214`. When it is deployed:
+
+- **Stop, then start.** Stop the running server completely, then start the new one. Never run an old and a new
+  server at the same time: the old one's projection deletes the new one's session rows.
+- **Back up first:** `pg_dump` of `records.platform_document`, `records.user_session`, `records.app_user` and
+  `records.membership`, plus a copy of `DataDir` (`platform.json` and the side-store JSON files).
+- **Rolling back signs everyone out.** An older build rewrites `user_session` from a document that has no
+  sessions. No data is lost, but tell users first.
+- **Roll back users with the script.** An older build reads users only from the document. With every server
+  stopped, run `backend/storage/docsplit_rollback_users.sql` once, then start the older build. The script
+  locks the document row and puts every table-held user back into the document. It is idempotent and is never
+  applied automatically.
+
+## Check rounds before a merge
+
+A round is one full pass of these steps on the exact commit that would be merged:
+
+1. `go build ./...`, `go vet ./...` and `gofmt -l` (empty) in `backend/`.
+2. The full Go tests, `go test -count=1 -timeout 40m ./...`, against a fresh local Postgres database
+   (`RECORDS_TEST_DATABASE_URL`). Drop the database afterwards.
+3. `npm run build` and `npx vitest run` in `frontend/`.
+4. The secret scan over the lines the branch adds.
+5. The push-lock check: `git remote -v` shows `origin` with the push URL `no-push-disabled`.
+6. For a docs change, a link check of the changed Markdown files.
+
+Three consecutive clean rounds are needed. If a round fails, fix the cause and restart the count. After a push,
+restore the disabled push URL: `git remote set-url --push origin no-push-disabled`.
