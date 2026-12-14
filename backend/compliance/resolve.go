@@ -579,6 +579,8 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						case why != "":
 						case f.StateDraft != nil && !printableFromData(f):
 							why = "no column reads employee or wage data, so it cannot print from Records data yet"
+						case f.Preferred != nil && !*f.Preferred:
+							why = "not the preferred copy of this form in the library"
 						case f.StateDraft != nil:
 							why = "not preferred in the library"
 						default:
