@@ -10,6 +10,13 @@ name: CI
 #     any failure there fails the PR.
 #   - security: govulncheck (pinned v1.11.0; blocking) and a
 #     secret-pattern scan of every tracked file (blocking).
+#
+# CI gate (14 Dec 2026, prepared; see docs/project/CI_GATE.md):
+#   - gofmt check (backend), full Go tests against a Postgres 16 service,
+#     frontend build + vitest, secret scan and a markdown link check.
+#   - Every action is pinned to a full commit SHA.
+#   - Making these jobs required checks on main is an owner setting
+#     (branch protection); this file does not change repository settings.
 on:
   push:
     branches: [main]
@@ -31,8 +38,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.5.0
         with:
           # Latest patched Go 1.27 (stdlib advisories are fixed in patch releases);
           # backend/go.mod declares the minimum language version (go 1.26.0).
@@ -43,6 +50,14 @@ jobs:
         run: go build ./...
       - name: Vet
         run: go vet ./...
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted (run: cd backend && gofmt -w .):"
+            echo "$unformatted"
+            exit 1
+          fi
       - name: Core tests (no quarantine)
         run: go test -timeout 20m -count=1 ./platform ./notices/... ./compliance/... ./library/... ./privacy/... ./editor/... ./workforce/...
 
@@ -50,10 +65,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Secret-pattern scan (private keys, DSNs with passwords, tokens)
         run: python3 .github/ci/secret_scan.py
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.5.0
         with:
           # Latest patched Go 1.27 (stdlib advisories are fixed in patch releases);
           # backend/go.mod declares the minimum language version (go 1.26.0).
@@ -63,7 +78,7 @@ jobs:
       - name: govulncheck (pinned, blocking)
         working-directory: backend
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: npm audit (high and above, best effort)
@@ -76,7 +91,7 @@ jobs:
     timeout-minutes: 60
     services:
       postgres:
-        image: postgres:17
+        image: postgres:16
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: records_ci
@@ -93,8 +108,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.5.0
         with:
           # Latest patched Go 1.27 (stdlib advisories are fixed in patch releases);
           # backend/go.mod declares the minimum language version (go 1.26.0).
@@ -105,6 +120,14 @@ jobs:
         run: go build ./...
       - name: Vet
         run: go vet ./...
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted (run: cd backend && gofmt -w .):"
+            echo "$unformatted"
+            exit 1
+          fi
       - name: Test
         run: go test -timeout 30m -count=1 ./... 2>&1 | tee ../go-test.log || true
       - name: Fail on any failure that is not quarantined
@@ -117,8 +140,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -130,3 +153,11 @@ jobs:
         run: npx vitest run 2>&1 | tee ../vitest.log || true
       - name: Fail on any failure that is not quarantined
         run: python3 ../.github/ci/check_quarantine.py vitest ../vitest.log ../.github/ci/quarantine-vitest.txt
+
+  markdown-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - name: Relative links and anchors in every tracked Markdown file
+        run: python3 .github/ci/linkcheck.py
