@@ -113,7 +113,7 @@ Two or more API servers on one database are not supported.
 
 **In progress, not on `main`.**
 
-- `feat-phase2-objects-20261214` puts artefacts behind an object store (S3, Cloudflare R2, MinIO or a directory) and moves notice-pack state to `records.notice_state`. It is off unless configured.
+- `feat-phase2-objects-20261214` puts artefacts behind an object store (S3, Cloudflare R2, MinIO or a directory) and moves notice-pack state to `records.notice_state`. It is off unless configured, except the notice-pack move, which happens whenever Postgres is configured. A populated `notices.json` is imported once; an empty seed is replaced under a row lock; an empty state never overwrites a populated file.
 - `feat-phase2-docsplit-20261214` makes sessions and users authoritative in their own tables (`user_session`, a new `work_context` table, `app_user` with `membership`), moves feedback, weekly-off policy, access grants and the admin audit chain to Postgres, and takes a row lock on the document for every write. Its deploys must be stop-then-start. Rolling back to an older build signs everyone out, and a rollback script, `backend/storage/docsplit_rollback_users.sql`, must be run first to put users back into the document.
 
 Design, migration order and risks are in [phase2-next.md](architecture/phase2-next.md) and the gaps list in

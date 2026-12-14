@@ -159,6 +159,18 @@ Branch `feat-phase2-objects-20261214`. These settings do nothing on main. Names 
 | `RECORDS_OBJECT_DISK_FALLBACK` | On by default. Set `off` only after a clean backfill |
 | `RECORDS_OBJECT_BACKFILL` | `on` copies existing files into the store at start-up and writes a report |
 
+**Notice-pack state.** This branch also moves notice-pack state from `notices.json` into `records.notice_state` when
+Postgres is configured. This happens even when `RECORDS_OBJECT_STORE` is unset. On first start:
+
+- A populated `notices.json` is imported once into `records.notice_state`.
+- A server that has no `notices.json`, or an empty one, seeds the row with the empty state, marked as not imported.
+- If a populated `notices.json` is found later, it replaces that empty seed under a row lock and the row is marked imported.
+- Once imported, nothing is imported again, so a second server or a restart never re-imports or overwrites the state.
+- An empty state never overwrites a populated `notices.json`. The file stays as a cache and rollback copy.
+
+Back up `DataDir/notices.json` before the first deploy of this branch. After the deploy, check that the notice packs
+that existed before are still listed.
+
 Rollout order, and rollback (unset `RECORDS_OBJECT_STORE` and restart), are in the branch's
 `docs/architecture/phase2-next.md` and will be in [phase2-next.md](../architecture/phase2-next.md) once merged.
 

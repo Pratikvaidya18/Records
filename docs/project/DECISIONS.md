@@ -174,7 +174,7 @@ Branch `feat-phase2-objects-20261214` signs S3 requests with about 100 lines of 
 against the AWS documented example and a real MinIO), so `go.mod` gains no dependency. With `RECORDS_OBJECT_STORE`
 unset nothing changes. Keys are `tenant/<org>/...`, writes are dual (object store then disk) until the disk
 fallback is turned off, and downloads stay proxied through the API so the approval gate still applies. Notice-pack
-state moves to `records.notice_state` with a row lock. Status: in progress, not merged.
+state moves to `records.notice_state` with a row lock. A later fix (`faf1ac7`) makes the import on first start safe when servers use separate disks: a populated `notices.json` is imported once, an empty seed left by a server without the file is replaced under a row lock, and an empty state never overwrites a populated `notices.json`. Status: in progress, not merged.
 
 ## D-026 Document split uses a row lock and stop-then-start deploys (2026-12-14, branch not merged)
 Branch `feat-phase2-docsplit-20261214` serialises writers with `SELECT ... FOR UPDATE` on the document row instead of
