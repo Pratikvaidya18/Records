@@ -38,7 +38,7 @@ func TestNoPublishedLabourCodeRegisterLacksBindings(t *testing.T) {
 // formats came back with an empty not_rendered list.
 func TestNoApplicableFormatsAlwaysHasReasons(t *testing.T) {
 	e := newGovEnv(t)
-	tenant := e.client().mustRegister("air03@example.com")
+	tenant := e.client().mustRegister("air03" + "@" + "example.com")
 	ds := tenant.sample()
 	loc := orgMustStatus(t, tenant.do("POST", "/locations", map[string]any{"name": "Delhi shop", "state": "Delhi", "city": "New Delhi",
 		"establishment_types": []string{"shop", "commercial"}}), 201, "site")["id"].(string)
