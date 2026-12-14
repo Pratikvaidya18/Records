@@ -261,6 +261,26 @@ def fill_template(req, notes):
     return wb
 
 
+def normalize_request(req):
+    """JSON null must behave like an empty list: a layout whose title or another
+    list is empty reaches this helper as null (EDG-01), and one missing list must
+    not fail the whole workbook."""
+    for k in ("header", "rows", "columns", "cards", "card_names"):
+        if req.get(k) is None:
+            req[k] = []
+    if req.get("totals") is None:
+        req["totals"] = []
+    g = req.get("generated")
+    if g is not None:
+        for k in ("title_lines", "groups", "labels", "numbers", "widths", "footer_lines"):
+            if g.get(k) is None:
+                g[k] = []
+        n = len(g["labels"])
+        g["groups"] = (list(g["groups"]) + [""] * n)[:max(n, len(g["groups"]))]
+        g["numbers"] = (list(g["numbers"]) + [""] * n)[:max(n, len(g["numbers"]))]
+    return req
+
+
 def generated_cards(req, notes):
     g = req["generated"]
     wb = Workbook()
@@ -519,6 +539,7 @@ def main():
     with open(os.path.join(work, "request.json"), encoding="utf-8") as f:
         req = json.load(f)
     notes = []
+    req = normalize_request(req)
     wb = fill_template(req, notes) if req["mode"] == "template" else generated(req, notes)
     out = os.path.join(work, "out.xlsx")
     # ExcelWriter directly (not save_workbook) so docProps keep the supplied

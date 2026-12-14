@@ -25,6 +25,14 @@ import (
 // seeds the platform org and its governance personas.
 func newGovEnv(t *testing.T) *testEnv {
 	t.Helper()
+	return newGovEnvWorkbook(t, true, "")
+}
+
+// newGovEnvWorkbook is newGovEnv with the workbook (XLSX) step switched on
+// (skipXLSX false) and, optionally, another python interpreter. A preview or
+// release runs that step, so tests of what a layout can render need it on.
+func newGovEnvWorkbook(t *testing.T, skipXLSX bool, python string) *testEnv {
+	t.Helper()
 	lib, err := library.Load()
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +45,7 @@ func newGovEnv(t *testing.T) *testEnv {
 	fake := func(ctx context.Context, html []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
 		return append([]byte("%PDF-1.4 fake "), html...), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
 	}
-	rend := statutory.New(statutory.Config{FormatsDir: formats, Print: fake, SkipXLSX: true})
+	rend := statutory.New(statutory.Config{FormatsDir: formats, Print: fake, SkipXLSX: skipXLSX, Python: python})
 	dir := t.TempDir()
 	clock := &testClock{t: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
 	srv, err := NewServer(Config{DataDir: dir, Clock: clock.Now, TestModePayments: true}, lib, rend, eng)
