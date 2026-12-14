@@ -42,6 +42,9 @@ func TestStateKarmaSheetsRenderFilled(t *testing.T) {
 			}
 			page = ""
 			req := syntheticRequest(e)
+			if isGratuityNotice(e) { // lists only leavers; the synthetic month has none
+				withGratuityLeavers(&req)
+			}
 			res, err := r.Render(context.Background(), req)
 			if err != nil {
 				t.Fatal(err)
@@ -72,7 +75,9 @@ func TestStateKarmaSheetsRenderFilled(t *testing.T) {
 			}
 		})
 	}
-	if n != 18 {
-		t.Fatalf("%d state sheets, want 18", n)
+	// 19 since the Social Security (Maharashtra) Rules, 2026 Form XIII
+	// (notice for payment of gratuity, from 01-12-2026) joined the library.
+	if n != 19 {
+		t.Fatalf("%d state sheets, want 19", n)
 	}
 }

@@ -51,6 +51,9 @@ func TestCatalogueFillDump(t *testing.T) {
 		if needsEvents(e) {
 			withEvents(&req)
 		}
+		if isGratuityNotice(e) {
+			withGratuityLeavers(&req)
+		}
 		res, err := r.Render(context.Background(), req)
 		result, cause, note := "", "", ""
 		if err != nil {
@@ -190,6 +193,19 @@ func withEvents(req *workforce.RenderRequest) {
 				req.Months[i].Maternity = &workforce.MaternityCase{NoticeDate: req.Period + "-05", ChildBirthDate: req.Period + "-20"}
 				return
 			}
+		}
+	}
+}
+
+// withGratuityLeavers gives the first six synthetic workers a date of leaving
+// inside the wage period, so a notice for payment of gratuity (Social
+// Security (Maharashtra) Rules, 2026, Form XIII), which lists only leavers and
+// workers paid gratuity, has notices to print. The synthetic month has no
+// leavers.
+func withGratuityLeavers(req *workforce.RenderRequest) {
+	for i := range req.Employees {
+		if i < 6 && req.Period != "" {
+			req.Employees[i].DOL = req.Period + "-20"
 		}
 	}
 }
