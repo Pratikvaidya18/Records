@@ -68,7 +68,9 @@ private secret store, never in the repository.
 | `RECORDS_DEMO_PASSWORD` | Password for seeded demo accounts; random when unset |
 | `RECORDS_SMTP_HOST`, `RECORDS_SMTP_PORT`, `RECORDS_SMTP_USERNAME`, `RECORDS_SMTP_PASSWORD`, `RECORDS_SMTP_FROM` | Outgoing mail |
 | `RECORDS_LLM_API_URL`, `RECORDS_LLM_API_KEY`, `RECORDS_LLM_MODEL` | Optional AI provider for the SMERA assistant's hybrid mode |
+| `RECORDS_LOGIN_RATE_LIMIT` | Sign-in attempts allowed per window, as `attempts/window` such as `100/5m`. The default is `100/5m` (also used for an empty or malformed value); `off`, `0`, `false` or `none` turns the limit off. The count is shared through Postgres when a database is configured |
 | `RECORDS_TEST_DATABASE_URL` | Throwaway PostgreSQL database for backend tests |
+| `RECORDS_LOGIN_PROFILE=1` | Opt-in Postgres sign-in latency test in `backend/platform` (also `RECORDS_LOGIN_PROFILE_BUNDLES` and `RECORDS_LOGIN_PROFILE_MAX_MS`); it needs `RECORDS_TEST_DATABASE_URL` |
 
 ## Testing
 

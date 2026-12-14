@@ -16,8 +16,8 @@ The repository-level guide is [CONTRIBUTING.md](../CONTRIBUTING.md). It covers b
 ## Checks
 - Locally: `cd backend && go build ./... && go vet ./... && go test ./...`, then `cd frontend && npx vite build && npx vitest run`. Backend tests that need Postgres read `RECORDS_TEST_DATABASE_URL`; use a throwaway database, never production.
 - CI (`.github/workflows/ci.yml`) runs the same on every PR and on `main`. It fails only on a failure that is not in `.github/ci/quarantine-go.txt` or `.github/ci/quarantine-vitest.txt`. Do not add a new test to a quarantine list; fix it. Remove a line when its test starts passing.
-- **Run 3 full check rounds (build, vet, test, vite build, vitest) before anything is merged to `main` or staging.** Compare each round with the base commit and report 0 new failures.
-- Merge to `main` only when the owner asks for it. Staging is redeployed by hand; nothing deploys automatically.
+- **Run 3 consecutive clean check rounds before anything is merged to `main` or staged.** A round is: build, vet, `gofmt -l` (empty), the full Go tests against a fresh local Postgres database, the frontend build, vitest, the secret scan and the push-lock check (plus a link check when the change is documentation). Run each round on the exact commit you would merge. If a round fails, fix the cause (the code, or a test that expects the wrong behaviour) and restart the count; never leave a known failure open. Compare each round with the base commit and report 0 new failures. The steps are in [project/RUNBOOK.md](project/RUNBOOK.md#check-rounds-before-a-merge).
+- **Merge to `main` only when the owner explicitly says to.** Merges are fast-forward only: rebase your branch onto the current `main` first, and rerun the rounds if the rebase changed anything. After the merge, staging is deployed by hand with a rollback tag, and the feature is tested there as a user would use it (see the runbook). Nothing deploys automatically.
 
 ## Rules
 - No force push, and no history rewrite, unless the owner asks for it.
