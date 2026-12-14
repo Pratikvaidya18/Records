@@ -5,6 +5,7 @@ package statutory
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"interim-registers/render"
 	"interim-registers/workforce"
@@ -72,10 +73,40 @@ func (r *Renderer) Inspect(ctx context.Context, req workforce.RenderRequest) (*I
 		}
 		return nil, err
 	}
+	// The workbook is built with the same helper a release uses, so a layout that
+	// prints a PDF but cannot produce its workbook is not reported as ready
+	// (EDG-01: canvas layouts passed validation and then failed every render).
+	if !r.cfg.SkipXLSX {
+		if _, err := r.buildXLSX(ctx, doc.Model, doc.Plan, req); err != nil {
+			in.Blockers = append(in.Blockers, workbookBlocker(err))
+		}
+	}
 	in.Pages = len(doc.Plan.Pages)
 	in.PageSize = doc.Plan.PC.Size.Name
 	for _, p := range doc.Plan.Pages {
 		in.RowsPerPage = append(in.RowsPerPage, p[1]-p[0])
 	}
 	return in, nil
+}
+
+// workbookBlocker turns a workbook failure into a blocker with a short,
+// readable message (the helper's traceback is cut to its last line).
+func workbookBlocker(err error) render.Blocker {
+	var be *blockErr
+	if errors.As(err, &be) {
+		return render.Blocker{Code: be.code, Field: be.field, Message: be.msg}
+	}
+	msg := strings.TrimSpace(err.Error())
+	if lines := strings.Split(msg, "\n"); len(lines) > 1 {
+		for i := len(lines) - 1; i >= 0; i-- {
+			if l := strings.TrimSpace(lines[i]); l != "" {
+				msg = l
+				break
+			}
+		}
+	}
+	if len(msg) > 300 {
+		msg = msg[:300]
+	}
+	return render.Blocker{Code: "XLSX_HELPER_FAILED", Field: "workbook", Message: "The Excel workbook could not be built: " + msg}
 }
