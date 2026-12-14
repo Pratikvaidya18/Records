@@ -150,9 +150,16 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 	decodeInto(t, author.do("GET", "/gov/library/needs-bindings", nil), &nb)
 	// Establishment-level registers (standing orders, trade unions,
 	// register of establishment) print their establishment particulars and
-	// are no longer listed (statutory/establishment.go).
-	if nb.Total < 30 {
+	// are no longer listed (statutory/establishment.go), and since the
+	// All-India sweep fix (AI-R-01) no Labour Code register is listed; the
+	// pre-code ISMW register of contractors still is.
+	if nb.Total < 1 {
 		t.Fatalf("needs-bindings: %d", nb.Total)
+	}
+	for _, it := range nb.Items {
+		if strings.HasPrefix(it.ID, "karma-lc-") {
+			t.Errorf("Labour Code register still needs bindings: %s", it.ID)
+		}
 	}
 	// a builder format with only a serial number and a signature is blocked in a bundle
 	l := buildDemoLayout(t, author)

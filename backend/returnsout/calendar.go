@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/compliance"
 	"interim-registers/workforce"
 )
 
@@ -57,6 +58,9 @@ func MasterCalendar(locs []workforce.Location, from, to, today string) ([]workfo
 				}
 				due, ok := dueFor(r.DueDateFormula, p)
 				if !ok {
+					if supersededByResearch(r, loc.State) {
+						continue
+					}
 					if !seenUn[name] {
 						unsupported = append(unsupported, workforce.ReturnUnsupported{
 							LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: name,
@@ -88,7 +92,19 @@ func masterApplies(r masterRow, state string) bool {
 	if s == "" || strings.EqualFold(s, "Common") || strings.EqualFold(s, "Central") || strings.EqualFold(s, "(all states)") {
 		return true
 	}
-	return strings.EqualFold(s, state)
+	return strings.EqualFold(s, state) || compliance.SameState(s, state)
+}
+
+// masterActs maps the generic master rows "as the state PT rule" / "as the
+// state LWF board" to the researched sheet's act code.
+var masterActs = map[string]string{"Professional Tax": "pt", "Labour Welfare Fund": "lwf"}
+
+// supersededByResearch reports whether a generic master row with no due date
+// is covered by the researched sheet's own rows for the state: those rows are
+// scheduled or say themselves why not, so the generic line is stale (AI-T-03).
+func supersededByResearch(r masterRow, state string) bool {
+	act, ok := masterActs[r.ApplicableAct]
+	return ok && compliance.ResearchedHas(state, act)
 }
 
 func regimeAllows(r masterRow, period string) bool {

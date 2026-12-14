@@ -237,6 +237,7 @@ func (c *run) esic(ctx context.Context) error {
 	c.res.Totals["ee_contribution"] = compliance.Money(totEE)
 	c.res.Totals["er_contribution"] = compliance.Money(totER)
 	if count == 0 {
+		c.esiNothingToFile(ceilP)
 		return nil
 	}
 	data, err := writeXLSX([]xlsxSheet{{Name: "Sheet1", Rows: rows, Bold: 1, Widths: []float64{16, 32, 18, 16, 22, 22}}})
@@ -260,4 +261,28 @@ func (c *run) esic(ctx context.Context) error {
 	return c.templateFile(ctx, tmplESIMC, "ESIC_MC_statement_"+c.req.Return.Period+"_"+slug(c.req.Location.Name)+".xlsx", "statement_xlsx", "",
 		"Member-wise statement in the owner's K-ESI-MC template (portal columns 2-7 plus computed contributions for reconciliation)", count,
 		[]cellVal{{Cell: "G8", Value: periodText(c.req.Return.Period)}, {Cell: "G9", Value: code}}, &tableReq{StartRow: 11, Columns: cols, Rows: tmplRows})
+}
+
+// esiNothingToFile explains an ESIC month with no insured person to upload.
+// Nothing is written then (an upload needs at least one IP line), so the
+// return is blocked; the reason must say why (AI-T-01, sweep 2bcae11: every
+// finding was informational, so the user saw "blocked" with no reason).
+func (c *run) esiNothingToFile(ceilP compliance.Param) {
+	above, withheld := 0, 0
+	for _, l := range c.res.Lines {
+		switch {
+		case len(l.Blocked) > 0:
+			withheld++
+		case !l.Included:
+			above++
+		}
+	}
+	switch {
+	case withheld > 0:
+		c.finding("RET_ESI_NOTHING_TO_FILE", "error", true, "", "lines", fmt.Sprintf("%d withheld, %d above the ceiling", withheld, above), "at least one insured person",
+			fmt.Sprintf("No ESIC upload was produced: %d member line(s) are withheld (see the findings for each) and %d employee(s) are above the ESI wage ceiling %s. Fix the withheld lines and generate again.", withheld, above, ceilP.Value), ceilP.Provenance)
+	case above > 0:
+		c.finding("RET_ESI_NOTHING_TO_FILE", "error", true, "", "gross", fmt.Sprintf("%d employee(s) above the ceiling", above), "≤ "+ceilP.Value,
+			fmt.Sprintf("No ESIC upload was produced: all %d employee(s) at this location have ESI wages above the ceiling %s for %s and none was covered earlier in the contribution period, so there is no insured person to include. If someone should be covered, check their gross and excluded earnings.", above, ceilP.Value, c.req.Return.Period), ceilP.Provenance)
+	}
 }

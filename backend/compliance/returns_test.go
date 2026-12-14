@@ -49,14 +49,17 @@ func TestReturnsCalendarDueDates(t *testing.T) {
 	if status["L-KA|EPF contribution and ECR (monthly)|2026-02"] != "overdue" || status["L-KA|EPF contribution and ECR (monthly)|2026-03"] != "due" {
 		t.Errorf("computed status wrong: %v / %v", status["L-KA|EPF contribution and ECR (monthly)|2026-02"], status["L-KA|EPF contribution and ECR (monthly)|2026-03"])
 	}
-	found := 0
+	// Telangana LWF is not researched: the generic line stays. Telangana PT
+	// has its researched row (TG-PT-V), which reports it, so the generic
+	// "not yet researched" PT line is not listed (AI-T-03).
+	found := map[string]int{}
 	for _, u := range unsupported {
 		if u.LocationID == "L-TG" && strings.HasPrefix(u.Reason, "Not yet researched for Telangana") {
-			found++
+			found[u.Obligation]++
 		}
 	}
-	if found != 2 {
-		t.Errorf("Telangana PT and LWF must be listed as unsupported: %+v", unsupported)
+	if found["Labour welfare fund"] != 1 || found["Professional tax"] != 0 {
+		t.Errorf("Telangana generic not-yet-researched lines: %v", found)
 	}
 	if ReturnID("pf_ecr", "L-KA", "2026-02") != ReturnID("pf_ecr", "L-KA", "2026-02") || ReturnID("pf_ecr", "L-KA", "2026-02") == ReturnID("esi", "L-KA", "2026-02") {
 		t.Error("return ids must be stable and distinct")

@@ -53,7 +53,7 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 	ruleOf := map[string]string{}
 	for _, loc := range locs {
 		for _, r := range dueRules {
-			if r.states != nil && !r.states[loc.State] {
+			if r.states != nil && !stateIn(r.states, loc.State) {
 				continue
 			}
 			for _, p := range periods {
@@ -75,12 +75,15 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 			}
 		}
 		for _, u := range dueData.unsupported {
-			if u.states[loc.State] {
+			if stateIn(u.states, loc.State) {
 				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: u.obligation, Reason: u.reason})
 			}
 		}
-		if !dueData.researched[loc.State] {
+		if !stateIn(dueData.researched, loc.State) {
 			for _, o := range dueData.notResearched.Obligations {
+				if researchedCovers(loc.State, o) {
+					continue // the researched sheet's own rows for this state report it (AI-T-03)
+				}
 				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: o, Reason: strings.ReplaceAll(dueData.notResearched.Reason, "{state}", loc.State)})
 			}
 		}

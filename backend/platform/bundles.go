@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -703,6 +704,7 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 	}
 	b.Total = len(b.Items)
 	if b.Total == 0 {
+		b.Skipped = s.explainNothingApplicable(a.Org.ID, locs, req, b.Skipped)
 		return Bundle{}, &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
@@ -1241,4 +1243,60 @@ func missingEmployeeNote(codes []string) string {
 		word = "codes"
 	}
 	return "Pay rows for employee " + word + " " + strings.Join(list, ", ") + more + " are not in the employee list; printed without their employee details."
+}
+
+// explainNothingApplicable makes sure a 422 no_applicable_formats names a
+// reason for every requested format (AI-R-03, sweep 2bcae11: five formats
+// came back with an empty not_rendered list). A format the resolver dropped
+// without a row is explained here: not in the library, for another state
+// than the selected locations, outside its validity dates, or filtered out
+// by the request. With no format ids, one row says why nothing applied.
+func (s *Server) explainNothingApplicable(orgID string, locs []workforce.Location, req workforce.BundleRequest, skipped []workforce.Applicability) []workforce.Applicability {
+	covered := map[string]bool{}
+	for _, sk := range skipped {
+		covered[sk.FormatID] = true
+	}
+	lib := s.libFor(orgID)
+	states := []string{}
+	seen := map[string]bool{}
+	for _, l := range locs {
+		if len(req.LocationIDs) > 0 && !slices.Contains(req.LocationIDs, l.ID) {
+			continue
+		}
+		if !seen[l.State] {
+			seen[l.State] = true
+			states = append(states, l.State)
+		}
+	}
+	locID := ""
+	if len(locs) > 0 {
+		locID = locs[0].ID
+	}
+	period := req.PeriodFrom
+	for _, id := range req.FormatIDs {
+		if covered[id] {
+			continue
+		}
+		covered[id] = true
+		why := ""
+		f, ok := lib.Get(id)
+		switch {
+		case !ok:
+			why = "format not found in the library"
+		case f.State != "Central" && !slices.Contains(states, f.State):
+			why = fmt.Sprintf("format is for %s; the selected location(s) are in %s", f.State, strings.Join(states, ", "))
+		case f.ValidTo != "" && f.ValidTo < req.PeriodFrom || f.ValidFrom != "" && f.ValidFrom > req.PeriodTo+"-31":
+			why = fmt.Sprintf("format is valid %s to %s, outside the requested period", orDash(f.ValidFrom), orDash(f.ValidTo))
+		case len(req.ActCodes) > 0 && !slices.Contains(req.ActCodes, f.ActCode):
+			why = "format's act " + f.ActCode + " is not among the requested acts"
+		default:
+			why = "format does not apply to the selected location(s), establishment types or inspection for this period"
+		}
+		skipped = append(skipped, workforce.Applicability{FormatID: id, LocationID: locID, Period: period, State: "not_applicable", Reason: why})
+	}
+	if len(skipped) == 0 {
+		skipped = append(skipped, workforce.Applicability{LocationID: locID, Period: period, State: "not_applicable",
+			Reason: "no format in the library applies to the selected location(s), acts, inspection and period"})
+	}
+	return skipped
 }

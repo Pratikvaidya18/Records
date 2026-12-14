@@ -21,6 +21,20 @@ state and Code. Everything else stays as the pack states it
 The copies read are kept outside the repo, on the build box at
 `/workspace/records/catalogue-gaps-t34u/sources/state_rules/`.
 
+
+## Other state Acts read in the Gazette (parameters, not Code rules)
+
+| State | Act | Value | Notification / Gazette | In force | sha256 of the copy read |
+|---|---|---|---|---|---|
+| Karnataka | Karnataka Labour Welfare Fund Act, 1965, s.7A(2) | LWF contribution per employee per year: employee Rs 50, employer Rs 100 (Government Rs 50); params `lwf.employee_contribution` / `lwf.employer_contribution` [Karnataka] | Karnataka Labour Welfare Fund (Amendment) Act, 2024 (Karnataka Act No. 05 of 2025), Notification DPAL 60 SHASANA 2024 dt 10-01-2025, Karnataka Gazette Extra-ordinary Part IV-A No. 19 dt 10-01-2025 | s.1(2) "at once": 10-01-2025 | b7707e1a057b002b6bac9edf99e685877f718824ce74f5859d4295589ea01793 (klwb.karnataka.gov.in "Govt Gazette copy Lwf 50&100" PDF, scanned; read from the page images) |
+
+Read for finding AI-T-02 (All-India sweep on staging 2bcae11, 14 Dec 2026). The
+rates before 10-01-2025 (Rs 20 / Rs 40 / Rs 20, substituted by this Act) are
+not recorded as parameters: their own effective date was not re-read, so a
+contribution year that ends before 10-01-2025 stays blocked rather than
+assumed. The copy read is kept on the build box at
+`/workspace/records/allindia-sweep-fixes-20261214/sources/`.
+
 ## Not changed (still draft or unverified)
 - Maharashtra OSH: draft (pack). Karnataka: draft under all four Codes.
 - Tamil Nadu, Telangana, Haryana, West Bengal: draft status from trackers

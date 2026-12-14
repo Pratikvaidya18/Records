@@ -187,6 +187,17 @@ func (c *run) finish() {
 	switch {
 	case len(c.res.Files) == 0:
 		c.res.Status = "blocked"
+		// A blocked result always names a blocking reason the user can act
+		// on (AI-T-01, sweep 2bcae11: the ESI return came back blocked with
+		// only informational findings).
+		blocking := false
+		for _, f := range c.res.Findings {
+			blocking = blocking || f.Blocking
+		}
+		if !blocking {
+			c.finding("RET_NO_FILE", "error", true, "", "", "", "at least one line to file",
+				"No file was produced: no employee line qualified for this return in the period, and no other check blocked it. Check the employees and month records for this location and period.", engineering(""))
+		}
 	default:
 		c.res.Status = "ready"
 		for _, f := range c.res.Findings {

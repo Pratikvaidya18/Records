@@ -318,14 +318,24 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		m.Setup.apply(&pc)
 		// On A3 only: smaller type, then tighter minimum widths (more wrapping
 		// of headings and text; numbers are never wrapped or shrunk below 5.5pt).
+		// Last resort on A3: side margins of narrowMargin instead of 28pt,
+		// unless the builder page setup fixed them (AI-R-02: New Delhi
+		// Form H needed 1136pt against 1135pt).
 		for _, v := range []struct {
 			shrink float64
 			tight  bool
-		}{{0, false}, {0.5, false}, {1, false}, {1, true}, {1.5, true}} {
+			narrow bool
+		}{{0, false, false}, {0.5, false, false}, {1, false, false}, {1, true, false}, {1.5, true, false}, {1.5, true, true}} {
 			if v.shrink > 0 && sz.Name != render.A3Landscape.Name {
 				break
 			}
 			pc2 := pc
+			if v.narrow {
+				if m.Setup.MarginLeft > 0 || m.Setup.MarginRight > 0 {
+					continue
+				}
+				pc2.ML, pc2.MR = math.Min(pc2.ML, narrowMargin), math.Min(pc2.MR, narrowMargin)
+			}
 			pc2.Body -= v.shrink
 			pc2.Head = math.Max(pc2.Head-v.shrink, 5)
 			pc2.Tight = v.tight
@@ -337,6 +347,10 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		}
 	}
 }
+
+// narrowMargin is the smallest side margin (pt, about 6.4 mm) the layout
+// uses, and only when a register does not fit A3 landscape otherwise.
+const narrowMargin = 18.0
 
 func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPlan, error) {
 	lp := &layoutPlan{PC: pc, Scripts: map[string]bool{}}
