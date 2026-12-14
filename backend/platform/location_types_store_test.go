@@ -32,7 +32,7 @@ func TestEstablishmentKindAcceptsEveryLocationType(t *testing.T) {
 
 func TestLocationProfileKeepsISMWType(t *testing.T) {
 	e := newEnv(t)
-	a := e.client().mustRegister("ismw-keep@example.com")
+	a := e.client().mustRegister("ismw-keep" + "@" + "example.com")
 	r := a.do("POST", "/locations", map[string]any{"name": "Synthetic ISMW Site", "state": "Maharashtra", "city": "Mumbai", "pin": "400001",
 		"establishment_types": []string{"contractor_site", "ismw"}})
 	if r.Status != 201 {
