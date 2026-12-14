@@ -28,7 +28,7 @@ func saveCanvasLayout(t *testing.T, author *client) layoutResp {
 // run and release returned 502 while validation said "Ready".
 func TestEDG01CanvasLayoutPreviewValidateAndSandboxWithWorkbook(t *testing.T) {
 	e := newGovEnvWorkbook(t, false, "") // real workbook step
-	author := e.persona("author.demo@records.example")
+	author := e.persona(PlatformPersonas[0].Email)
 	l := saveCanvasLayout(t, author)
 	if l.Draft.Entry.Canvas == nil || !l.Draft.Entry.Canvas.Enabled {
 		t.Fatal("canvas is not on")
@@ -58,7 +58,7 @@ func TestEDG01CanvasLayoutPreviewValidateAndSandboxWithWorkbook(t *testing.T) {
 // Validation must not say "Ready" for a layout whose workbook cannot be built.
 func TestEDG01ValidationFailsWhenWorkbookCannotBeBuilt(t *testing.T) {
 	e := newGovEnvWorkbook(t, false, "/nonexistent/python3")
-	author := e.persona("author.demo@records.example")
+	author := e.persona(PlatformPersonas[0].Email)
 	l := saveCanvasLayout(t, author)
 	var v govLayoutValidation
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
