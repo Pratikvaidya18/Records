@@ -861,7 +861,7 @@ func (lp *layoutPlan) planTitle(m *docModel, ms measurer) {
 		if t == "" {
 			continue
 		}
-		if e.RuleRef != "" && strings.Contains(strings.ToLower(t), strings.ToLower(e.RuleRef)) {
+		if e.RuleRef != "" && strings.Contains(strings.ToLower(t), strings.ToLower(ruleRefCore(e.RuleRef))) {
 			ruleSeen = true
 		}
 		if isTitle(t) {
@@ -871,12 +871,9 @@ func (lp *layoutPlan) planTitle(m *docModel, ms measurer) {
 		}
 	}
 	if !ruleSeen {
-		// G-04: a rule reference that already carries its own brackets is not
-		// bracketed again.
-		ref := strings.TrimSpace(e.RuleRef)
-		if !(strings.HasPrefix(ref, "(") && strings.HasSuffix(ref, ")")) {
-			ref = "(" + ref + ")"
-		}
+		// G-04, EDG-05: a rule reference that already carries its own brackets,
+		// round or square, is not bracketed again.
+		ref := printedRuleRef(e.RuleRef)
 		addTitle(ref, pc.Sub, false)
 	}
 	lp.TitleH += 10 + 8 // top rule gap + gap below titles
@@ -1250,4 +1247,64 @@ func writeTable(d *bytes.Buffer, m *docModel, lp *layoutPlan, pr [2]int, last bo
 		d.WriteString("</tr>\n")
 	}
 	d.WriteString("</tbody></table>\n")
+}
+
+// ruleRefEnclosure returns the closing bracket that matches the opening one at
+// the start of ref and whether it is the last character. ok is false when ref
+// does not start with ( or [. When no matching closer exists, closeAt is -1.
+func ruleRefEnclosure(ref string) (closer byte, closeAt int, ok bool) {
+	if ref == "" || (ref[0] != '(' && ref[0] != '[') {
+		return 0, 0, false
+	}
+	closer = ')'
+	if ref[0] == '[' {
+		closer = ']'
+	}
+	depth := 0
+	for i := 0; i < len(ref); i++ {
+		switch ref[i] {
+		case ref[0]:
+			depth++
+		case closer:
+			depth--
+			if depth == 0 {
+				return closer, i, true
+			}
+		}
+	}
+	return closer, -1, true
+}
+
+// printedRuleRef is the rule reference as printed under the title: a plain
+// reference gets round brackets, one that already carries its own ( ) or [ ]
+// is left as it is (EDG-05, and G-04 before it), and a library reference that
+// lost its closing bracket gets it back. Applying it twice changes nothing.
+func printedRuleRef(ref string) string {
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return ""
+	}
+	closer, at, ok := ruleRefEnclosure(ref)
+	switch {
+	case ok && at >= 0:
+		return ref // already carries its own brackets (two library entries have text after the closer; printed as entered)
+	case ok:
+		return ref + string(closer)
+	}
+	return "(" + ref + ")"
+}
+
+// ruleRefCore is the reference without its own enclosing brackets, for finding
+// it inside a title line that prints it with more text around it.
+func ruleRefCore(ref string) string {
+	ref = strings.TrimSpace(ref)
+	if _, at, ok := ruleRefEnclosure(ref); ok {
+		if at == len(ref)-1 {
+			return strings.TrimSpace(ref[1:at])
+		}
+		if at < 0 {
+			return strings.TrimSpace(ref[1:])
+		}
+	}
+	return ref
 }
