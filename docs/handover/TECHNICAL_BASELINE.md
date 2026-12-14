@@ -10,6 +10,41 @@ Do not start by replacing the application or rebuilding every isolated package. 
 
 This document was prepared by reading the packaged source and its documentation. No new application tests, database tests, native renderers, browser acceptance, legal research, deployments, or code changes were performed for this audit. Test results below are attributed to the package's `VERIFICATION.md`, not a fresh execution by the takeover author. All code paths in this document and `CODE_GAP_MATRIX.csv` are relative to the Records repository root.
 
+## Update, 14 December 2026
+
+Everything below this section is the audit of 18 October 2026 and is kept as the historical record. The
+running application moved on. Where this section and the October text disagree, this section describes
+`main` at `9435345`. The as-built requirements status is in
+[PRODUCT_BRD_PRD.md](PRODUCT_BRD_PRD.md#as-built-application-status--december-2026-v10-handover), and
+`CODE_GAP_MATRIX.csv` is the October audit and has not been re-run.
+
+- **Executable and storage.** The API in `backend/` is the application served on staging
+  (https://staging.karmamgmt.in/records), with PostgreSQL as the store (`/api/health` reports `"store":"postgres"`).
+  Staging is deployed by hand. Local development without a database URL still uses a file store.
+- **Modular monolith.** `backend/platform` is the HTTP and composition layer. Pure domain code lives in
+  `backend/internal/identity` and `backend/internal/dpdp`, which never import `platform`. Large files were split by
+  responsibility without behaviour change. The target module map and the gaps still open are in
+  [layer2-modular-plan.md](../architecture/layer2-modular-plan.md). The architecture decision is a modular
+  monolith first, then scale readiness (Phase 2), then extraction of only the heavy services, for example a PDF
+  render worker. There are no microservices.
+- **Persistence.** The platform state is the JSON document `records.platform_document` (`jsonb`, with an optimistic
+  revision), and the relational rows of schema `records` (78 tables, forced row-level security on all of them)
+  are projected from it in the same transaction. `records.user_session` has a durable `last_seen_at`. Six indexes were
+  added in `backend/storage/scale.sql`.
+- **Save cost.** `projection_sig.go` fingerprints each tenant's core rows and issued-output rows and writes only a
+  section that changed. Without it a save on the staging data (about 10,500 issued outputs) took about 2.1 s and a
+  sign-in, which saved three times, about 9 s.
+- **Shared limiter state.** Sign-in window, lockout and shared-link limits are stored in `records.rate_limit`
+  (Postgres, UNLOGGED, global) through `identity.LimiterStore`, with an in-memory fallback.
+- **Artefacts.** Generated PDFs, ZIPs and return files are still files under `DataDir` on main. An object-store
+  implementation is on branch `feat-phase2-objects-20261214` and is not merged.
+- **Replicas.** Not supported on main: every process holds the whole document and a second process's save fails
+  with a revision conflict. Branch `feat-phase2-docsplit-20261214` (not merged) takes row locks on the document
+  and moves sessions, users and several side stores into their own tables. See
+  [phase2-next.md](../architecture/phase2-next.md).
+- **Verification.** The December verification record, with test commands, counts and evidence locations, is in
+  [VALIDATION_AND_ACCEPTANCE.md](VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
+
 ## How to interpret status
 
 - **Complete bounded** means an implemented, specifically limited development capability. It never means complete statutory or production scope.

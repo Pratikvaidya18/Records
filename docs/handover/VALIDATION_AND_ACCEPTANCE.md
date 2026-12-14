@@ -172,6 +172,52 @@ Minimum end-to-end scenarios include:
 - A paid advisory add-on is absent; all mandatory correctness, privacy and security checks still run.
 - A delivery or generation job fails and retries; no duplicate billing, unauthorized delivery or false completion occurs.
 
+## Staging verification record, 14 December 2026
+
+This section records what was run against staging on 14 December 2026 (times in IST). It is a software test
+record only. It is not legal or form approval, and it does not upgrade any statutory qualification. The evidence
+files are kept on the build machine under `/workspace/records/staging-e2e/`, outside this repository. The
+test client, its locations and its employees are synthetic.
+
+### Deployment 1: `4559c14` (Tamil Nadu hand-entry rows and Help sign-in fix)
+
+Evidence: `/workspace/records/staging-e2e/verify-4559c14/` (`SUMMARY.md`, `REPORT_records_workflow.md`).
+
+| Check | Result |
+|---|---|
+| Build and health | Image `1489dc607270` started 07:37:55 IST with 0 restarts. `/api/health` answered 200 with status ok and store postgres. |
+| Tamil Nadu hand-entry rows | Form II 25, Form XVIII-E 13, Form XVIII-F 13 empty ruled rows, each on one page, with the hand-entry note and no unfilled tokens. Pass. |
+| Help signed out | `/records/help` redirects to sign-in with 0 console errors, 0 HTTP 4xx and no `/me` call. Pass. |
+| Help signed in | `/records/help` and a reload: 0 console errors, 0 HTTP 4xx, `/api/v2/me` 200. Pass. |
+| P-01, E-01, H-01 | Pass (Karnataka Form XXX-A prints on one page; PDF import splits an 11-column heading row; Help names the visual canvas and OSHWC; 73 help links answer 200). |
+| Regression, Maharashtra, Karnataka, Tamil Nadu | 42 PDFs, 123 pages, 0 blank, 0 unfilled tokens, 0 HTTP 500. Extracted text identical to the `48bcf7a` baseline for the 11, 16, 11 and 1 PDFs compared. |
+| Download approval gate | On every bundle: download refused (409), request created (201), self-approval refused (403), another person approves (200), download works. |
+| Sign-in time | Median 8.92 s over 5 sign-ins (7.15 to 13.49 s). On `48bcf7a` it was 11.64 s. |
+| Failures | None. |
+
+### Deployment 2: `9435345` (sign-in speed)
+
+Evidence: `/workspace/records/staging-e2e/verify-9435345/` (`SUMMARY.md`, `REPORT_records_workflow.md`). Rollback tag
+`records-demo:pre-main-4559c14-20261214` (image `1489dc607270`).
+
+| Check | Result |
+|---|---|
+| Build and health | Image `90589d33719b` started 10:34:26 IST with 0 restarts. `/api/health` answered 200, store postgres. |
+| Sign-in time (API) | Median 2.41 s over 12 sign-ins (2.28 to 2.53 s), all HTTP 200. Against 8.92 s on `4559c14`. |
+| Sign-in time, independent retest | API login median 2.39 s, login plus `/me` 3.46 s, browser (page usable) 2.13 s. On `4559c14` the same retest measured 6.96 to 7.35 s for API login and 5.74 to 6.84 s in the browser. |
+| Onboarding, upload, mapping, validation, registers | New location, 4 locations with 3 uploads each, mapping, batch check, dry run and conversion all succeeded. Free validation 200. Premium validation and advisory returned 402 payment required because the synthetic client is on the free plan. Registers were produced regardless. |
+| Registers | 6 bundles, 68 PDFs, 0 blank, 0 empty text, 0 unfilled tokens, every PDF download 200, every item done. 164 HTTP calls with 0 HTTP 500 (200 ×110, 201 ×24, 202 ×6, 402 ×12, 409 ×6, 403 ×6). |
+| Text against `4559c14` | Identical extracted text for the 11, 16, 11 and 1 PDFs compared. |
+| Tamil Nadu hand-entry rows | 25, 13 and 13, one page each. |
+| Help, P-01, E-01, H-01 | Pass; Help has 0 console errors and 0 HTTP 4xx signed in and signed out. |
+| Failures | None. The 402 responses are an entitlement matter, and premium validation was not retested on a premium plan. |
+
+### Gaps in this record
+
+- The premium validation and advisory path was not exercised on a premium plan.
+- The object-storage and document-split branches are not on `main` and were not deployed to staging. Their results are recorded when they are merged.
+- The local check rounds that gate a merge are described in [CONTRIBUTING.md](../../CONTRIBUTING.md). Their logs are on the build machine and are not part of this repository.
+
 ## Release gates and handover evidence
 
 ### Gate A Establish the baseline

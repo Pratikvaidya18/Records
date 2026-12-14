@@ -199,13 +199,16 @@ been superseded, a cross-reference below points to the current figure. Counts be
 the catalogues and tests in this repository. Outputs remain prepared drafts: they are not legally
 certified, and Records does not file returns.
 
+Status of 14 December 2026: the section "Changes since the v1.0 snapshot (13–14 December 2026)" below lists what
+changed on `main` after the v1.0 handover figures in this section were taken.
+
 ### Registers, returns, notices and abstracts
 
 | Area | As built |
 |---|---|
 | Format library | 713 formats: 432 catalogue formats (`backend/library/catalogue.v2.json`) and 281 Karma pack formats (`backend/library/catalogue.karma.v1.json`). The November note above gives "1,411 registers"; the current format library holds the 713 formats stated here. |
 | Pan-India coverage | `TestPanIndiaLabourCodeCoverage` (`backend/compliance/state_drafts_panindia_test.go`) checks that a shop and a factory in each of the 36 states and union territories get Code on Wages, Code on Social Security and OSH Code registers for December 2026: the state final sheet where in force, otherwise the Central Code format. |
-| Maharashtra, Karnataka, Tamil Nadu state sheets | 18 Karma pack state sheets (Maharashtra 10, Karnataka 4, Tamil Nadu 4) rebuilt from the Gazette text. `TestStateKarmaSheetsRenderFilled` checks that each renders with the establishment details, no placeholder headings and the employees' names and codes where the form records employees. State draft sheets print only when `include_state_drafts` is chosen and are watermarked as draft reference copies. |
+| Maharashtra, Karnataka, Tamil Nadu state sheets | 18 Karma pack state sheets (Maharashtra 10, Karnataka 4, Tamil Nadu 4) rebuilt from the Gazette text. `TestStateKarmaSheetsRenderFilled` checks that each renders with the establishment details, no placeholder headings and the employees' names and codes where the form records employees. State draft sheets print only when `include_state_drafts` is chosen and are watermarked as draft reference copies. Three Tamil Nadu forms print as fixed-row hand-entry copies (Form II 25 rows, XVIII-E 13, XVIII-F 13); see the December 2026 changes below. |
 | Regimes | Old-law formats apply up to 20 November 2025. Labour Code formats apply once a state's rules are in force, with the Central format otherwise. Shops & Establishments, Professional Tax and Labour Welfare Fund formats continue. |
 | Returns | Returns calendar with due-date rules, and prepared upload files for EPF (ECR), ESIC, Professional Tax and Labour Welfare Fund (`backend/returnsout`, `backend/compliance/returns_due_rules*.go`). Filing is recorded by the user. |
 | Notices and abstracts | The notices pack holds 39 notices and abstracts in 89 language versions (`backend/notices/notices_test.go`), including Kannada (Karnataka Form P), Gujarati (Gujarat Form K) and Telugu (Telangana Form XXIV) weekly-holiday notices. Output is DOCX, with PDF through LibreOffice, using bundled Noto Indic fonts. The holiday table uses the organisation's holiday calendar, which can be entered by hand or imported from Excel or .ics. |
@@ -302,6 +305,39 @@ and the permissions matrix are in [docs/USER_JOURNEYS.md](../USER_JOURNEYS.md).
 - **Help Centre.** The in-app Help Centre holds the end-user workflows, role manuals, SMERA guidance
   and DPDP guidance (`frontend/src/v2/help/library.js`, `frontend/src/v2/help/menus.js`).
 
+### Changes since the v1.0 snapshot (13–14 December 2026)
+
+Status date: 14 December 2026. `main` is at `9435345`. Staging has run that commit since 10:34 IST on
+14 December 2026. The rows below describe what is on `main`. Work that is not on `main` is listed
+separately at the end of this section.
+
+| Area | As built | Commits |
+|---|---|---|
+| Code structure | The API is a modular monolith. `backend/platform` stays the HTTP and composition layer. Two pure domain packages were extracted, `backend/internal/identity` (sign-in rate window, device and IP helpers, HSTS value) and `backend/internal/dpdp` (retention policy, subject references, pseudonyms, erasure). Four large files in `backend/platform`, one in `backend/compliance` and one in `backend/statutory` were split by responsibility with no change in behaviour. Details are in [layer2-modular-plan.md](../architecture/layer2-modular-plan.md). | `14d2c6b` (12 Dec), merged into `main` through `faee0f0`, `f0cb905`, `e2be3a0` and `48bcf7a` |
+| Staging findings P-01, E-01, H-01 | P-01: Karnataka OSH&WC Form XXX-A is an establishment-level register and prints. Tamil Nadu IR Form II and OSH&WC Forms XVIII-E and XVIII-F are marked hand-entry and print as reference copies. None is refused as "no data bindings", and no heading or binding is guessed. E-01: PDF import in the Register Editor reads cells from word positions, so compact bordered tables split into their real columns. H-01: the Help Centre covers the visual canvas, PDF import and OSHWC registers, abstracts and notices. | `f0cb905` (13 Dec) |
+| Tamil Nadu hand-entry copies | These three forms are fixed-row, one-page copies for entry by hand: Form II has 25 empty ruled rows (A4 portrait), Form XVIII-E 13 and Form XVIII-F 13 (A4 landscape). The count is fixed per form in `backend/statutory/hand_entry_rows.go` and does not depend on how much space is left. The hand-entry note stays below the rows. | `48bcf7a` added the rows; `4559c14` fixed the counts (14 Dec) |
+| Help sign-in error | A visitor who is not signed in and opens `/records/help` is sent to the sign-in page without a failed `/api/v2/me` call. The server sends a readable cookie, `records_signed_in` (1 or 0, no secret in it), and the web app skips the probe only when it is 0. `/me` still answers 401 to API clients. | `48bcf7a` |
+| Sign-in limits and indexes (Phase 2 step 1) | The sign-in rate window, the consecutive-failure lockout and the shared-link limiter keep their state in Postgres (`records.rate_limit`, an UNLOGGED table without row-level security, keys stored as SHA-256 digests) through `identity.LimiterStore`, with an in-memory fallback when there is no database. `user_session.last_seen_at` is stored, and six secondary indexes were added (`backend/storage/scale.sql`). | `08fc48c`, `594e94f`, branch tip `3396521` (14 Dec) |
+| Sign-in speed | Every save re-projected every tenant into its relational rows, and a sign-in saved three times. `projection_sig.go` now fingerprints a core section and an outputs section for each tenant and skips a section that has not changed since this process's last committed save. A sign-in now rewrites one tenant's core rows and no issued outputs. Median staging sign-in went from 8.92 s (5 sign-ins on `4559c14`) to 2.41 s (12 sign-ins on `9435345`). | `1b422b3`, `9435345` (14 Dec) |
+
+**Staging verification.** Both deployments were checked on staging by an independent retest and passed with no failures:
+42 PDFs (123 pages) on `4559c14` and 68 PDFs on `9435345`, none blank, no HTTP 500, the download approval gate
+working, Help signed in and signed out with no console errors, and Tamil Nadu hand-entry rows 25, 13 and 13. The
+numbers and evidence locations are in
+[VALIDATION_AND_ACCEPTANCE.md](VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
+
+**Not on `main` yet (in progress, on their own branches).**
+- Object storage for generated files (`feat-phase2-objects-20261214`): an S3, Cloudflare R2 or MinIO store, or a shared directory, behind the existing artefact store, with tenant-prefixed keys. It does nothing unless its environment settings are set.
+- Splitting the single `platform_document` (`feat-phase2-docsplit-20261214`): sessions, users and several side stores move into their own Postgres tables. This branch needs stop-then-start deploys, and rolling back signs everyone out.
+
+Until both are merged and deployed, Records runs as one API server and every write still saves the whole
+platform document. Running two or more API servers on the same database is not supported yet.
+
+**Process.** A change is merged to `main` only after three consecutive clean check rounds and only when the owner says
+so. Merges are fast-forward only, and `main` is never force-pushed. Staging is then deployed by hand with a rollback
+tag and retested as a user would use it. See [CONTRIBUTING.md](../../CONTRIBUTING.md) and the
+[runbook](../project/RUNBOOK.md).
+
 ### Known limits at handover
 
 - Some smaller states and union territories have no state-specific Shops & Establishments forms where
@@ -309,3 +345,11 @@ and the permissions matrix are in [docs/USER_JOURNEYS.md](../USER_JOURNEYS.md).
 - Some regional abstracts are available in English only.
 - Outgoing mail, a live payment gateway and payroll-product connections depend on server
   configuration.
+
+- Records runs as one API server. Every write saves the whole platform document, so two or more API servers
+  on one database are not supported until the object-storage and document-split branches are merged and
+  deployed (see "Changes since the v1.0 snapshot" above).
+- Three Tamil Nadu forms (IR Form II and OSH&WC Forms XVIII-E and XVIII-F) print as empty hand-entry reference
+  copies, because the Gazette copy gives no usable headings. Records does not fill them from data.
+- On staging the synthetic client is on the free plan, so premium validation and the advisory return
+  "payment required". That is the entitlement working as designed, and registers still print.
