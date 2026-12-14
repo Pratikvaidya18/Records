@@ -7,5 +7,7 @@ CREATE TABLE IF NOT EXISTS records.notice_state (
  id smallint PRIMARY KEY CHECK (id = 1),
  version bigint NOT NULL,
  doc jsonb NOT NULL,
- updated_at timestamptz NOT NULL DEFAULT now()
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ imported boolean NOT NULL DEFAULT false
 );
+ALTER TABLE records.notice_state ADD COLUMN IF NOT EXISTS imported boolean NOT NULL DEFAULT false;

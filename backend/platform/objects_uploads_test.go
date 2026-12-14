@@ -137,7 +137,7 @@ func TestNoticesSQLMirror(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if noticesStatement(string(b)) != noticesStatement(noticesSQL) {
+	if noticesStatement(string(b)) != noticesStatement(noticesSQL+";\n"+noticesImportedSQL) {
 		t.Fatalf("storage/notices.sql and noticesSQL differ:\n%s\n%s", noticesStatement(string(b)), noticesStatement(noticesSQL))
 	}
 }
