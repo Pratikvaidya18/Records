@@ -18,8 +18,13 @@ package compliance
 // Government otherwise. A location with appropriate_government "central"
 // therefore uses the Central formats of these Acts and not the state ones;
 // any other location keeps the state formats. Under the Labour Codes the same
-// choice applies to the Occupational Safety, Health and Working Conditions
-// Code, which replaced them.
+// choice applies to all four Codes: each Code defines the appropriate
+// government the same way (the Central Government for an establishment of or
+// under the Central Government, railways, mines, oil fields, major ports, air
+// transport, telecommunication, banking, insurance, central public sector
+// undertakings and the others it lists; the State Government otherwise), so
+// a central-sphere location keeps the Central Code formats even where the
+// state's own final Code rules are in force (CS-01, 14 Dec 2026).
 //
 // When a location's types call for an Act and the library holds no format of
 // it for the location's sphere, Resolve reports format_not_supplied instead
@@ -49,7 +54,8 @@ var scopeTypeAct = map[string]string{
 }
 
 // scopeSphereActs are the old-law Acts whose rules come from the appropriate
-// government; scopeSphereCode is the Code that replaced them.
+// government; scopeSphereCode is the Code that replaced them. Every Labour
+// Code (codeActs, resolve.go) is a sphere Code: see the note above.
 var (
 	scopeSphereActs = map[string]bool{"clra": true, "bocw": true, "ismw": true}
 	scopeSphereCode = "code_oshwc"
@@ -61,10 +67,10 @@ var (
 )
 
 // scopeCentralSphere reports whether the Central Government is the
-// appropriate government of loc for act (an old-law sphere Act or the Code
-// that replaced them).
+// appropriate government of loc for act (an old-law sphere Act or any Labour
+// Code).
 func scopeCentralSphere(loc workforce.Location, act string) bool {
-	return strings.EqualFold(loc.AppropriateGovernment, "central") && (scopeSphereActs[act] || act == scopeSphereCode)
+	return strings.EqualFold(loc.AppropriateGovernment, "central") && (scopeSphereActs[act] || act == scopeSphereCode || codeActs[act])
 }
 
 // scopeSphereSkip: a state format of a sphere Act does not apply to a

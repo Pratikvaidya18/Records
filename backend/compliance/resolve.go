@@ -368,7 +368,9 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				if !inter {
 					if explicit {
 						a.State = "not_applicable"
-						if len(f.EstTypes) == 0 {
+						if f.ActCode == "ismw" {
+							a.Reason = fmt.Sprintf("Inter-State Migrant Workmen formats need the establishment type ismw; location is %s. Add the ismw type to the location only if inter-State migrant workmen are engaged there", strings.Join(known, "/"))
+						} else if len(f.EstTypes) == 0 {
 							a.Reason = fmt.Sprintf("Format did not declare establishment types; %s was not applied because the Act does not match the location type (%s)", f.ActCode, strings.Join(known, "/"))
 						} else {
 							a.Reason = fmt.Sprintf("Format applies to %s; location is %s", strings.Join(f.EstTypes, "/"), strings.Join(known, "/"))

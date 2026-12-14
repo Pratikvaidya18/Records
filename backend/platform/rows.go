@@ -295,13 +295,29 @@ func blank(s, fallback string) string {
 	return s
 }
 
+// establishmentKind reports whether s may be stored as a location
+// establishment type: every type the location API accepts
+// (establishmentTypes, locations.go). It used to allow only the first five,
+// so ismw, plantation, mine, motor_transport, beedi_cigar and other were
+// accepted by the API and lost on the next read (CS-04, 14 Dec 2026). The
+// table's CHECK constraint is dropped in storage/product.sql.
 func establishmentKind(s string) bool {
-	switch s {
-	case "shop", "commercial", "factory", "contractor_site", "bocw_site":
-		return true
-	default:
-		return false
+	return contains(establishmentTypes, s)
+}
+
+// mergeStoredTypes is a location's establishment types on read: the
+// location_establishment rows, plus any valid type the location's own detail
+// records that the rows lack. Both are written in one transaction, so the
+// only such type is one the old five-type filter dropped (CS-04); reading it
+// back restores it without a re-save.
+func mergeStoredTypes(rows, detail []string) []string {
+	out := append([]string{}, rows...)
+	for _, t := range detail {
+		if establishmentKind(t) && !contains(out, t) {
+			out = append(out, t)
+		}
 	}
+	return out
 }
 
 type userDetail struct {
@@ -462,7 +478,7 @@ func (d *pgDocs) locations(ctx context.Context, orgID string) ([]workforce.Locat
 		}
 		for i := range out {
 			if kinds := types[out[i].ID]; len(kinds) > 0 {
-				out[i].EstablishmentTypes = kinds
+				out[i].EstablishmentTypes = mergeStoredTypes(kinds, out[i].EstablishmentTypes)
 			}
 		}
 		return nil
