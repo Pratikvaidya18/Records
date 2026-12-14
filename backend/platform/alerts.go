@@ -48,7 +48,7 @@ func (s *Server) registerAlertRoutes() {
 // ---------- settings and preferences ----------
 
 func (s *Server) alertsSettingsFor(orgID string) (ReminderSettings, *apiError) {
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(orgID)
 	if err != nil {
 		return ReminderSettings{}, storageErr(err)
 	}
@@ -104,7 +104,7 @@ func (s *Server) handleAlertsPutSettings(w http.ResponseWriter, r *http.Request,
 	if errs := alertsValidateSettings(&in); len(errs) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "validation_failed", Msg: strings.Join(errs, "; "), Extra: map[string]any{"errors": errs}}
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -127,7 +127,7 @@ var alertsPhoneRe = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
 
 func (s *Server) alertsPrefs(orgID, userID string) ReminderPrefs {
 	p := ReminderPrefs{OrgID: orgID, UserID: userID, Language: "en", OptOut: map[string]bool{}}
-	if st, err := s.alertsStore(); err == nil {
+	if st, err := s.alertsStore(orgID); err == nil {
 		st.read(func(x *alertsState) {
 			if v, ok := x.Prefs[alertsPrefKey(orgID, userID)]; ok {
 				p = v
@@ -194,7 +194,7 @@ func (s *Server) handleAlertsPutPrefs(w http.ResponseWriter, r *http.Request, _ 
 			p.OptOut[k] = true
 		}
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -238,7 +238,7 @@ func alertsRunWindow(local time.Time, set ReminderSettings) (string, string) {
 
 // runReminders evaluates the org's rules now and delivers what is due.
 func (s *Server) runReminders(orgID, by string) (ReminderRun, error) {
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(orgID)
 	if err != nil {
 		return ReminderRun{}, err
 	}
@@ -344,7 +344,7 @@ func (s *Server) alertsDispatch(orgID string, msgs []OutboxMessage, members []al
 	for _, m := range members {
 		addr[m.User.ID] = m
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(orgID)
 	if err != nil {
 		return
 	}
@@ -422,7 +422,7 @@ func (s *Server) handleAlertsSummary(w http.ResponseWriter, r *http.Request, _ p
 
 // GET /alerts/reminders — reminders the caller received (any channel).
 func (s *Server) handleAlertsMine(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -457,7 +457,7 @@ func (s *Server) handleAlertsOutbox(w http.ResponseWriter, r *http.Request, _ pa
 	if offset < 0 {
 		offset = 0
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -499,7 +499,7 @@ func (s *Server) handleAlertsOutbox(w http.ResponseWriter, r *http.Request, _ pa
 }
 
 func (s *Server) handleAlertsRuns(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -520,7 +520,7 @@ func (s *Server) handleAlertsRuns(w http.ResponseWriter, _ *http.Request, _ para
 func (s *Server) alertsFeedToken(orgID, userID string) (ICSToken, bool) {
 	var t ICSToken
 	ok := false
-	if st, err := s.alertsStore(); err == nil {
+	if st, err := s.alertsStore(orgID); err == nil {
 		st.read(func(x *alertsState) {
 			for _, v := range x.Tokens {
 				if v.OrgID == orgID && v.UserID == userID {
@@ -546,7 +546,7 @@ func (s *Server) handleAlertsFeedStatus(w http.ResponseWriter, _ *http.Request, 
 // is shown once.
 func (s *Server) handleAlertsFeedCreate(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
 	tok := randomToken(24)
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -569,7 +569,7 @@ func (s *Server) handleAlertsFeedCreate(w http.ResponseWriter, _ *http.Request, 
 }
 
 func (s *Server) handleAlertsFeedRevoke(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -596,11 +596,11 @@ func (s *Server) handleAlertsICS(w http.ResponseWriter, r *http.Request, _ param
 	if len(tok) < 20 || len(tok) > 64 {
 		return errNotFoundAPI
 	}
-	st, err := s.alertsStore()
+	h := sha256Hex([]byte(tok))
+	st, err := s.alertsStore(s.alertsTokenOrg(h)) // the token names its tenant
 	if err != nil {
 		return repoErr(err)
 	}
-	h := sha256Hex([]byte(tok))
 	var t ICSToken
 	ok := false
 	st.read(func(x *alertsState) { t, ok = x.Tokens[h] })

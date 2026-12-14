@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"regexp"
 
 	"github.com/jackc/pgx/v5"
@@ -103,7 +104,7 @@ func projectState(st *fileState) projected {
 	return p
 }
 
-func (d *pgDocs) project(ctx context.Context, st *fileState) error {
+func (d *pgDocs) project(ctx context.Context, st *fileState, rev int64) error {
 	p := projectState(st)
 	if p.Tenants == 0 {
 		return nil
@@ -113,7 +114,17 @@ func (d *pgDocs) project(ctx context.Context, st *fileState) error {
 		return err
 	}
 	defer tx.Rollback(ctx)
-	if err := writeProjection(ctx, tx, st, p); err != nil {
+	// Under the document row lock, and only when st is still the committed
+	// revision: a replica starting while another commits must not write its
+	// older rows over the newer ones (users live in the rows, docsplit_users.go).
+	var cur int64
+	switch err := tx.QueryRow(ctx, `SELECT revision FROM records.platform_document WHERE id = 'state' FOR UPDATE`).Scan(&cur); {
+	case err == nil && cur != rev:
+		return nil // the newer commit wrote its own projection
+	case err != nil && !errors.Is(err, pgx.ErrNoRows):
+		return err
+	}
+	if err := writeProjection(withDocRev(ctx, rev), tx, st, p); err != nil {
 		return err
 	}
 	if err := tx.Commit(ctx); err != nil {

@@ -6,6 +6,7 @@ package platform
 // the second and fourth Saturday.
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"os"
@@ -44,6 +45,14 @@ func (s *Server) weeklyOffPath(orgID string) string {
 }
 
 func (s *Server) readWeeklyOff(orgID string) weeklyOffPolicy {
+	if pool := s.tenantDocPool(); pool != nil {
+		b, ok, err := tenantDocGet(context.Background(), pool, orgID, docWeeklyOff, "policy", s.weeklyOffPath(orgID))
+		var p weeklyOffPolicy
+		if err == nil && ok {
+			_ = json.Unmarshal(b, &p)
+		}
+		return p
+	}
 	b, err := os.ReadFile(s.weeklyOffPath(orgID))
 	if err != nil {
 		return weeklyOffPolicy{}
@@ -54,6 +63,9 @@ func (s *Server) readWeeklyOff(orgID string) weeklyOffPolicy {
 }
 
 func (s *Server) writeWeeklyOff(orgID string, p weeklyOffPolicy) error {
+	if pool := s.tenantDocPool(); pool != nil {
+		return tenantDocPut(context.Background(), pool, orgID, docWeeklyOff, "policy", p)
+	}
 	if err := os.MkdirAll(filepath.Dir(s.weeklyOffPath(orgID)), 0o700); err != nil {
 		return err
 	}

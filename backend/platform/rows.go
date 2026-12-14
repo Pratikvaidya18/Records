@@ -98,7 +98,9 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 			if _, err := tx.Exec(ctx, `SELECT set_config('records.actor', $1, true)`, u.ID); err != nil {
 				return err
 			}
-			ub, err := json.Marshal(userDetailOf(u))
+			ud := userDetailOf(u)
+			ud.DocRev = docRevOf(ctx)
+			ub, err := json.Marshal(ud)
 			if err != nil {
 				return err
 			}
@@ -118,7 +120,8 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 			userIDs = append(userIDs, id)
 			if _, err := tx.Exec(ctx, `INSERT INTO records.app_user (id, email, name, password_hash, home_tenant_id, detail)
 				VALUES ($1, $2, $3, $4, $5, $6::jsonb)
-				ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, home_tenant_id = EXCLUDED.home_tenant_id, detail = EXCLUDED.detail`,
+				ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, home_tenant_id = EXCLUDED.home_tenant_id, detail = CASE WHEN records.app_user.detail ? 'last_login_at' THEN EXCLUDED.detail || jsonb_build_object('last_login_at', records.app_user.detail -> 'last_login_at') ELSE EXCLUDED.detail END
+				WHERE COALESCE((records.app_user.detail ->> 'doc_rev')::bigint, 0) <= COALESCE((EXCLUDED.detail ->> 'doc_rev')::bigint, 0)`,
 				id, u.Email, blank(u.Name, u.Email), u.PasswordHash, o.ID, ub); err != nil {
 				return fmt.Errorf("user %s: %w", id, err)
 			}
@@ -157,29 +160,8 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 		if _, err := tx.Exec(ctx, `DELETE FROM records.membership WHERE tenant_id = $1 AND NOT (user_id = ANY($2::text[]))`, o.ID, userIDs); err != nil {
 			return fmt.Errorf("membership remove %s: %w", o.ID, err)
 		}
-		hashes := make([]string, 0)
-		for _, s := range st.Sessions {
-			if s.OrgID == o.ID && s.Hash != "" && s.UserID != "" && !s.ExpiresAt.IsZero() {
-				hashes = append(hashes, s.Hash)
-			}
-		}
-		if _, err := tx.Exec(ctx, `DELETE FROM records.user_session WHERE tenant_id = $1 AND NOT (id = ANY($2::text[]))`, o.ID, hashes); err != nil {
-			return fmt.Errorf("session remove %s: %w", o.ID, err)
-		}
-		for _, s := range st.Sessions {
-			if s.OrgID != o.ID || s.Hash == "" || s.UserID == "" || s.ExpiresAt.IsZero() {
-				continue
-			}
-			sb, err := json.Marshal(sessionDetail{CSRF: s.CSRF, PwGen: s.PwGen, CreatedAt: s.CreatedAt, Device: s.Device, IPPrefix: s.IPPrefix})
-			if err != nil {
-				return err
-			}
-			if _, err := tx.Exec(ctx, `INSERT INTO records.user_session (id, user_id, tenant_id, expires_at, detail) VALUES ($1, $2, $3, $4, $5::jsonb)
-				ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, tenant_id = EXCLUDED.tenant_id, expires_at = EXCLUDED.expires_at, revoked_at = NULL, detail = EXCLUDED.detail`,
-				s.Hash, s.UserID, o.ID, s.ExpiresAt, sb); err != nil {
-				return fmt.Errorf("session %s: %w", s.UserID, err)
-			}
-		}
+		// Sessions are not projected: records.user_session is authoritative
+		// (Phase 2 step 2 (e)1, docsplit_sessions.go).
 		if sub, ok := st.Subscriptions[o.ID]; ok {
 			plan := sub.TrialTier
 			if plan == "" {
@@ -323,6 +305,17 @@ func establishmentKind(s string) bool {
 }
 
 type userDetail struct {
+	// Phase 2 step 2 (e) users: the whole user, so app_user is its source of
+	// truth (docsplit_users.go). DocRev is the document revision that wrote it.
+	DocID       string   `json:"doc_id,omitempty"`
+	DocRev      int64    `json:"doc_rev,omitempty"`
+	Name        string   `json:"name,omitempty"`
+	Role        string   `json:"role,omitempty"`
+	LocationIDs []string `json:"location_ids,omitempty"`
+	MFASecret   string   `json:"mfa_secret,omitempty"`
+	MFAPending  string   `json:"mfa_pending,omitempty"`
+	MFAEnabled  bool     `json:"mfa_enabled,omitempty"`
+
 	Consents          []UserConsent `json:"consents,omitempty"`
 	LastLoginAt       *time.Time    `json:"last_login_at,omitempty"`
 	PasswordChangedAt time.Time     `json:"password_changed_at,omitempty"`
@@ -333,7 +326,8 @@ type userDetail struct {
 }
 
 func userDetailOf(u User) userDetail {
-	return userDetail{Consents: u.Consents, LastLoginAt: u.LastLoginAt, PasswordChangedAt: u.PasswordChangedAt, PwGen: u.PwGen, ResetHash: u.ResetHash, ResetExpires: u.ResetExpires, CreatedAt: u.CreatedAt}
+	return userDetail{DocID: u.ID, Name: u.Name, Role: u.Role, LocationIDs: u.LocationIDs, MFASecret: u.MFASecret, MFAPending: u.MFAPending, MFAEnabled: u.MFAEnabled,
+		Consents: u.Consents, LastLoginAt: u.LastLoginAt, PasswordChangedAt: u.PasswordChangedAt, PwGen: u.PwGen, ResetHash: u.ResetHash, ResetExpires: u.ResetExpires, CreatedAt: u.CreatedAt}
 }
 
 type sessionDetail struct {
@@ -508,7 +502,8 @@ func scanUser(id, email, name, hash, home string, detail []byte, role string, pl
 			return User{}, err
 		}
 	}
-	u := User{ID: id, OrgID: home, Name: name, Email: email, PasswordHash: hash, Role: role, LocationIDs: places, Consents: extra.Consents, LastLoginAt: extra.LastLoginAt, PasswordChangedAt: extra.PasswordChangedAt, PwGen: extra.PwGen, ResetHash: extra.ResetHash, ResetExpires: extra.ResetExpires, CreatedAt: extra.CreatedAt}
+	u := User{ID: id, OrgID: home, Name: name, Email: email, PasswordHash: hash, Role: role, LocationIDs: places, Consents: extra.Consents, LastLoginAt: extra.LastLoginAt, PasswordChangedAt: extra.PasswordChangedAt, PwGen: extra.PwGen, ResetHash: extra.ResetHash, ResetExpires: extra.ResetExpires, CreatedAt: extra.CreatedAt,
+		MFASecret: extra.MFASecret, MFAPending: extra.MFAPending, MFAEnabled: extra.MFAEnabled} // (e) users: rows keep the MFA state
 	if u.LocationIDs == nil {
 		u.LocationIDs = []string{}
 	}

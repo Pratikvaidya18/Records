@@ -2,7 +2,10 @@
 
 package platform
 
-import "sort"
+import (
+	"context"
+	"sort"
+)
 
 // Session listing and bulk revocation (auth_sessions.go). The in-memory
 // document holds every session in both stores: with Postgres it is loaded
@@ -13,6 +16,24 @@ import "sort"
 
 // ListUserSessions lists the user's unexpired sessions, oldest first.
 func (f *FileStore) ListUserSessions(userID string) ([]Session, error) {
+	if pg := f.postgres(); pg != nil { // (e)1
+		if userID == "" {
+			return []Session{}, nil
+		}
+		all, err := pg.sessionsOfUser(context.Background(), userID)
+		if err != nil {
+			return nil, err
+		}
+		now := f.clock()
+		out := []Session{}
+		for _, s := range all {
+			if s.ExpiresAt.After(now) {
+				out = append(out, s)
+			}
+		}
+		sortSessions(out)
+		return out, nil
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	now := f.clock()
@@ -36,6 +57,22 @@ func (f *FileStore) ListUserSessions(userID string) ([]Session, error) {
 func (f *FileStore) DeleteUserSessions(userID, keep string) (int, error) {
 	if userID == "" {
 		return 0, nil
+	}
+	if pg := f.postgres(); pg != nil { // (e)1
+		all, err := pg.sessionsOfUser(context.Background(), userID)
+		if err != nil {
+			return 0, err
+		}
+		hashes := []string{}
+		for _, s := range all {
+			if s.Hash != keep {
+				hashes = append(hashes, s.Hash)
+			}
+		}
+		if _, err := pg.dropSessions(context.Background(), hashes); err != nil {
+			return 0, err
+		}
+		return len(hashes), nil
 	}
 	n := 0
 	err := f.mutate(func(st *fileState) (func(), error) {

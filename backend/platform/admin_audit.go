@@ -37,6 +37,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // AuditEntry is one line of the audit log.
@@ -71,6 +73,9 @@ type auditLog struct {
 	mu    sync.Mutex
 	dir   string
 	heads map[string]auditHead // org|month
+	// pg is set when the server has Postgres: the chain lives in
+	// records.audit_event / audit_head (docsplit_audit.go).
+	pg *pgxpool.Pool
 }
 
 func newAuditLog(dataDir string) *auditLog {
@@ -132,6 +137,9 @@ func (l *auditLog) head(orgID, month string) (auditHead, error) {
 
 // append writes e (Seq and Prev are assigned here) and returns it.
 func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
+	if l.pg != nil {
+		return l.pgAppend(e)
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	month := e.Time.UTC().Format("2006-01")
@@ -177,6 +185,9 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 
 // months lists the months that have a log file for orgID, newest first.
 func (l *auditLog) months(orgID string) []string {
+	if l.pg != nil {
+		return l.pgMonths(orgID)
+	}
 	if !validOrgID(orgID) {
 		return nil
 	}
@@ -193,6 +204,9 @@ func (l *auditLog) months(orgID string) []string {
 
 // orgs lists every org with an audit directory.
 func (l *auditLog) orgs() []string {
+	if l.pg != nil {
+		return l.pgOrgs()
+	}
 	ents, _ := os.ReadDir(l.dir)
 	var out []string
 	for _, e := range ents {
@@ -206,6 +220,9 @@ func (l *auditLog) orgs() []string {
 
 // read returns the entries of one file in order.
 func (l *auditLog) read(orgID, month string) ([]AuditEntry, error) {
+	if l.pg != nil {
+		return l.pgRead(orgID, month)
+	}
 	logPath, _, err := l.paths(orgID, month)
 	if err != nil {
 		return nil, err
@@ -232,6 +249,9 @@ func (l *auditLog) read(orgID, month string) ([]AuditEntry, error) {
 
 // rawFile returns a log file's bytes (privacy export).
 func (l *auditLog) rawFile(orgID, month string) ([]byte, error) {
+	if l.pg != nil {
+		return l.pgRawFile(orgID, month)
+	}
 	logPath, _, err := l.paths(orgID, month)
 	if err != nil {
 		return nil, err
@@ -251,6 +271,9 @@ type AuditVerification struct {
 
 // verify recomputes the chain of one file and compares it with its head.
 func (l *auditLog) verify(orgID, month string) AuditVerification {
+	if l.pg != nil {
+		return l.pgVerify(orgID, month)
+	}
 	v := AuditVerification{OrgID: orgID, Month: month}
 	logPath, headPath, err := l.paths(orgID, month)
 	if err != nil {
@@ -435,7 +458,11 @@ func (a *auditRecorder) finish() {
 }
 
 func (s *Server) auditLog() *auditLog {
-	s.admin.auditOnce.Do(func() { s.admin.audit = newAuditLog(s.cfg.DataDir) })
+	s.admin.auditOnce.Do(func() {
+		l := newAuditLog(s.cfg.DataDir)
+		l.pg = s.tenantDocPool()
+		s.admin.audit = l
+	})
 	return s.admin.audit
 }
 

@@ -5,10 +5,12 @@ package platform
 // delete, approve, download. Notifications are ticks too.
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"unicode/utf8"
 )
@@ -143,6 +145,31 @@ func (s *Server) uamPath(orgID, userID string) string {
 }
 
 func (s *Server) readGrant(orgID, userID string) uamGrant {
+	g, _ := s.readGrantOK(orgID, userID)
+	return g
+}
+
+// readGrantOK reads the person's grant; ok is false when none was saved.
+func (s *Server) readGrantOK(orgID, userID string) (uamGrant, bool) {
+	if pool := s.tenantDocPool(); pool != nil {
+		g := uamGrant{Ticks: map[string]map[string]bool{}}
+		b, ok, err := tenantDocGet(context.Background(), pool, orgID, docGrant, userID, s.uamPath(orgID, userID))
+		if err != nil || !ok {
+			return g, false
+		}
+		_ = json.Unmarshal(b, &g)
+		if g.Ticks == nil {
+			g.Ticks = map[string]map[string]bool{}
+		}
+		return g, true
+	}
+	if _, err := os.Stat(s.uamPath(orgID, userID)); err != nil {
+		return uamGrant{Ticks: map[string]map[string]bool{}}, false
+	}
+	return s.readGrantFile(orgID, userID), true
+}
+
+func (s *Server) readGrantFile(orgID, userID string) uamGrant {
 	b, err := os.ReadFile(s.uamPath(orgID, userID))
 	if err != nil {
 		return uamGrant{Ticks: map[string]map[string]bool{}}
@@ -156,6 +183,9 @@ func (s *Server) readGrant(orgID, userID string) uamGrant {
 }
 
 func (s *Server) writeGrant(orgID, userID string, g uamGrant) error {
+	if pool := s.tenantDocPool(); pool != nil {
+		return tenantDocPut(context.Background(), pool, orgID, docGrant, userID, g)
+	}
 	if err := os.MkdirAll(filepath.Dir(s.uamPath(orgID, userID)), 0o700); err != nil {
 		return err
 	}
@@ -175,8 +205,8 @@ func (s *Server) applyGrant(a *authCtx) {
 	}
 	s.resolveCustomRole(a)
 	defer capReviewRoleWrites(a) // role_enforcement.go: ticks never give a review-only role preparer writes
-	path := s.uamPath(a.Org.ID, a.User.ID)
-	if _, err := os.Stat(path); err != nil {
+	g, saved := s.readGrantOK(a.Org.ID, a.User.ID)
+	if !saved {
 		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
 			g := uamGrant{Ticks: c.Ticks}
 			s.overlayTicks(a, g)
@@ -185,7 +215,6 @@ func (s *Server) applyGrant(a *authCtx) {
 		}
 		return
 	}
-	g := s.readGrant(a.Org.ID, a.User.ID)
 	s.overlayTicks(a, g)
 	a.Notify = g.Notify
 }
@@ -317,6 +346,17 @@ func (s *Server) rolesDir(orgID string) string {
 }
 
 func (s *Server) readCustomRole(orgID, id string) (customRole, bool) {
+	if pool := s.tenantDocPool(); pool != nil {
+		if id == "" {
+			return customRole{}, false
+		}
+		b, ok, err := tenantDocGet(context.Background(), pool, orgID, docRole, id, filepath.Join(s.rolesDir(orgID), id+".json"))
+		var c customRole
+		if err != nil || !ok || json.Unmarshal(b, &c) != nil {
+			return customRole{}, false
+		}
+		return c, true
+	}
 	b, err := os.ReadFile(filepath.Join(s.rolesDir(orgID), id+".json"))
 	if err != nil {
 		return customRole{}, false
@@ -329,6 +369,29 @@ func (s *Server) readCustomRole(orgID, id string) (customRole, bool) {
 }
 
 func (s *Server) listCustomRoles(orgID string) []customRole {
+	if pool := s.tenantDocPool(); pool != nil {
+		// legacy role files are imported once (kept for one release)
+		if ents, err := os.ReadDir(s.rolesDir(orgID)); err == nil {
+			for _, e := range ents {
+				if !e.IsDir() && strings.HasSuffix(e.Name(), ".json") {
+					s.readCustomRole(orgID, strings.TrimSuffix(e.Name(), ".json"))
+				}
+			}
+		}
+		all, err := tenantDocList(context.Background(), pool, orgID, docRole)
+		if err != nil {
+			return nil
+		}
+		var out []customRole
+		for _, b := range all {
+			var c customRole
+			if json.Unmarshal(b, &c) == nil {
+				out = append(out, c)
+			}
+		}
+		sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+		return out
+	}
 	ents, err := os.ReadDir(s.rolesDir(orgID))
 	if err != nil {
 		return nil
@@ -374,6 +437,13 @@ func (s *Server) handleUAMRolePut(w http.ResponseWriter, r *http.Request, _ para
 		return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
 	}
 	id := in.ID
+	if pool := s.tenantDocPool(); pool != nil {
+		if err := tenantDocPut(r.Context(), pool, a.Org.ID, docRole, id, in); err != nil {
+			return storageErr(err)
+		}
+		writeJSON(w, http.StatusOK, in)
+		return nil
+	}
 	if err := os.MkdirAll(s.rolesDir(a.Org.ID), 0o700); err != nil {
 		return storageErr(err)
 	}
@@ -420,17 +490,13 @@ func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, 
 	if e != nil {
 		return e
 	}
-	g := s.readGrant(a.Org.ID, u.ID)
+	g, customised := s.readGrantOK(a.Org.ID, u.ID)
 	prefed := ticksFromRole(u.Role)
 	for id, t := range seededRoleTicks(u.Role) {
 		prefed[id] = t
 	}
 	if c, ok := s.readCustomRole(a.Org.ID, u.Role); ok && len(c.Ticks) > 0 {
 		prefed = c.Ticks
-	}
-	customised := false
-	if _, err := os.Stat(s.uamPath(a.Org.ID, u.ID)); err == nil {
-		customised = true
 	}
 	shown := prefed
 	if customised {

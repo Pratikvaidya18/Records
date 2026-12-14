@@ -706,6 +706,17 @@ func (f *FileStore) DeleteAssignment(orgID, contractID, id string) error {
 }
 
 func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
+	if pg := f.postgres(); pg != nil { // (e)1: records.work_context
+		c, ok, err := pg.workContext(context.Background(), orgID, workContextKey(userID, orgID, ""))
+		if err != nil {
+			return WorkContext{}, err
+		}
+		if ok && c.OrgID == orgID {
+			c.LocationIDs = append([]string{}, c.LocationIDs...)
+			return c, nil
+		}
+		return WorkContext{OrgID: orgID, UserID: userID, LocationIDs: []string{}}, nil
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if c, ok := f.st.Org2.Contexts[workContextKey(userID, orgID, "")]; ok && c.OrgID == orgID {
@@ -719,6 +730,14 @@ func (f *FileStore) SessionWorkContext(orgID, userID, session string) (WorkConte
 	if session == "" {
 		return WorkContext{}, false, nil
 	}
+	if pg := f.postgres(); pg != nil { // (e)1
+		c, ok, err := pg.workContext(context.Background(), orgID, workContextKey(userID, orgID, session))
+		if err != nil || !ok || c.OrgID != orgID || c.UserID != userID {
+			return WorkContext{}, false, err
+		}
+		c.LocationIDs = append([]string{}, c.LocationIDs...)
+		return c, true, nil
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if c, ok := f.st.Org2.Contexts[workContextKey(userID, orgID, session)]; ok && c.OrgID == orgID && c.UserID == userID {
@@ -729,6 +748,17 @@ func (f *FileStore) SessionWorkContext(orgID, userID, session string) (WorkConte
 }
 
 func (f *FileStore) PutWorkContext(c WorkContext) error {
+	if pg := f.postgres(); pg != nil { // (e)1: no document write
+		f.mu.RLock()
+		_, inDoc := f.st.Users[c.UserID]
+		f.mu.RUnlock()
+		if !inDoc {
+			if _, err := pg.userByID(context.Background(), c.UserID); err != nil {
+				return ErrNotFound
+			}
+		}
+		return pg.putWorkContext(context.Background(), c)
+	}
 	return f.mutate(func(st *fileState) (func(), error) {
 		if _, ok := st.Users[c.UserID]; !ok {
 			if f.postgres() == nil {

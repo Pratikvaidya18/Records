@@ -2,7 +2,6 @@ package platform
 
 import (
 	"context"
-	"os"
 	"sort"
 	"strconv"
 	"testing"
@@ -19,10 +18,10 @@ import (
 // it re-creates the old tenant-wide constraint, which fails once any tenant
 // legitimately holds one code twice.
 func TestPostgresKeepsEmployee001OfEachClient(t *testing.T) {
-	dsn := os.Getenv("RECORDS_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("RECORDS_TEST_DATABASE_URL is not set")
-	}
+	// A database of its own: the test drops and re-adds a constraint on
+	// records.employee, which fails on a reused database holding other
+	// tests' duplicate codes.
+	dsn := pgFreshDB(t)
 	ctx := context.Background()
 	n := strconv.FormatInt(time.Now().UnixNano(), 10)
 	org := "org-codes-" + n

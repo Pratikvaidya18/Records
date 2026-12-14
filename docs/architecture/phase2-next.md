@@ -124,3 +124,79 @@ type WorkContextStore, BundleStore, GovStore, ReviewStore, ... // one per fileSt
 - Once sessions, users and datasets have moved, writes no longer conflict on the document. A replica then only needs to reload the remaining small document on `ErrConflict` (re-read, re-apply, retry). That is the point where 2+ replicas become safe for writes.
 
 **Existing data.** Every backfill reads the current document, so no export or import step is needed. Take a backup first: `pg_dump` of `records.platform_document` plus the `DataDir` JSON cache. Each step is reversible for one release, because the document keeps being written until the section is removed.
+
+## (e) Progress and deviations, Phase 2 step 2 (branch feat-phase2-docsplit-20261214)
+
+**Increment 1 (done): conflict-safe document commits.** This deviates from the order above. The doc puts reload-and-retry last, after sessions, users and datasets have moved. It is done first, as a correctness net for every section, because it is small and generic:
+- Every write already goes through `FileStore.mutate` (68 call sites; `persist` has no other caller). On `ErrConflict` from the commit, `mutate` now reloads the committed document (`reloadLocked`), applies the same closure again to the fresh state and retries, up to 16 times. An `ErrConflict` returned by the closure itself (a domain conflict such as a duplicate email) is never retried.
+- An AST audit of all 68 closures (tool kept at /workspace/records/docsplit-tools/mutaudit) found only idempotent assignments to captured results, so re-applying is safe. New closures must keep that contract (see the comment on `mutate`).
+- The row fingerprints (rows_sig.go) are reset from the reloaded state, because the relational rows always equal the projection of the committed document. Without this, a tenant changed by another replica could be skipped wrongly.
+- Read freshness: `Server.Handler` calls `FileStore.Refresh` before every request. That is one single-row revision read, followed by a reload only when another replica has committed. A 2 s background poll covers timers and workers.
+- Test: `TestTwoInstancesConcurrentWritesNoLostUpdates` runs two Servers on one Postgres with concurrent member creation, cross-instance sign-ins and uploads on both. Before this change, instance B's writes failed (404 because of its stale org view, and 409 on conflicts). After it, every write succeeds and both instances list all members and uploads.
+- **Cost that remains:** every write still rewrites the whole document, and a conflict reloads the whole document. That is correct but slow under high write rates, which is why the section split below is still needed for throughput.
+
+**Still to do, in the doc's order:** (1) sessions and work contexts made authoritative in `records.user_session` plus a new `records.work_context` table (RLS `tenant_scope`; cross-tenant list and revoke through SECURITY DEFINER functions like `lookup_session`); (2) users; (3) datasets; (4) bundles and returns, together with (d); (5) the rest. Rollback note for (1): an older binary would rewrite `user_session` from a document without sessions, which signs everyone out. Data is not lost, but announce it.
+
+**Not covered by the document and still per-process:** several side stores write JSON files under `DataDir` outside `platform_document`, including alerts (alerts_store.go), notices, admin audit, feedback, holiday calendar, UAM and weekly-offs. With 2+ replicas these diverge unless they move to Postgres. Until then, keep writes on one replica (sticky routing) or move each of these stores first.
+
+**Backup before deploying any step:** `pg_dump -t records.platform_document -t records.user_session -t records.app_user -t records.membership` plus a copy of `DataDir` (platform.json and the side-store JSON files). Increment 1 changes no schema and no stored data.
+
+**Increment 1b (done): writers serialised by the document row lock.** The optimistic loop from increment 1 could run out of retries under load. In the full suite on 14 Dec 2026 an upload returned 409: the other replica kept winning the race while this one reloaded a large document, so 16 retries were not enough. That can happen in production too. `mutate` now opens a transaction and takes `SELECT revision ... FOR UPDATE` on the document row first, so writers on all replicas wait for each other instead of racing. If the row is newer than the in-memory copy, the committed body is loaded inside the same transaction before the change runs. The revision check stays as a guard. The optimistic loop (now with jittered backoff and a clean "still contended" error) runs only for the very first commit, when no row exists to lock. Lock order is always `f.mu`, then the row. The replica tests use a database of their own (`pgFreshDB`), and `TestReplicaWritesUnderContentionNeverConflict` runs a third replica committing in a tight loop while two others write.
+
+**Increment 2, (e)1 (done): sessions and work contexts.**
+- `records.user_session` is now authoritative. `PutSession`, `DeleteSession`, `DeleteUserSessions`, `ListUserSessions` and `DeleteUser` read and write it directly. The rows.go projection no longer writes or deletes session rows.
+- The new `records.work_context` table has key `(tenant_id, key)`, RLS `tenant_scope` and a session index. It holds work contexts, which are no longer in the document.
+- Cross-tenant session work (one user's sessions in several groups, revoking before a tenant is chosen) goes through SECURITY DEFINER functions modelled on `lookup_session`: `sessions_of_user`, `drop_sessions` (also drops those sessions' contexts) and `prune_sessions`.
+- The SQL lives in the new file `storage/docsplit.sql`. It is applied by `applyStorageSchema` and, tolerantly, by `applyDocsplitDDL` on open.
+- Backfill (`backfillSessionSections`) runs on open. It copies the live sessions and the contexts from an older document into the tables, keyed by id with `ON CONFLICT DO NOTHING`, so it is idempotent. Each row has its own savepoint, so a row whose user or tenant is gone is skipped and logged. Then it removes both sections from the document. Expired sessions are not copied.
+- Effect: a sign-in now saves the document once, for the last-login timestamp on the user, which moves with users in (e)2. Before, it saved 3 times.
+- Without Postgres (tests, dev), the document keeps both sections exactly as before.
+- **Rollback:** an older binary rewrites `user_session` from a document without sessions, so it signs everyone out. Data is not lost.
+- **Mixed versions:** do not run an old and a new replica together, because the old one's projection deletes the new one's session rows. Deploy by stop-then-start, which is today's single-replica deploy.
+- **Desk org removal:** removing the Karma desk org (karma_desk.go) no longer clears that org's work_context rows. The leftover rows are harmless and are never read without the org.
+
+**Next, (e)2 users (not started):** make `records.app_user` and `membership` authoritative. The 29 `st.Users` call sites include checks inside other mutate closures (PutUser email uniqueness, PutWorkContext). Each needs a repository read, and email uniqueness becomes the `lower(email)` unique index.
+
+**Plan: DataDir JSON side stores to Postgres** (notices are already done in records.notice_state on feat-phase2-objects-20261214):
+
+| Store | File | Target table | Notes |
+|---|---|---|---|
+| Alerts and reminders | alerts_store.go | `records.alert_state(tenant_id, kind, id, body jsonb, updated_at)` | One row per setting, sent key, outbox message, run and feed token. Sent-key uniqueness becomes the PK, which removes duplicate reminders across replicas. |
+| Admin audit | admin_audit.go | `records.admin_audit_event`, append-only | Global (platform admin), so no RLS. Restricted by grants instead. |
+| Feedback | feedback.go | `records.feedback(tenant_id, id, body, created_at)` | RLS tenant_scope. |
+| Holiday calendar | holiday_calendar.go | `records.holiday_calendar_doc(tenant_id, id, body, revision)` | Optimistic per-row revision. |
+| User access grants | uam.go | `records.uam_grant(tenant_id, user_id, body, revision)` | RLS tenant_scope. |
+| Weekly offs | weeklyoff.go | `records.weekly_off(tenant_id, location_id, body)` | RLS tenant_scope. |
+
+Each store follows the notice_state pattern: a row lock for read-modify-write, a one-off idempotent import of the JSON file on open (keyed by id, the file kept for one release), and new SQL in `storage/docsplit.sql`. Until they move, run one replica, or route writes for these screens to one replica.
+
+
+**Increment 3 (done): follow-ups, last sign-in and side stores.** Built on branch wip-docsplit-stores-20261214; feat-phase2-docsplit-20261214 is fast-forwarded to it.
+- **Work contexts of removed orgs:** when an org leaves the document (for example the Karma desk clean-up, karma_desk.go dropOrg), mutateLocked deletes its work_context rows in the same transaction.
+- **Test fix:** TestPostgresKeepsEmployee001OfEachClient now runs on its own database, because it drops and re-adds a constraint that fails on a reused database.
+- **(e)2 part 1, last sign-in:** the last sign-in is written straight to app_user.detail by records.touch_last_login, a SECURITY DEFINER function. The projection keeps the stored value when it re-projects users. A sign-in now saves the document zero times, down from 3. The rest of the users section (st.Users as the source of truth) is still in the document.
+- **Side stores:**
+  - **Feedback, weekly-off policy, access grants and custom roles** move to records.tenant_doc(tenant_id, kind, key, body), which has RLS tenant_scope. Feedback appends run under the row lock (tenantDocUpdate), so concurrent notes from two replicas are all kept. A missing record is imported once from its legacy file (ON CONFLICT DO NOTHING), and the file stays in place for one release. Without Postgres, the files are used as before.
+  - **Alerts** move to records.global_doc (kind 'alerts'), with a row-locked read-modify-write and a revision-based reload for readers. DataDir/alerts.json is imported once.
+    - **Deviation:** this store is global, with no RLS, like rate_limit. It holds every org's alert data in one aggregate, the ICS feed looks up a token before any tenant is known, and pruning spans orgs. Split per tenant in increment 4.
+  - **Holiday calendar** was already in Postgres (holidayPgStore), so there was nothing to move.
+  - **Admin audit** (a hash-chained log plus head file under DataDir) has not moved yet. Plan: an append-only records.admin_audit_event with the chain head kept in a row-locked single row, so two replicas append to one chain. Done in increment 4.
+- **Tests:** TestLastLoginStoredOnUserRow, TestOrgRemovalDropsWorkContexts, TestTenantDocSideStoresAcrossReplicas (20 concurrent feedback notes from 2 replicas, cross-replica weekly-off, legacy import), TestTenantDocTenantIsolation (non-bypass-RLS role) and TestAlertsStoreSharedAcrossReplicas (20 concurrent writes from 2 replicas).
+
+**Increment 4 (done): users, admin audit and alerts per tenant.**
+- **(e)2 users:** records.app_user (with membership) is the source of truth. Each projected row holds the whole user in app_user.detail: doc_id, name, role, the raw location ids, MFA state, consents, reset and password fields. It is stamped with doc_rev, the document revision that wrote it. The document body keeps only the users the tables cannot hold: an org not in the document, no email or password hash, or an email that differs from another user's only by case. Nothing is lost (docsplit_users.go).
+  - **Loading:** the body and the users are read in one REPEATABLE READ snapshot. Users still in the body win. All others come from records.doc_users() (SECURITY DEFINER): rows with doc_rev whose membership is in their home tenant, and whose tenant is still in the document. When two rows name one user (an email that moved onto an older row), the higher doc_rev wins. The in-transaction reload under the row lock reads them the same way.
+  - **Writing:** users are still changed by the same 29 st.Users code paths under the document row lock. The projection writes their rows in the same transaction, and the body is saved without them. The users map is spliced out of the encoded bytes, so the document is not encoded twice. The app_user upsert only replaces a row with an equal or higher doc_rev, so a stale writer cannot overwrite a newer row. The start-up projection now runs under the row lock, and only when its copy is still the committed revision.
+  - **Deviation:** the plan above said each st.Users read becomes a repository read. Instead, the in-memory map stays as a cache loaded from the tables, because every user write already holds the row lock. This keeps PutUser's email check and the work-context checks unchanged and atomic. The email check is also backed by a new unique index on lower(email). The index is tolerant: it warns instead of failing when existing rows collide.
+  - **Fix on the way:** the Postgres reads (UserByID, UserByEmail, ListUsers) dropped MFA state, so with Postgres an MFA user could sign in without a code. The rows now keep it.
+  - **Rollback:** an older binary reads users only from the body. Before rolling back, stop every replica and run storage/docsplit_rollback_users.sql once. It is idempotent and puts every table-held user back into the body. TestUsersBackfillFromOldDocument checks it.
+- **Admin audit:** records.admin_audit_event(tenant_id, month, seq, line) is append-only: a trigger rejects UPDATE. records.admin_audit_head(tenant_id, month, seq, last) is the chain head. Both have RLS tenant_scope. The names avoid the existing product audit table records.audit_event.
+  - An append takes the head row FOR UPDATE, writes line seq+1 and moves the head, so appends from 2 replicas form one verifiable chain.
+  - The legacy DataDir/audit/<org>/<month>.jsonl file is imported once, byte for byte, with its own head file. A chain that verified still verifies, a tampered file still fails, and appends continue the same chain. The raw export starts with the original bytes.
+  - Org listing across tenants uses records.admin_audit_orgs() (SECURITY DEFINER).
+- **Alerts per tenant:** the state moves from the single global row to a records.tenant_doc row per tenant (kind 'alerts', RLS), with the row-locked read-modify-write. Readers decode only when the row's xmin moved.
+  - The ICS feed resolves its token before any tenant is known through records.alert_token(hash, tenant_id) (RLS), kept in sync in the same transaction, and records.alert_token_tenant() (SECURITY DEFINER).
+  - Pruning is now per tenant.
+  - Each tenant's row is imported once from the earlier global row, or else from alerts.json, keeping only that tenant's entries. The global row is left in place for one release.
+- **Tests:** TestUsersLiveInTables, TestUsersConcurrentAcrossReplicas, TestUsersBackfillFromOldDocument, TestUsersKeptInBodyAndStaleRowGuard, TestAuditChainSharedAcrossReplicas, TestAuditChainLegacyImport, TestAuditTablesTenantIsolation, TestAlertsStoreSharedAcrossReplicas (now per tenant), TestAlertsTokenLookupAcrossReplicas, TestAlertsImportFromGlobalRow and TestAlertsTablesTenantIsolation (non-bypass-RLS role).
+- **Still in the document:** datasets, bundles and returns (with (d)), governance, review, scope and MySpace. Every write still saves the whole remaining body, serialised behind the row lock. That is correct with 2+ replicas, but it is the throughput limit.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -35,6 +36,9 @@ type pgDocs struct {
 	// register outputs) as of the last committed save (rows_sig.go,
 	// projection_sig.go). Guarded by the FileStore write lock.
 	sigs map[string]tenantSig
+	// done is closed by Close and stops the revision poller (store.go).
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
 func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
@@ -73,9 +77,10 @@ func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
 			return nil, err
 		}
 	}
-	applyScaleDDL(ctx, pool) // Phase 2 step 1 (limiter_store.go): tolerant, logs and continues
+	applyScaleDDL(ctx, pool)    // Phase 2 step 1 (limiter_store.go): tolerant, logs and continues
+	applyDocsplitDDL(ctx, pool) // Phase 2 step 2 (docsplit_sessions.go): tolerant
 	rememberJournalPool(pool)
-	return &pgDocs{pool: pool}, nil
+	return &pgDocs{pool: pool, done: make(chan struct{})}, nil
 }
 
 func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
@@ -99,7 +104,7 @@ func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
 	if dir == "" {
 		return nil
 	}
-	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql", "gaps.sql", "holidays.sql", "scale.sql"} {
+	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql", "gaps.sql", "holidays.sql", "scale.sql", "docsplit.sql"} {
 		b, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			return err
@@ -127,6 +132,11 @@ func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
 }
 
 func (d *pgDocs) Close() {
+	d.closeOnce.Do(func() {
+		if d.done != nil {
+			close(d.done)
+		}
+	})
 	forgetJournalPool(d.pool)
 	d.pool.Close()
 }
@@ -185,24 +195,8 @@ func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision
 		return 0, err
 	}
 	defer tx.Rollback(ctx)
-	var next int64
-	if revision == 0 {
-		err = tx.QueryRow(ctx, `INSERT INTO records.platform_document (id, body, revision) VALUES ($1, $2::jsonb, 1) ON CONFLICT (id) DO NOTHING RETURNING revision`, id, body).Scan(&next)
-	} else {
-		err = tx.QueryRow(ctx, `UPDATE records.platform_document SET body = $2::jsonb, revision = revision + 1, updated_at = now() WHERE id = $1 AND revision = $3 RETURNING revision`, id, body, revision).Scan(&next)
-	}
-	if errors.Is(err, pgx.ErrNoRows) {
-		d.sigs = nil // another process saved: its rows may differ from ours
-		return 0, ErrConflict
-	}
+	next, sigs, err := d.saveStateTx(ctx, tx, id, body, revision, st)
 	if err != nil {
-		return 0, err
-	}
-	proj := projectState(st)
-	sigs := tenantSigs(st, proj)
-	rowsSkipSet, skip := skipFor(d.sigs, sigs)
-	ctx = withProjSkip(withRowsSkip(ctx, rowsSkipSet), skip)
-	if err := writeProjection(ctx, tx, st, proj); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -210,6 +204,38 @@ func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision
 	}
 	d.sigs = sigs
 	return next, nil
+}
+
+// saveStateTx writes the document (revision-checked) and the projection in
+// the caller's transaction and returns the new revision and the row
+// fingerprints to remember once the caller commits.
+func (d *pgDocs) saveStateTx(ctx context.Context, tx pgx.Tx, id string, body []byte, revision int64, st *fileState) (int64, map[string]tenantSig, error) {
+	var next int64
+	var err error
+	if id == "state" {
+		body = docBody(body, st) // (e) users: the tables hold them (docsplit_users.go)
+	}
+	if revision == 0 {
+		err = tx.QueryRow(ctx, `INSERT INTO records.platform_document (id, body, revision) VALUES ($1, $2::jsonb, 1) ON CONFLICT (id) DO NOTHING RETURNING revision`, id, body).Scan(&next)
+	} else {
+		err = tx.QueryRow(ctx, `UPDATE records.platform_document SET body = $2::jsonb, revision = revision + 1, updated_at = now() WHERE id = $1 AND revision = $3 RETURNING revision`, id, body, revision).Scan(&next)
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		d.sigs = nil // another process saved: its rows may differ from ours
+		return 0, nil, ErrConflict
+	}
+	if err != nil {
+		return 0, nil, err
+	}
+	proj := projectState(st)
+	sigs := tenantSigs(st, proj)
+	rowsSkipSet, skip := skipFor(d.sigs, sigs)
+	// (e) users: rows written here carry doc_rev = next (docsplit_users.go)
+	pctx := withDocRev(withProjSkip(withRowsSkip(ctx, rowsSkipSet), skip), next)
+	if err := writeProjection(pctx, tx, st, proj); err != nil {
+		return 0, nil, err
+	}
+	return next, sigs, nil
 }
 
 // wireDDL is applied on every open so a database created before these columns

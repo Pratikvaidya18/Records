@@ -9,7 +9,7 @@ import (
 
 func resetTokenFromOutbox(t *testing.T, e *testEnv, orgID string) string {
 	t.Helper()
-	st, err := e.srv.alertsStore()
+	st, err := e.srv.alertsStore(orgID)
 	if err != nil {
 		t.Fatal(err)
 	}

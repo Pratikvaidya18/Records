@@ -80,6 +80,10 @@ func tenantSigs(st *fileState, p projected) map[string]tenantSig {
 		u := st.Users[k]
 		if b := core[u.OrgID]; b != nil {
 			b.add("U", u)
+			// (e) users: the row also carries doc_rev (docsplit_users.go). A
+			// fingerprint taken before the split never matches one taken
+			// after, so rows without doc_rev are always rewritten once.
+			b.add("V", userRowFormat)
 		}
 	}
 	for _, k := range sortedMapKeys(st.Sessions) {

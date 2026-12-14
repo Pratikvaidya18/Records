@@ -7,8 +7,9 @@
 package platform
 
 import (
+	"context"
 	"errors"
-	"interim-registers/internal/objects"
+	"log"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"interim-registers/internal/identity"
+	"interim-registers/internal/objects"
 	"interim-registers/workforce"
 )
 
@@ -137,7 +139,21 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 
 // Handler serves every route under /api/v2. It may be mounted with or
 // without the /api/v2 prefix stripped.
-func (s *Server) Handler() http.Handler { return s.router }
+func (s *Server) Handler() http.Handler {
+	// Phase 2 step 2: with 2+ replicas, pick up commits made by another
+	// replica before serving, so every request sees the latest revision.
+	type refresher interface{ Refresh(context.Context) error }
+	f, ok := s.repo.(refresher)
+	if !ok {
+		return s.router
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := f.Refresh(r.Context()); err != nil {
+			log.Printf("platform: refresh document: %v", err)
+		}
+		s.router.ServeHTTP(w, r)
+	})
+}
 
 // Close stops the bundle workers (in-flight items finish first).
 func (s *Server) Close() {

@@ -409,7 +409,13 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	s.limiter.success(emailKey)
 	now := s.now()
 	u.LastLoginAt = &now
-	_ = s.repo.PutUser(u) // best effort: a failed timestamp does not block sign-in
+	// best effort: a failed timestamp does not block sign-in. With Postgres
+	// it is one row update, not a document save (Phase 2 step 2 (e)2).
+	if fs, ok := s.repo.(*FileStore); ok && fs.postgres() != nil {
+		_ = fs.postgres().touchLastLogin(r.Context(), u.ID, now)
+	} else {
+		_ = s.repo.PutUser(u)
+	}
 	org, err := s.repo.Org(u.OrgID)
 	if err != nil {
 		return repoErr(err)

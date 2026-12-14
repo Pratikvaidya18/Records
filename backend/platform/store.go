@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	mrand "math/rand/v2"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -34,6 +35,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"interim-registers/workforce"
 )
@@ -362,10 +365,15 @@ func OpenFileStoreDSN(dir string, clock func() time.Time, dsn string) (*FileStor
 		return nil, err
 	}
 	if pg, ok := fs.docs.(*pgDocs); ok {
-		if err := pg.project(context.Background(), &fs.st); err != nil {
+		if err := pg.project(context.Background(), &fs.st, fs.rev); err != nil {
 			pg.Close()
 			return nil, err
 		}
+		if err := fs.backfillSessionSections(pg); err != nil {
+			pg.Close()
+			return nil, err
+		}
+		go fs.pollRevisions(pg.done, revisionPollEvery)
 	}
 	return fs, nil
 }
@@ -374,15 +382,24 @@ func (f *FileStore) syncFromDocs() error {
 	if f.docs == nil {
 		return nil
 	}
-	body, rev, ok, err := f.docs.Load(context.Background(), "state")
+	var st fileState
+	var body []byte
+	var rev int64
+	var ok bool
+	var err error
+	if pg := f.postgres(); pg != nil {
+		st, body, rev, ok, err = pg.loadState(context.Background()) // (e) users from the tables
+	} else {
+		body, rev, ok, err = f.docs.Load(context.Background(), "state")
+		if err == nil && ok {
+			err = json.Unmarshal(body, &st)
+		}
+	}
+	_ = body
 	if err != nil {
 		return err
 	}
 	if ok {
-		var st fileState
-		if err := json.Unmarshal(body, &st); err != nil {
-			return err
-		}
 		f.st = st
 		f.rev = rev
 		f.initMaps()
@@ -527,20 +544,202 @@ func writeFileAtomic(path string, b []byte) error {
 
 // mutate applies fn under the write lock and persists; if persisting fails
 // the undo returned by fn is run.
+//
+// Phase 2 step 2 (docs/architecture/phase2-next.md (e)): with Postgres,
+// another replica may have committed a newer revision. The commit then fails
+// with ErrConflict; the process reloads the committed document, applies fn
+// again to the fresh state and retries. fn must therefore be re-appliable:
+// it may run more than once and must derive everything from st (every
+// FileStore closure only assigns to captured results, never accumulates).
+// An ErrConflict returned by fn itself (a domain conflict such as a
+// duplicate email) is returned as is and never retried.
 func (f *FileStore) mutate(fn func(st *fileState) (undo func(), err error)) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if pg := f.postgres(); pg != nil {
+		err := f.mutateLocked(pg, fn)
+		if !errors.Is(err, errNoDocument) {
+			return err
+		}
+		// no document yet: the first commit inserts it (optimistic below)
+	}
+	for attempt := 0; ; attempt++ {
+		undo, err := fn(&f.st)
+		if err != nil {
+			return err
+		}
+		err = f.persist()
+		if err == nil {
+			return nil
+		}
+		if undo != nil {
+			undo()
+		}
+		if !errors.Is(err, ErrConflict) || f.postgres() == nil || attempt >= mutateRetries {
+			if errors.Is(err, ErrConflict) && attempt >= mutateRetries {
+				return fmt.Errorf("%w: document still contended after %d retries", ErrConflict, attempt)
+			}
+			return err
+		}
+		if rerr := f.reloadLocked(); rerr != nil {
+			return err
+		}
+		// jittered backoff so two replicas do not retry in lockstep
+		time.Sleep(time.Duration(1+mrand.IntN(10*(attempt+1))) * time.Millisecond)
+	}
+}
+
+// mutateRetries bounds the optimistic reload-and-retry loop. With Postgres
+// the loop only runs for the very first commit (no document row to lock).
+const mutateRetries = 16
+
+var errNoDocument = errors.New("platform: no document row yet")
+
+// mutateLocked is the Postgres write path. It takes the document row lock
+// (SELECT ... FOR UPDATE) first, so writers on every replica are serialised
+// by Postgres and a commit can never lose the revision race: there is no
+// retry to exhaust under load. If another replica committed since this
+// process last loaded, the committed document is loaded inside the same
+// transaction before fn runs. Lock order is always f.mu, then the row.
+func (f *FileStore) mutateLocked(pg *pgDocs, fn func(st *fileState) (undo func(), err error)) error {
+	ctx := context.Background()
+	tx, err := pg.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	var rev int64
+	err = tx.QueryRow(ctx, `SELECT revision FROM records.platform_document WHERE id = 'state' FOR UPDATE`).Scan(&rev)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return errNoDocument
+	}
+	if err != nil {
+		return err
+	}
+	if rev != f.rev {
+		var body []byte
+		if err := tx.QueryRow(ctx, `SELECT body FROM records.platform_document WHERE id = 'state'`).Scan(&body); err != nil {
+			return err
+		}
+		if err := f.applyLoadedLocked(ctx, tx, pg, body, rev); err != nil {
+			return err
+		}
+	}
+	orgsBefore := make([]string, 0, len(f.st.Orgs))
+	for id := range f.st.Orgs {
+		orgsBefore = append(orgsBefore, id)
+	}
 	undo, err := fn(&f.st)
 	if err != nil {
 		return err
 	}
-	if err := f.persist(); err != nil {
+	fail := func(err error) error {
 		if undo != nil {
 			undo()
 		}
 		return err
 	}
+	b, err := json.Marshal(&f.st)
+	if err != nil {
+		return fail(err)
+	}
+	next, sigs, err := pg.saveStateTx(ctx, tx, "state", b, f.rev, &f.st)
+	if err != nil {
+		return fail(err)
+	}
+	// (e)1: an org removed from the document (e.g. the Karma desk clean-up,
+	// karma_desk.go dropOrg) takes its work_context rows with it.
+	var gone []string
+	for _, id := range orgsBefore {
+		if _, ok := f.st.Orgs[id]; !ok {
+			gone = append(gone, id)
+		}
+	}
+	if err := dropOrgContexts(ctx, tx, gone); err != nil {
+		return fail(err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fail(err)
+	}
+	pg.sigs = sigs
+	f.rev = next
+	return writeFileAtomic(f.path, b)
+}
+
+// reloadLocked replaces the in-memory state with the committed document.
+// Caller holds f.mu (write). The relational rows always equal the projection
+// of the committed document (SaveState writes both in one transaction), so
+// the row fingerprints are reset from the loaded state.
+func (f *FileStore) reloadLocked() error {
+	pg := f.postgres()
+	if pg == nil {
+		return nil
+	}
+	st, _, rev, ok, err := pg.loadState(context.Background())
+	if err != nil || !ok {
+		return err
+	}
+	return f.applyStateLocked(pg, st, rev)
+}
+
+// applyLoadedLocked applies a body read in tx (which also holds the users).
+func (f *FileStore) applyLoadedLocked(ctx context.Context, tx pgx.Tx, pg *pgDocs, body []byte, rev int64) error {
+	var st fileState
+	if err := json.Unmarshal(body, &st); err != nil {
+		return err
+	}
+	if err := mergeUsers(ctx, tx, &st); err != nil {
+		return err
+	}
+	return f.applyStateLocked(pg, st, rev)
+}
+
+func (f *FileStore) applyStateLocked(pg *pgDocs, st fileState, rev int64) error {
+	f.st = st
+	f.rev = rev
+	f.initMaps()
+	// The rows equal the projection of the committed document, so the
+	// employee/month rows need not be rewritten. Core and outputs are
+	// written again on the next save: that guarantees every user row carries
+	// doc_rev before the body leaves that user out (docsplit_users.go).
+	pg.sigs = map[string]tenantSig{}
+	for id, sg := range tenantSigs(&f.st, projectState(&f.st)) {
+		pg.sigs[id] = tenantSig{Rows: sg.Rows}
+	}
+	if raw, err := json.Marshal(&f.st); err == nil { // the cache file keeps every user
+		_ = writeFileAtomic(f.path, raw)
+	}
 	return nil
+}
+
+// Refresh reloads the document when another replica has committed a newer
+// revision. It is called before every request (Server.Handler) so a replica
+// reads its own and other replicas' writes, and periodically in the
+// background. One indexed single-row read when nothing changed.
+func (f *FileStore) Refresh(ctx context.Context) error {
+	pg := f.postgres()
+	if pg == nil {
+		return nil
+	}
+	var rev int64
+	if err := pg.pool.QueryRow(ctx, `SELECT revision FROM records.platform_document WHERE id = 'state'`).Scan(&rev); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+	f.mu.RLock()
+	cur := f.rev
+	f.mu.RUnlock()
+	if rev <= cur {
+		return nil
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if rev <= f.rev {
+		return nil
+	}
+	return f.reloadLocked()
 }
 
 func restoreKey[K comparable, V any](m map[K]V, k K) func() {
@@ -673,6 +872,26 @@ func (f *FileStore) PutUser(u User) error {
 }
 
 func (f *FileStore) DeleteUser(orgID, id string) error {
+	if err := f.deleteUserDoc(orgID, id); err != nil {
+		return err
+	}
+	if pg := f.postgres(); pg != nil { // (e)1: the user's sessions live in records.user_session
+		list, err := pg.sessionsOfUser(context.Background(), id)
+		if err != nil {
+			return err
+		}
+		hashes := make([]string, 0, len(list))
+		for _, s := range list {
+			hashes = append(hashes, s.Hash)
+		}
+		if _, err := pg.dropSessions(context.Background(), hashes); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (f *FileStore) deleteUserDoc(orgID, id string) error {
 	return f.mutate(func(st *fileState) (func(), error) {
 		u, ok := st.Users[id]
 		if !ok || u.OrgID != orgID {
@@ -708,6 +927,9 @@ func (f *FileStore) Org(id string) (workforce.Org, error) {
 }
 
 func (f *FileStore) PutSession(s Session) error {
+	if pg := f.postgres(); pg != nil { // (e)1: records.user_session is authoritative
+		return pg.putSession(context.Background(), s, f.clock())
+	}
 	return f.mutate(func(st *fileState) (func(), error) {
 		undo := []func(){restoreKey(st.Sessions, s.Hash)}
 		now := f.clock()
@@ -739,6 +961,10 @@ func (f *FileStore) SessionByHash(hash string) (Session, error) {
 }
 
 func (f *FileStore) DeleteSession(hash string) error {
+	if pg := f.postgres(); pg != nil { // (e)1: the row and its work context
+		_, err := pg.dropSessions(context.Background(), []string{hash})
+		return err
+	}
 	return f.mutate(func(st *fileState) (func(), error) {
 		var undos []func()
 		if _, ok := st.Sessions[hash]; ok {
@@ -1100,4 +1326,23 @@ func (f *FileStore) PutReturnStatus(rs ReturnStatus) error {
 		st.Returns[key] = rs
 		return u, nil
 	})
+}
+
+// revisionPollEvery is how often an idle replica picks up other replicas'
+// commits for background work (requests refresh first anyway).
+const revisionPollEvery = 2 * time.Second
+
+func (f *FileStore) pollRevisions(done <-chan struct{}, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-done:
+			return
+		case <-t.C:
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			_ = f.Refresh(ctx)
+			cancel()
+		}
+	}
 }

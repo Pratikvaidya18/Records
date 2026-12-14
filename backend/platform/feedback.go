@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"os"
@@ -39,6 +40,15 @@ func (s *Server) feedbackPath(orgID string) string {
 }
 
 func (s *Server) readFeedback(orgID string) []outputNote {
+	if pool := s.tenantDocPool(); pool != nil {
+		b, ok, err := tenantDocGet(context.Background(), pool, orgID, docFeedback, "list", s.feedbackPath(orgID))
+		if err != nil || !ok {
+			return nil
+		}
+		var list []outputNote
+		_ = json.Unmarshal(b, &list)
+		return list
+	}
 	b, err := os.ReadFile(s.feedbackPath(orgID))
 	if err != nil {
 		return nil
@@ -112,6 +122,22 @@ func (s *Server) handlePostFeedback(w http.ResponseWriter, r *http.Request, _ pa
 				item.Queued = true
 			}
 		}
+	}
+	if pool := s.tenantDocPool(); pool != nil { // shared by every replica, appended under the row lock
+		err := tenantDocUpdate(r.Context(), pool, a.Org.ID, docFeedback, "list", s.feedbackPath(a.Org.ID), func(cur []byte) ([]byte, error) {
+			var list []outputNote
+			if len(cur) > 0 {
+				if err := json.Unmarshal(cur, &list); err != nil {
+					return nil, err
+				}
+			}
+			return json.Marshal(append(list, item))
+		})
+		if err != nil {
+			return errf(http.StatusInternalServerError, "store_failed", "the feedback could not be saved")
+		}
+		writeJSON(w, http.StatusCreated, item)
+		return nil
 	}
 	feedbackMu.Lock()
 	defer feedbackMu.Unlock()

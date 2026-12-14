@@ -125,7 +125,7 @@ func mailUnknownPlaceholders(text string, allowed []string) []string {
 func (s *Server) letterOverride(orgID, id string) (storedLetter, bool) {
 	var got storedLetter
 	var ok bool
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(orgID)
 	if err != nil {
 		return got, false
 	}
@@ -178,7 +178,7 @@ func (s *Server) queueLetter(orgID string, to User, templateID string, vars map[
 	if e != nil {
 		return
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(orgID)
 	if err != nil {
 		return
 	}
@@ -239,7 +239,7 @@ func (s *Server) handlePutLetter(w http.ResponseWriter, r *http.Request, p param
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	st, err := s.alertsStore()
+	st, err := s.alertsStore(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}

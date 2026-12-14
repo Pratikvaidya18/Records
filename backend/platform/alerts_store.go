@@ -241,6 +241,7 @@ func alertsPrefKey(orgID, userID string) string { return orgID + "|" + userID }
 type alertsHolder struct {
 	once  sync.Once
 	store alertsRepo
+	pg    *alertsPg
 	err   error
 
 	mu        sync.Mutex
@@ -250,11 +251,29 @@ type alertsHolder struct {
 	stopOnce  sync.Once
 }
 
-func (s *Server) alertsStore() (alertsRepo, error) {
+// alertsStore returns the alerts store of one tenant. With Postgres each
+// tenant has its own row (RLS); the file store keeps every org in one file.
+func (s *Server) alertsStore(orgID string) (alertsRepo, error) {
 	h := &s.alerts
 	h.once.Do(func() {
+		if pool := s.tenantDocPool(); pool != nil { // Phase 2 step 2: shared by every replica
+			h.pg = newAlertsPg(pool, s.cfg.DataDir)
+			return
+		}
 		st, err := openAlertsStore(s.cfg.DataDir)
 		h.store, h.err = st, err
 	})
+	if h.pg != nil {
+		return h.pg.forTenant(orgID), nil
+	}
 	return h.store, h.err
+}
+
+// alertsTokenOrg resolves an ICS token hash to its tenant before any tenant
+// is known ("" with the file store, which holds every org).
+func (s *Server) alertsTokenOrg(hash string) string {
+	if _, err := s.alertsStore(""); err != nil || s.alerts.pg == nil {
+		return ""
+	}
+	return s.alerts.pg.tokenTenant(hash)
 }

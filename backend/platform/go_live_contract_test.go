@@ -32,7 +32,7 @@ func TestGoLiveSMTPUnsetQueuesMailAndDoesNotDial(t *testing.T) {
 
 	e := newEnv(t)
 	c := e.client().mustRegister("golive-mail@example.com")
-	st, err := e.srv.alertsStore()
+	st, err := e.srv.alertsStore(c.org)
 	if err != nil {
 		t.Fatal(err)
 	}
