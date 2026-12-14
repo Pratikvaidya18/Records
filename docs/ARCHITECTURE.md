@@ -113,7 +113,7 @@ Phase 1 file splits and the remaining gaps are in
 
 ## Shared state and running more than one server (Phase 2)
 
-What is on `main` (`9435345`):
+What the sign-in fix (`9435345`) put on `main`:
 
 - **Limiter state in Postgres.** The sign-in sliding window, the consecutive-failure lockout and the shared-link
   limiter use `identity.LimiterStore`. The Postgres implementation is `records.rate_limit` (UNLOGGED, global, no
@@ -124,16 +124,20 @@ What is on `main` (`9435345`):
   section that has not changed since the process's last committed save. A sign-in rewrites one tenant's core
   rows and no outputs.
 
-What is **not** on `main` yet (branches, each needing three clean check rounds and the owner's go):
+Merged on 14 December 2026, not yet deployed to staging (`main` is `2bcae11`; staging runs `9435345`):
 
-- **Object storage** (`feat-phase2-objects-20261214`): an artefact store on S3, Cloudflare R2, MinIO or a shared
-  directory behind the existing `ArtifactStore`, with tenant-prefixed keys and no change unless it is configured.
-- **Document split** (`feat-phase2-docsplit-20261214`): conflict-safe writes through a row lock on the document,
-  and sessions, users and side stores in their own tables.
+- **Object storage** (`faf1ac7`): an artefact store on S3, Cloudflare R2, MinIO or a shared directory behind the
+  existing `ArtifactStore`, with tenant-prefixed keys and no change unless it is configured. Notice-pack state is
+  in `records.notice_state`.
+- **Document split** (`a0eef81`, `2bcae11`): writes take a row lock on the document. Sessions are in
+  `records.user_session`, work contexts in `records.work_context`, users in `records.app_user`, feedback,
+  weekly-off policy, access grants, custom roles and alerts in `records.tenant_doc`, and the admin audit chain in
+  `records.admin_audit_event` and `records.admin_audit_head`. A sign-in no longer saves the document.
 
-Both are described in [phase2-next.md](architecture/phase2-next.md) as they land. Until they are merged, run one
-API server: every process holds the whole `platform_document` in memory and saves it with an optimistic
-revision, so a second server's save fails with a revision conflict.
+Both are described in [phase2-next.md](architecture/phase2-next.md). Datasets, bundles and returns and some other
+sections are still in the document, and every write still saves the remaining document, serialised behind the row
+lock. Before this split, every process held the whole `platform_document` in memory and saved it with an
+optimistic revision, so a second server's save failed with a revision conflict.
 
 PDF rendering is unchanged: the API starts Chromium for registers and LibreOffice for notices. A separate render
 worker is an example of a heavy service that may be extracted later. It is not built.

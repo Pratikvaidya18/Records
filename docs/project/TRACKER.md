@@ -9,7 +9,9 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 ## 0. Status as of 14 December 2026
 
 Sections 1 to 5 below are the tracker as of 19 October 2026 and have not been updated since. This section is
-current. `main` is at `9435345`, and staging has run it since 10:34 IST on 14 December 2026.
+current. `main` is at `2bcae11`: object storage (`faf1ac7`) and the document split (`a0eef81`, `2bcae11`) were merged on
+14 December 2026. The deploy of `2bcae11` to staging is waiting for the owner's approval. Staging still runs `9435345`,
+which it has run since 10:34 IST on 14 December 2026.
 
 | Item | Status | Commits and evidence |
 |---|---|---|
@@ -19,16 +21,16 @@ current. `main` is at `9435345`, and staging has run it since 10:34 IST on 14 De
 | Help sign-in error for signed-out visitors | Done, on `main`, retested on staging | `48bcf7a` |
 | Phase 2 step 1: shared limiter store, durable last-seen, six indexes | Done, on `main` | `08fc48c`, `594e94f`, `3396521` |
 | Sign-in speed (staging median 8.92 s to 2.41 s) | Done, on `main`, deployed 14 Dec 10:34 IST, retest passed | `1b422b3`, `9435345`. Evidence: `verify-9435345` (see [VALIDATION_AND_ACCEPTANCE.md](../handover/VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026)) |
-| Phase 2 step 2 (d): object storage for generated files | In progress, branch `feat-phase2-objects-20261214` (head `faf1ac7` when last checked: `d38b2e2` plus the notices-import fix), not merged | Needs three clean rounds on `faf1ac7` and the owner's go. Off unless configured. A populated `notices.json` is imported once into `records.notice_state`; see the runbook |
-| Phase 2 step 2 (e): split the platform document | In progress, branch `feat-phase2-docsplit-20261214` (head `22f47e1` when last checked, rebased onto object storage), not merged | Sessions, users, feedback, weekly-off policy, access grants, admin audit and alerts move to tables. Datasets, bundles and returns, governance, review, scope and MySpace stay in the document. Stop-then-start deploys; rollback signs everyone out and needs `docsplit_rollback_users.sql` |
-| Documentation pass for the items above | This branch (`docs-dec14-20261214`) | Lands after the document split |
+| Phase 2 step 2 (d): object storage for generated files | Merged to `main` on 14 Dec (`faf1ac7`, after 3 clean rounds); deploy to staging waiting for the owner's approval | `6c86c8c`, `d38b2e2`, `faf1ac7`. Off unless configured. A populated `notices.json` is imported once into `records.notice_state`; see the runbook |
+| Phase 2 step 2 (e): split the platform document | Merged to `main` on 14 Dec (`a0eef81`, `2bcae11`); deploy to staging waiting for the owner's approval | Sessions, users, feedback, weekly-off policy, access grants, admin audit and alerts move to tables. Datasets, bundles and returns, governance, review, scope and MySpace stay in the document. Stop-then-start deploys; rollback signs everyone out and needs `docsplit_rollback_users.sql` |
+| Documentation pass for the items above | This branch (`docs-dec14-20261214`), rebased onto `2bcae11` | Lands after the document split |
 
 **Still open after Phase 2 step 2.** Move datasets, bundles and returns, and the remaining sections out of the
 document; shared job claiming for the in-memory bundle and notice-pack queues; streaming downloads and presigned
 reads after the approval gate; any extraction of a heavy service such as a PDF render worker. The plan is in
 [phase2-next.md](../architecture/phase2-next.md).
 
-**Needs the owner.** An explicit go to merge each branch to `main`, and approval of each staging deploy.
+**Needs the owner.** Approval of the deploy of `2bcae11` to staging, and approval of each later staging deploy.
 
 ## 1. Phase 2 — every specified screen built
 

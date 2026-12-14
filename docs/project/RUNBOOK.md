@@ -143,9 +143,10 @@ are copied from the deploy records of that day. They were not re-read from the s
 **Two URLs that look like faults and are not.** `/records/api/*` returns the web app's HTML page, because the
 web app calls `/api/v2` at the site root. Health checks use `/api/health`.
 
-### Coming with the object-storage branch (not on main)
+### Object storage (merged on main as `faf1ac7`, 14 December 2026)
 
-Branch `feat-phase2-objects-20261214`. These settings do nothing on main. Names only, with no values. If
+Merged on `main`, which is now `2bcae11`. Not deployed to staging: the deploy is waiting for the owner's approval, and staging
+still runs `9435345`. These settings do nothing unless they are set. Names only, with no values. If
 `RECORDS_OBJECT_STORE` is unset the program behaves exactly as before.
 
 | Variable | Meaning |
@@ -168,15 +169,15 @@ Postgres is configured. This happens even when `RECORDS_OBJECT_STORE` is unset. 
 - Once imported, nothing is imported again, so a second server or a restart never re-imports or overwrites the state.
 - An empty state never overwrites a populated `notices.json`. The file stays as a cache and rollback copy.
 
-Back up `DataDir/notices.json` before the first deploy of this branch. After the deploy, check that the notice packs
+Back up `DataDir/notices.json` before the first deploy of this code. After the deploy, check that the notice packs
 that existed before are still listed.
 
-Rollout order, and rollback (unset `RECORDS_OBJECT_STORE` and restart), are in the branch's
-`docs/architecture/phase2-next.md` and will be in [phase2-next.md](../architecture/phase2-next.md) once merged.
+Rollout order, and rollback (unset `RECORDS_OBJECT_STORE` and restart), are in [phase2-next.md](../architecture/phase2-next.md).
 
-### Coming with the document-split branch (not on main)
+### Document split (merged on main as `a0eef81` and `2bcae11`, 14 December 2026)
 
-Branch `feat-phase2-docsplit-20261214`. When it is deployed:
+Merged on `main`. Not deployed to staging: the deploy is waiting for the owner's approval, and staging still runs
+`9435345`. When it is deployed:
 
 - **Stop, then start.** Stop the running server completely, then start the new one. Never run an old and a new
   server at the same time: the old one's projection deletes the new one's session rows.

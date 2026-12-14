@@ -41,16 +41,17 @@ any authority.
 
 ## Current status
 
-As of 14 December 2026, `main` is at `9435345` and staging runs it. Since the 12 December documentation, `main` gained:
+As of 14 December 2026, `main` is at `2bcae11`: object storage (`faf1ac7`, which includes `d38b2e2`) and the document split (`a0eef81`, `2bcae11`) were merged on 14 December 2026. The deploy of `2bcae11` to staging is waiting for the owner's approval. Staging still runs `9435345`. Since the 12 December documentation, `main` gained:
 
 - the modular structure (domain packages in `backend/internal/` and large files split by responsibility);
 - Tamil Nadu IR Form II and OSH&WC Forms XVIII-E and XVIII-F as fixed-row, one-page hand-entry copies (25, 13 and 13 rows);
 - a fix for the failed `/api/v2/me` call when a signed-out visitor opens Help;
 - sign-in limiter state in Postgres, durable last-seen times and six indexes (Phase 2 step 1);
 - a sign-in speed fix: staging median 8.92 s before, 2.41 s after.
+- object storage for generated files (`6c86c8c`, `d38b2e2`, `faf1ac7`), which does nothing unless its settings are set, and moves notice-pack state to Postgres;
+- the split of the platform document (`a0eef81`, `2bcae11`): sessions, users and several side stores in their own Postgres tables.
 
-Object storage for generated files and the split of the platform document are on their own branches and are
-not merged. Until they are, run one API server. See [Architecture](docs/ARCHITECTURE.md#shared-state-and-running-more-than-one-server-phase-2).
+The deploy of these two is waiting for approval, and staging still runs `9435345`. See [Architecture](docs/ARCHITECTURE.md#shared-state-and-running-more-than-one-server-phase-2).
 
 ## Architecture
 

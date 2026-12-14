@@ -169,19 +169,19 @@ times. `projection_sig.go` fingerprints each tenant's core rows and issued-outpu
 unchanged section; fingerprints change only after the commit and are cleared on a revision conflict (`9435345`).
 Staging median is now 2.41 s. The document split (D-026) is planned to remove the sign-in saves altogether.
 
-## D-025 Object storage without an SDK, off unless configured (2026-12-14, branch not merged)
-Branch `feat-phase2-objects-20261214` signs S3 requests with about 100 lines of standard-library SigV4 (checked
+## D-025 Object storage without an SDK, off unless configured (2026-12-14, merged as `faf1ac7`)
+The object-storage work (branch `feat-phase2-objects-20261214`) signs S3 requests with about 100 lines of standard-library SigV4 (checked
 against the AWS documented example and a real MinIO), so `go.mod` gains no dependency. With `RECORDS_OBJECT_STORE`
 unset nothing changes. Keys are `tenant/<org>/...`, writes are dual (object store then disk) until the disk
 fallback is turned off, and downloads stay proxied through the API so the approval gate still applies. Notice-pack
-state moves to `records.notice_state` with a row lock. A later fix (`faf1ac7`) makes the import on first start safe when servers use separate disks: a populated `notices.json` is imported once, an empty seed left by a server without the file is replaced under a row lock, and an empty state never overwrites a populated `notices.json`. Status: in progress, not merged.
+state moves to `records.notice_state` with a row lock. A later fix (`faf1ac7`) makes the import on first start safe when servers use separate disks: a populated `notices.json` is imported once, an empty seed left by a server without the file is replaced under a row lock, and an empty state never overwrites a populated `notices.json`. Status: merged to `main` on 14 December 2026 as `faf1ac7`; deploy to staging waiting for the owner's approval.
 
-## D-026 Document split uses a row lock and stop-then-start deploys (2026-12-14, branch not merged)
-Branch `feat-phase2-docsplit-20261214` serialises writers with `SELECT ... FOR UPDATE` on the document row instead of
+## D-026 Document split uses a row lock and stop-then-start deploys (2026-12-14, merged as `a0eef81` and `2bcae11`)
+The document split (branch `feat-phase2-docsplit-20261214`) serialises writers with `SELECT ... FOR UPDATE` on the document row instead of
 relying on optimistic retries, which ran out under load in a test. Sessions, users and several side stores move
 to their own tables. Deploys must stop the old server before starting the new one, because an old server's
 projection deletes the new one's session rows, and a rollback signs everyone out unless the users rollback script
-is run first (`backend/storage/docsplit_rollback_users.sql`). Status: in progress, not merged.
+is run first (`backend/storage/docsplit_rollback_users.sql`). Status: merged to `main` on 14 December 2026 as `a0eef81` and `2bcae11`; deploy to staging waiting for the owner's approval. Staging still runs `9435345`.
 
 ## D-027 Process: three consecutive clean rounds, owner's go, fast-forward merges, manual staging deploys (2026-12-11)
 Before a merge to `main`: three consecutive clean check rounds (previously ten), each on the exact commit; any

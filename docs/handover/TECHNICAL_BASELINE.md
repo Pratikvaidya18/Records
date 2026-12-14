@@ -14,7 +14,7 @@ This document was prepared by reading the packaged source and its documentation.
 
 Everything below this section is the audit of 18 October 2026 and is kept as the historical record. The
 running application moved on. Where this section and the October text disagree, this section describes
-`main` at `9435345`. The as-built requirements status is in
+`main` at `2bcae11`. The as-built requirements status is in
 [PRODUCT_BRD_PRD.md](PRODUCT_BRD_PRD.md#as-built-application-status--december-2026-v10-handover), and
 `CODE_GAP_MATRIX.csv` is the October audit and has not been re-run.
 
@@ -30,18 +30,22 @@ running application moved on. Where this section and the October text disagree, 
 - **Persistence.** The platform state is the JSON document `records.platform_document` (`jsonb`, with an optimistic
   revision), and the relational rows of schema `records` (78 tables, forced row-level security on all of them)
   are projected from it in the same transaction. `records.user_session` has a durable `last_seen_at`. Six indexes were
-  added in `backend/storage/scale.sql`.
+  added in `backend/storage/scale.sql`. After the document split (`a0eef81`), writers take a row lock on the document
+  (`SELECT ... FOR UPDATE`), and sessions, work contexts, users and several side stores are in their own tables
+  (`storage/docsplit.sql`).
 - **Save cost.** `projection_sig.go` fingerprints each tenant's core rows and issued-output rows and writes only a
   section that changed. Without it a save on the staging data (about 10,500 issued outputs) took about 2.1 s and a
   sign-in, which saved three times, about 9 s.
 - **Shared limiter state.** Sign-in window, lockout and shared-link limits are stored in `records.rate_limit`
   (Postgres, UNLOGGED, global) through `identity.LimiterStore`, with an in-memory fallback.
-- **Artefacts.** Generated PDFs, ZIPs and return files are still files under `DataDir` on main. An object-store
-  implementation is on branch `feat-phase2-objects-20261214` and is not merged.
-- **Replicas.** Not supported on main: every process holds the whole document and a second process's save fails
-  with a revision conflict. Branch `feat-phase2-docsplit-20261214` (not merged) takes row locks on the document
-  and moves sessions, users and several side stores into their own tables. See
-  [phase2-next.md](../architecture/phase2-next.md).
+- **Artefacts.** Generated PDFs, ZIPs and return files are files under `DataDir` while `RECORDS_OBJECT_STORE` is
+  unset. Main has the object store (`backend/internal/objects`: S3, Cloudflare R2, MinIO or a directory) since
+  `faf1ac7`. Staging still runs `9435345`.
+- **Replicas.** On `9435345`, every process holds the whole document and a second process's save fails with a
+  revision conflict. On `2bcae11`, writers take a row lock on the document and sessions, users and several side
+  stores are in their own tables; datasets, bundles and returns and some other sections are still in the document,
+  and every write still saves the remaining document. Whether two servers may run in production is an operating
+  decision that is not recorded here. See [phase2-next.md](../architecture/phase2-next.md).
 - **Verification.** The December verification record, with test commands, counts and evidence locations, is in
   [VALIDATION_AND_ACCEPTANCE.md](VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
 

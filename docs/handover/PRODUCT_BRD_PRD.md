@@ -307,9 +307,8 @@ and the permissions matrix are in [docs/USER_JOURNEYS.md](../USER_JOURNEYS.md).
 
 ### Changes since the v1.0 snapshot (13–14 December 2026)
 
-Status date: 14 December 2026. `main` is at `9435345`. Staging has run that commit since 10:34 IST on
-14 December 2026. The rows below describe what is on `main`. Work that is not on `main` is listed
-separately at the end of this section.
+Status date: 14 December 2026. `main` is at `2bcae11`: object storage (`faf1ac7`, which includes `d38b2e2`) and the document split (`a0eef81`, `2bcae11`) were merged on 14 December 2026.
+The deploy of `2bcae11` to staging is waiting for the owner's approval. Staging still runs `9435345`. The rows below describe what is on `main`.
 
 | Area | As built | Commits |
 |---|---|---|
@@ -326,12 +325,12 @@ working, Help signed in and signed out with no console errors, and Tamil Nadu ha
 numbers and evidence locations are in
 [VALIDATION_AND_ACCEPTANCE.md](VALIDATION_AND_ACCEPTANCE.md#staging-verification-record-14-december-2026).
 
-**Not on `main` yet (in progress, on their own branches).**
-- Object storage for generated files (`feat-phase2-objects-20261214`): an S3, Cloudflare R2 or MinIO store, or a shared directory, behind the existing artefact store, with tenant-prefixed keys. It does nothing unless its environment settings are set.
-- Splitting the single `platform_document` (`feat-phase2-docsplit-20261214`): sessions, users and several side stores move into their own Postgres tables. This branch needs stop-then-start deploys, and rolling back signs everyone out.
+**Merged on 14 December 2026, not yet deployed to staging.**
+- Object storage for generated files (`6c86c8c`, `d38b2e2`, notices-import fix `faf1ac7`): an S3, Cloudflare R2 or MinIO store, or a shared directory, behind the existing artefact store, with tenant-prefixed keys. It does nothing unless its environment settings are set. Notice-pack state moves to `records.notice_state` whenever Postgres is configured. A populated `notices.json` is imported once; an empty seed is replaced under a row lock; an empty state never overwrites a populated file.
+- Splitting the single `platform_document` (`a0eef81`, note `2bcae11`): document writes take a row lock (`SELECT ... FOR UPDATE`). Sessions are authoritative in `records.user_session`, with a new `records.work_context` table. Users are authoritative in `records.app_user`. Feedback, weekly-off policy, access grants, custom roles and alerts per tenant are in `records.tenant_doc`, and the admin audit chain is in `records.admin_audit_event` and `records.admin_audit_head`. A sign-in no longer saves the document. Its deploys must be stop-then-start, and rolling back signs everyone out unless `backend/storage/docsplit_rollback_users.sql` is run first, with every server stopped.
 
-Until both are merged and deployed, Records runs as one API server and every write still saves the whole
-platform document. Running two or more API servers on the same database is not supported yet.
+Datasets, bundles and returns, governance, review, scope and MySpace stay in the document, and every write
+still saves the remaining document, serialised behind the row lock. Staging still runs `9435345`.
 
 **Process.** A change is merged to `main` only after three consecutive clean check rounds and only when the owner says
 so. Merges are fast-forward only, and `main` is never force-pushed. Staging is then deployed by hand with a rollback
@@ -346,9 +345,9 @@ tag and retested as a user would use it. See [CONTRIBUTING.md](../../CONTRIBUTIN
 - Outgoing mail, a live payment gateway and payroll-product connections depend on server
   configuration.
 
-- Records runs as one API server. Every write saves the whole platform document, so two or more API servers
-  on one database are not supported until the object-storage and document-split branches are merged and
-  deployed (see "Changes since the v1.0 snapshot" above).
+- Staging still runs `9435345`, which is a single API server. Object storage and the document split are merged
+  on `main` but not deployed (see "Changes since the v1.0 snapshot" above). Datasets, bundles and returns and
+  some other sections are still in the platform document, so writes to them are serialised behind the row lock.
 - Three Tamil Nadu forms (IR Form II and OSH&WC Forms XVIII-E and XVIII-F) print as empty hand-entry reference
   copies, because the Gazette copy gives no usable headings. Records does not fill them from data.
 - On staging the synthetic client is on the free plan, so premium validation and the advisory return

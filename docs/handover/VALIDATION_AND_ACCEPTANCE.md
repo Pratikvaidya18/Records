@@ -215,7 +215,7 @@ Evidence: `/workspace/records/staging-e2e/verify-9435345/` (`SUMMARY.md`, `REPOR
 ### Gaps in this record
 
 - The premium validation and advisory path was not exercised on a premium plan.
-- The object-storage and document-split branches are not on `main` and were not deployed to staging. Their results are recorded when they are merged.
+- Object storage (`faf1ac7`) and the document split (`a0eef81`, `2bcae11`) are merged on `main`. Neither is deployed to staging, so there is no staging result for them in this record.
 - The local check rounds that gate a merge are described in [CONTRIBUTING.md](../../CONTRIBUTING.md). Their logs are on the build machine and are not part of this repository.
 
 ## Release gates and handover evidence
