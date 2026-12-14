@@ -1,8 +1,8 @@
 # CI gate
 
-Status: prepared on branch `ci-gate-rotation-prep-20261214` (14 Dec 2026).
-The workflow is in the repository. The ruleset on `main` is described below
-but is not applied (GitHub plan), and Actions cannot run (billing).
+Status: the workflow runs on GitHub (repository public since 14 Dec 2026).
+The ruleset on `main` is described below and is applied once the five checks
+are green on main.
 
 ## What runs
 
@@ -34,18 +34,18 @@ Changes in this preparation:
 
 The workflow was checked with actionlint 1.7.12 (no findings).
 
-## Branch ruleset on `main` (NOT applied: blocked by the GitHub plan)
+## Branch ruleset on `main` (to apply once the checks are green on main)
 
-The owner approved ("Go", 14 Dec 2026) a ruleset on `main`. It could not be
-created: the repository is **private on the GitHub Free plan**, and the
-rulesets and branch-protection APIs both answer HTTP 403 ("Upgrade to GitHub
-Pro or make this repository public to enable this feature"). Nothing was
-changed on GitHub.
+The owner approved ("Go", 14 Dec 2026) a ruleset on `main`. While the
+repository was private on the GitHub Free plan the rulesets and
+branch-protection APIs answered HTTP 403 ("Upgrade to GitHub Pro or make this
+repository public to enable this feature"). The owner made the repository
+public on 14 Dec 2026 (17:11 IST), which enables rulesets and also makes
+Actions minutes free.
 
-To apply it, the owner must either upgrade the account to GitHub Pro (or move
-the repository to a plan that supports rulesets), or make the repository
-public. Then create the ruleset below (Settings → Rules → Rulesets → New
-branch ruleset).
+The ruleset is created only after all five checks are green on the current
+head of `main`; with the checks required, GitHub rejects a push to `main`
+whose SHA has not passed them.
 
 Why no pull-request requirement: the owner's flow is fast-forward-only pushes
 of SHAs that already passed 3 local check rounds (CONTRIBUTING.md). GitHub's
@@ -73,17 +73,19 @@ Settings:
 5. **Restrict deletions**: on.
 6. **Require a pull request**: off (see above).
 
-## GitHub Actions is not running (billing)
+## First GitHub runs (14 Dec 2026)
 
-Every CI run on `main` since at least 12 Dec has failed in about 2 seconds
-with zero steps and this annotation: "The job was not started because recent
-account payments have failed or your spending limit needs to be increased.
-Please check the 'Billing & plans' section in your settings." The workflow
-itself has not been exercised on GitHub (it is checked locally with
-actionlint and by the local check rounds). The owner must fix billing (payment
-method or Actions spending limit) before any job can run, and before the five
-check names can exist. Do not make the checks required until a run has
-passed, or no push to `main` would be accepted.
+- Until 14 Dec 2026 17:11 IST every run failed in about 2 seconds with zero
+  steps and the annotation "The job was not started because recent account
+  payments have failed or your spending limit needs to be increased." Making
+  the repository public removed that block.
+- The first real run exposed one environment gap: the XLSX renderers run
+  `python3 -I` and need `openpyxl`, which the runner lacks, so 36 Go tests
+  failed with "python3 with openpyxl is required". The `core-gate` and
+  `backend` jobs now install `openpyxl==3.1.5` (the version pinned in
+  `deploy/Dockerfile`) into the system site-packages.
+- Secret scanning and push protection are off by default on a public
+  repository: turn them on under Settings → Code security.
 
 Merges to `main` still follow the project rules: fast-forward only, 3
 consecutive clean local check rounds, and the owner's explicit go.
