@@ -229,6 +229,24 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		bases = kept
 	}
 
+	// A notice for payment of gratuity (Social Security (Maharashtra) Rules,
+	// 2026, Form XIII, rule 72(2)) is issued per claim: it lists the
+	// employees who left service in the wage period or were paid gratuity in
+	// it (earnings key "gratuity"). Nobody else gets a notice.
+	if isGratuityNotice(e) && len(bases) > 0 {
+		kept := bases[:0:0]
+		first := fmt.Sprintf("%04d-%02d-01", res.year, int(res.month))
+		last := fmt.Sprintf("%04d-%02d-%02d", res.year, int(res.month), res.days)
+		for _, b := range bases {
+			left := b.emp != nil && b.emp.DOL != "" && b.emp.DOL >= first && b.emp.DOL <= last
+			paid := b.month != nil && nonZeroAmount(b.month.Earnings["gratuity"])
+			if left || paid {
+				kept = append(kept, b)
+			}
+		}
+		bases = kept
+	}
+
 	if len(e.Columns) == 0 && len(e.HeaderFields) > 0 {
 		hasPerEmp := false
 		for _, h := range e.HeaderFields {
@@ -415,6 +433,8 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 				who = "No woman employee (gender F)"
 			case isMigrantRegister(e):
 				who = "No inter-State migrant workman (home state supplied and different)"
+			case isGratuityNotice(e):
+				who = "No employee left service (date of leaving) or was paid gratuity"
 			}
 			m.EmptyNote = who + " in the data supplied for " + res.periodTxt + "."
 			addMissing("entries", "emp", "", "value_not_supplied")

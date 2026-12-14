@@ -118,6 +118,11 @@ func (r *resolver) cellRaw(b string, rc rowCtx) (string, int) {
 		return leaveAccount(rc.month, p[1], p[2]), resOK
 	case b == "calc.age":
 		return r.age(rc), resOK
+	case b == "calc.service_period":
+		if rc.emp == nil {
+			return "", resOK
+		}
+		return servicePeriod(rc.emp.DOJ, rc.emp.DOL), resOK
 	case b == "emp.skill_category":
 		if rc.emp == nil {
 			return "", resOK
@@ -294,7 +299,8 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		b == "calc.period_wages", b == "calc.ot_hours_wages", b == "calc.count_men", b == "calc.count_women",
 		b == "acc.shift_dept_occupation", b == "calc.period_from_to", b == "calc.allowances", b == "calc.home_state_district",
 		b == "calc.displacement_paid", b == "calc.journey_paid", b == "calc.year_days_worked", b == "calc.year_salary_wage",
-		b == "calc.cal_year_days_worked", b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu":
+		b == "calc.cal_year_days_worked", b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu",
+		b == "calc.service_period":
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign, dayRowBinding(b):
 		return true

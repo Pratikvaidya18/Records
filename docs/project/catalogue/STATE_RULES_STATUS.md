@@ -124,3 +124,31 @@ Notes:
   wage when it is higher. This is an open question for Pratik.
 - Joiners and leavers: BON-005 and BON-007 now use the months employed in
   the accounting year (wages earned, s.26(1)) instead of always 12.
+
+## Maharashtra SS gratuity: Form XIII (14 Dec 2026)
+- **Source:** Social Security (Maharashtra) Rules, 2026, Notification No.
+  Miscellaneous-2026/C.R.03/LABOUR-11, 1 Dec 2026, Maharashtra Govt Gazette
+  Ex. Part I-L No. 103 (same copy as above, sha256 9ccbe079…2247). Rule 1(2):
+  in force on publication, 01-12-2026. Chapter VI (Gratuity) is rules 70-75;
+  the notification supersedes the Payment of Gratuity (Maharashtra) Rules, 1972.
+- **Gratuity forms in the rules:** XI nomination (r.71, employee), XII
+  application (r.72(1), employee/nominee/legal heir), **XIII notice for
+  payment/rejecting claim (r.72(2), employer)**, XIV application for direction
+  (r.72(4)), XV summons/notice, XVI notice of order for payment, XVII
+  application for recovery, XVIII/XIX complaints and appeals. Rule 77 lists the
+  registers an employer keeps (Wages Rules Forms I, IX, IV; Form XX women; XXI
+  cess). It prescribes **no register of gratuity**.
+- **What prints:** `karma-lc-maharashtra-code-ss-xiii-notice-for-payment-of-gratuity`
+  (`tools/catalogue/mh_ss_gratuity.py`), valid from 2026-12-01, rules status
+  final. One page per employee who left service in the wage period (date of
+  leaving) or was paid gratuity in it (earning `gratuity`), with Form XIII
+  items 1(a)-4(f) as numbered columns. 4(c) uses the new `calc.service_period`
+  (years and months from date of joining to date of leaving, both days
+  counted). 4(d) prints basic + DA. Items the employer completes by hand
+  (reasons for rejection, place/date/time, proportion for a nominee or legal
+  heir) print blank. A November 2026 period does not list it; December does.
+- The draft rules (5 May 2026) numbered this rule 73(2). The final rules
+  number it 72(2), and the form now says so.
+- **Not added:** a Maharashtra "register of gratuity" (the rules have none),
+  and Forms XI/XII (filled by the employee). No old Payment of Gratuity Act
+  (Maharashtra) form was in the library, so nothing was end-dated.
