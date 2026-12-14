@@ -933,6 +933,19 @@ func (s *Server) bundleReadme(b Bundle, advisoryIncluded bool) string {
 	}
 	p("")
 	p("Organisation: %s", org.Name)
+	// FLX-02: the client / establishment and the locations covered.
+	var cover bundleAdvisory
+	cm := bundleAdvisoryMeta{}
+	s.bundleAdvisoryCover(b, &cover, &cm)
+	if len(cm.Establishments) > 0 {
+		p("%s", establishmentLine(cm))
+	}
+	if lines := locationsCoveredLines(cm); len(lines) > 0 {
+		p("Locations covered (%d):", len(lines))
+		for _, l := range lines {
+			p("  %s", l)
+		}
+	}
 	p("Bundle id:    %s", b.ID)
 	p("Prepared at:  %s", s.now().Format(time.RFC3339))
 	p("Dataset:      %s", b.Request.DatasetID)

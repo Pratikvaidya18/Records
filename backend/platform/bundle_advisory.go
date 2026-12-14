@@ -88,14 +88,18 @@ type bundleAdvisoryFinding struct {
 	Severity string
 	Blocking bool
 	Employee string
-	Period   string
-	Field    string
-	Observed string
-	Expected string
-	Message  string
-	Remedy   string
-	LegalRef string
-	Citation citationClass
+	// LocationID is the location the finding is about (FLX-02); named on
+	// the finding once the bundle's locations are known.
+	LocationID string
+	Location   string
+	Period     string
+	Field      string
+	Observed   string
+	Expected   string
+	Message    string
+	Remedy     string
+	LegalRef   string
+	Citation   citationClass
 	// Withholds is true when this finding's register block withholds the
 	// register (the same decision registerBlockDecision makes), not merely
 	// because the severity is critical.
@@ -148,12 +152,21 @@ type bundleAdvisory struct {
 }
 
 type bundleAdvisoryMeta struct {
-	Org      string
-	BundleID string
-	Period   string
-	Prepared time.Time
+	Org string
+	// FLX-02: the client / establishment(s) the bundle covers and the
+	// locations covered. Org is the consultant organisation (prepared by).
+	Establishments []string
+	Locations      []bundleAdvisoryLocation
+	BundleID       string
+	Period         string
+	Prepared       time.Time
 	// PrintAnyway is the produce step's print_anyway setting.
 	PrintAnyway bool
+}
+
+// bundleAdvisoryLocation is one location covered by the bundle.
+type bundleAdvisoryLocation struct {
+	ID, Name, State, Establishment string
 }
 
 type summaryEnvelope struct {
@@ -295,7 +308,7 @@ func bundleAdvisoryFromSummary(raw []byte) (bundleAdvisory, error) {
 	}
 	for _, f := range rep.Findings {
 		d.Findings = append(d.Findings, bundleAdvisoryFinding{
-			Check: f.Check, Severity: f.Severity, Blocking: f.Blocking, Employee: f.Employee,
+			Check: f.Check, Severity: f.Severity, Blocking: f.Blocking, Employee: f.Employee, LocationID: f.LocationID,
 			Period: f.Period, Field: f.Field, Observed: f.Observed, Expected: f.Expected,
 			Message: f.Message, Remedy: f.Remedy, LegalRef: f.LegalRef, Citation: classifyLegalRef(f.LegalRef),
 			Withholds: f.ID != "" && withheldIDs[f.ID],
@@ -481,7 +494,10 @@ func textLines(s string, per int) int {
 
 func advisoryMetaLine(meta bundleAdvisoryMeta, regime string) string {
 	var parts []string
-	if meta.Org != "" {
+	// FLX-02: the client / establishment is named, not the consultant org.
+	if len(meta.Establishments) > 0 {
+		parts = append(parts, strings.Join(meta.Establishments, "; "))
+	} else if meta.Org != "" {
 		parts = append(parts, meta.Org)
 	}
 	// E2E e683c0d item 7: the internal bundle id is not printed; the report
@@ -538,10 +554,120 @@ func findingHead(f bundleAdvisoryFinding) string {
 	if f.Withholds {
 		head += " · withholds the register"
 	}
+	if f.Location != "" {
+		head += " · location " + f.Location
+	}
 	if f.Employee != "" {
 		head += " · employee " + f.Employee
 	}
 	return head
+}
+
+// establishmentLine names the client / establishment(s) on the cover.
+func establishmentLine(meta bundleAdvisoryMeta) string {
+	if len(meta.Establishments) == 0 {
+		return ""
+	}
+	label := "Establishment: "
+	if len(meta.Establishments) > 1 {
+		label = "Establishments: "
+	}
+	return label + strings.Join(meta.Establishments, "; ")
+}
+
+// locationsCoveredLines lists the locations covered, one line each.
+func locationsCoveredLines(meta bundleAdvisoryMeta) []string {
+	multi := len(meta.Establishments) > 1
+	out := make([]string, 0, len(meta.Locations))
+	for i, l := range meta.Locations {
+		line := fmt.Sprintf("%d. %s", i+1, l.Name)
+		if l.State != "" {
+			line += " (" + l.State + ")"
+		}
+		if multi && l.Establishment != "" {
+			line += " — " + l.Establishment
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+// nameAdvisoryLocations fills each finding's and withheld block's location
+// name from the bundle's locations, and names locations that carry findings
+// but were not otherwise listed as covered.
+func nameAdvisoryLocations(d *bundleAdvisory, meta *bundleAdvisoryMeta) {
+	names := map[string]string{}
+	for _, l := range meta.Locations {
+		names[l.ID] = l.Name
+	}
+	for i := range d.Findings {
+		f := &d.Findings[i]
+		if n, ok := names[f.LocationID]; ok {
+			f.Location = n
+		}
+	}
+	for gi := range d.Groups {
+		for i := range d.Groups[gi].Findings {
+			f := &d.Groups[gi].Findings[i]
+			if n, ok := names[f.LocationID]; ok {
+				f.Location = n
+			}
+		}
+	}
+	for i := range d.Withheld {
+		if n, ok := names[d.Withheld[i].Location]; ok {
+			d.Withheld[i].Location = n
+		}
+	}
+}
+
+// bundleAdvisoryCover fills the establishment and location names of a
+// bundle advisory (FLX-02). The bundle's locations are those of its items
+// and of the formats it did not render; a bundle with neither (for example
+// one whose registers were all withheld) uses its request scope.
+func (s *Server) bundleAdvisoryCover(b Bundle, d *bundleAdvisory, meta *bundleAdvisoryMeta) {
+	ids := []string{}
+	seen := map[string]bool{}
+	addID := func(id string) {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	for _, it := range b.Items {
+		addID(it.LocationID)
+	}
+	for _, sk := range b.Skipped {
+		addID(sk.LocationID)
+	}
+	if len(ids) == 0 {
+		if _, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones); e == nil {
+			for _, l := range locs {
+				addID(l.ID)
+			}
+		}
+	}
+	estSeen := map[string]bool{}
+	for _, id := range ids {
+		l, err := s.repo.Location(b.OrgID, id)
+		if err != nil {
+			continue
+		}
+		bl := bundleAdvisoryLocation{ID: l.ID, Name: l.Name, State: l.State}
+		if e, ok := s.locationEntity(b.OrgID, l); ok && e.Name != "" {
+			bl.Establishment = e.Name
+			if !estSeen[e.Name] {
+				estSeen[e.Name] = true
+				meta.Establishments = append(meta.Establishments, e.Name)
+			}
+		}
+		meta.Locations = append(meta.Locations, bl)
+	}
+	sort.SliceStable(meta.Locations, func(i, j int) bool {
+		return strings.ToLower(meta.Locations[i].Name) < strings.ToLower(meta.Locations[j].Name)
+	})
+	sort.Strings(meta.Establishments)
+	nameAdvisoryLocations(d, meta)
 }
 
 // advisoryCheckTitle is the catalogue title of a check, without its code.
@@ -677,6 +803,9 @@ func bundleAdvisoryPages(d bundleAdvisory, meta bundleAdvisoryMeta) []string {
 		used += n
 	}
 	metaLine := advisoryMetaLine(meta, d.Regime)
+	if est := establishmentLine(meta); est != "" {
+		add(`<p class="est"><b>`+html.EscapeString(advisoryPrintText(est))+`</b></p>`, textLines(est, 70)+1)
+	}
 	add(`<p class="kicker">MANDATORY CHECKS</p><h1>Register advisory</h1><p class="lead">Read this with the registers. It sets out the mandatory checks for this bundle.</p><p class="meta">`+html.EscapeString(advisoryPrintText(metaLine))+`</p>`, 6+textLines(metaLine, 78))
 	if d.Incomplete {
 		const inc = "The checks did not complete for this data. The findings below are those recorded before the checks stopped, and the checks that could not be completed are listed under Not checked. The registers were produced with the findings that were recorded. Run the checks again before relying on this report."
@@ -684,6 +813,16 @@ func bundleAdvisoryPages(d bundleAdvisory, meta bundleAdvisoryMeta) []string {
 	}
 	add(scoreBlock(d))
 	add(`<p class="sm"><b>How to read the marks.</b> `+html.EscapeString(d.Marks)+`</p>`, textLines(d.Marks, 80)+2)
+	if lines := locationsCoveredLines(meta); len(lines) > 0 {
+		var lb strings.Builder
+		fmt.Fprintf(&lb, `<h2>Locations covered (%d)</h2>`, len(lines))
+		n := 3
+		for _, l := range lines {
+			lb.WriteString(`<p class="sm loc">` + html.EscapeString(advisoryPrintText(l)) + `</p>`)
+			n += textLines(l, 90)
+		}
+		add(lb.String(), n)
+	}
 	add(`<h2>Coverage</h2><p class="sm">`+html.EscapeString(d.Coverage)+`</p>`, textLines(d.Coverage, 80)+3)
 	add(`<p class="disc">`+html.EscapeString(bundleAdvisoryDisclaimer)+`</p>`, textLines(bundleAdvisoryDisclaimer, 78)+2)
 	steps := advisorySteps()
@@ -736,6 +875,9 @@ func withheldText(w bundleAdvisoryWithheld) string {
 	parts = append(parts, title)
 	if len(w.Registers) > 0 {
 		parts = append(parts, "Registers: "+strings.Join(w.Registers, ", "))
+	}
+	if w.Location != "" && !strings.HasPrefix(w.Location, "loc_") {
+		parts = append(parts, "Location "+w.Location)
 	}
 	if w.Period != "" {
 		parts = append(parts, "Wage period "+w.Period)
@@ -839,11 +981,13 @@ func bundleAdvisoryHTML(d bundleAdvisory, meta bundleAdvisoryMeta) ([]byte, int,
 .lh img{height:28pt;width:auto}
 .word{font-size:8pt;letter-spacing:1.4pt;color:#34337F;font-weight:700;margin:2pt 0 0}
 .rh{text-align:right;font-size:8pt;letter-spacing:.6pt;color:#1d2733;font-weight:700}
+.est-h{font-size:8.5pt;font-weight:700;color:#34337F;text-align:right;margin:2pt 0 0;max-width:330pt}
 .prep{font-size:8pt;color:#5a6676;text-align:right;margin:2pt 0 0;font-weight:400}
 .rule{border:0;border-top:1.2pt solid #1d2733;margin:8pt 0 12pt}
 .kicker{letter-spacing:1.2pt;font-size:8pt;font-weight:700;color:#34337F;margin:0}
 h1{font-size:20pt;margin:2pt 0 4pt;color:#1d2733}h2{font-size:12pt;margin:12pt 0 4pt;border-bottom:0.6pt solid #c9d1da;padding-bottom:2pt}h3{font-size:10.5pt;margin:8pt 0 2pt}
 p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.lead{color:#3d4a5c}.sm{font-size:9pt}.cite{font-size:9pt;margin:2pt 0 6pt}.meta{color:#3d4a5c;font-size:9pt;margin:0 0 8pt}
+.est{font-size:12pt;margin:0 0 6pt;color:#1d2733}.loc{margin:0 0 1pt}
 .steps{display:flex;flex-wrap:wrap;gap:8pt 14pt;margin:4pt 0 8pt}
 .step{width:46%;display:flex;gap:6pt;align-items:flex-start}
 .num{font-size:14pt;font-weight:700;color:#34337F;line-height:1}
@@ -857,6 +1001,10 @@ table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt sol
 .counts td{font-weight:700;text-align:right;width:12%}
 .ft{position:absolute;left:40pt;right:40pt;bottom:18pt;font-size:8pt;color:#5a6676;border-top:0.5pt solid #c9d1da;padding-top:4pt;text-align:right}
 </style></head><body>`)
+	estHead := ""
+	if len(meta.Establishments) > 0 {
+		estHead = `<div class="est-h">` + html.EscapeString(advisoryPrintText(strings.Join(meta.Establishments, "; "))) + `</div>`
+	}
 	for i, p := range pages {
 		head := `<div class="lh"><div>`
 		if logo != "" {
@@ -864,7 +1012,7 @@ table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt sol
 		} else {
 			head += `<strong>complymgmt.ai</strong>`
 		}
-		head += `<div class="word">COMPLY RECORDS</div></div><div><div class="rh">REGISTER ADVISORY<br>READ THIS FIRST</div><div class="prep">Prepared by Karma Management Global Consulting Solutions</div></div></div><hr class="rule"/>`
+		head += `<div class="word">COMPLY RECORDS</div></div><div><div class="rh">REGISTER ADVISORY<br>READ THIS FIRST</div>` + estHead + `<div class="prep">Prepared by Karma Management Global Consulting Solutions</div></div></div><hr class="rule"/>`
 		// The footer is the page number only. Finding codes stay in the body.
 		fmt.Fprintf(&b, `<div class="pg">%s%s<div class="ft">Section page %d of %d</div></div>`, head, p, i+1, len(pages))
 	}
@@ -897,10 +1045,12 @@ func (s *Server) bundleAdvisoryPDF(ctx context.Context, b Bundle, summary []byte
 	if org, err := s.repo.Org(b.OrgID); err == nil {
 		orgName = org.Name
 	}
-	htmlDoc, pages, err := bundleAdvisoryHTML(doc, bundleAdvisoryMeta{
+	meta := bundleAdvisoryMeta{
 		Org: orgName, BundleID: b.ID, Period: bundlePeriodText(b.Request.PeriodFrom, b.Request.PeriodTo), Prepared: s.now(),
 		PrintAnyway: b.Request.PrintAnyway,
-	})
+	}
+	s.bundleAdvisoryCover(b, &doc, &meta)
+	htmlDoc, pages, err := bundleAdvisoryHTML(doc, meta)
 	if err != nil {
 		return nil, err
 	}
