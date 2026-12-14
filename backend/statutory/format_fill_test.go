@@ -37,6 +37,9 @@ func TestCatalogueFormatsPrintWithData(t *testing.T) {
 		if needsEvents(e) {
 			withEvents(&req)
 		}
+		if isGratuityNotice(e) {
+			withGratuityLeavers(&req)
+		}
 		res, err := r.Render(context.Background(), req)
 		if err != nil {
 			failed++
