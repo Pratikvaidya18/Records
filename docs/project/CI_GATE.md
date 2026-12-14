@@ -84,6 +84,14 @@ Settings:
   failed with "python3 with openpyxl is required". The `core-gate` and
   `backend` jobs now install `openpyxl==3.1.5` (the version pinned in
   `deploy/Dockerfile`) into the system site-packages.
+- With openpyxl alone, `TestGoldenRegisters` still differed from the committed
+  digests: openpyxl writes XML differently without `lxml`, and silently omits
+  embedded images (the logo on the CLRA forms, `xl/media/image1.jpeg`) without
+  Pillow. The two jobs therefore also install `lxml==6.2.1` and
+  `pillow==13.0.0`, the packages the baselines were taken with.
+  Note for deployment: `deploy/Dockerfile` installs only openpyxl, so the
+  production image writes XLSX registers without those embedded images. Decide
+  whether to add Pillow there.
 - Secret scanning and push protection are off by default on a public
   repository: turn them on under Settings → Code security.
 
