@@ -138,7 +138,7 @@ func (lp *layoutPlan) planCanvas(m *docModel, ms measurer) {
 			box.Center, box.Bold, box.Size = true, true, pc.Title
 			for _, t := range lp.Title {
 				txt := strings.Join(t.Lines, " ")
-				if rulePlaced && e.RuleRef != "" && strings.Contains(strings.ToLower(txt), strings.ToLower(strings.Trim(e.RuleRef, "()"))) {
+				if rulePlaced && e.RuleRef != "" && strings.Contains(strings.ToLower(txt), strings.ToLower(ruleRefCore(e.RuleRef))) {
 					continue
 				}
 				box.Lines = append(box.Lines, ms.wrap(txt, inner, t.Size, t.Bold)...)
@@ -149,11 +149,7 @@ func (lp *layoutPlan) planCanvas(m *docModel, ms measurer) {
 			}
 		case "act_rule":
 			box.Center, box.Size = true, pc.Sub
-			ref := strings.TrimSpace(e.RuleRef)
-			if ref != "" && !(strings.HasPrefix(ref, "(") && strings.HasSuffix(ref, ")")) {
-				ref = "(" + ref + ")"
-			}
-			txt := joinNonEmpty(" ", e.Act, ref)
+			txt := joinNonEmpty(" ", e.Act, printedRuleRef(e.RuleRef))
 			if txt == "" {
 				txt = b.Label
 			}
@@ -211,7 +207,7 @@ func (lp *layoutPlan) planCanvas(m *docModel, ms measurer) {
 		var keep []tline
 		h := 18.0
 		for _, t := range lp.Title {
-			if strings.Contains(strings.ToLower(strings.Join(t.Lines, " ")), strings.ToLower(strings.Trim(e.RuleRef, "()"))) {
+			if strings.Contains(strings.ToLower(strings.Join(t.Lines, " ")), strings.ToLower(ruleRefCore(e.RuleRef))) {
 				continue
 			}
 			keep = append(keep, t)
