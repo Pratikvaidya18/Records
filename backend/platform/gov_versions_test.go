@@ -151,8 +151,15 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 	// Establishment-level registers (standing orders, trade unions,
 	// register of establishment) print their establishment particulars and
 	// are no longer listed (statutory/establishment.go).
-	if nb.Total < 30 {
+	// FLX-01: Bihar Code on Wages Form IV was one of them; it is rebuilt from the
+	// Gazette form and reads employee and wage data, so 29 remain.
+	if nb.Total < 29 {
 		t.Fatalf("needs-bindings: %d", nb.Total)
+	}
+	for _, it := range nb.Items {
+		if it.ID == "karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine" {
+			t.Fatal("Bihar Form IV is still listed as a layout without data bindings")
+		}
 	}
 	// a builder format with only a serial number and a signature is blocked in a bundle
 	l := buildDemoLayout(t, author)
