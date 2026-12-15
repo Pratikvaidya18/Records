@@ -2830,22 +2830,18 @@
   "missing": 13
  },
  "karma-lc-andaman-and-nicobar-islands-code-oshwc-iii-register-of-establishment@loc-blr": {
-  "html_sha256": "900c8091ade9ddd1f4eec407173232d8bdfdafb37aa49a9d205a5a5065ca6b97",
-  "xlsx_sha256": "c2a0a0ba9d2dcdd434dceb4ba6bbbfa463a5cd12d10e9b3b8da18df86b3d68a6"
+  "html_sha256": "73c76653a4176c7bba4ed72861bf7abed7a4645d83c210e9cc7b9d3d14504b95",
+  "xlsx_sha256": "fba2d06a972c36274e386a50b2334d715cfbc9c74285c6eeaa7d3180d2559f36"
  },
  "karma-lc-andaman-and-nicobar-islands-code-oshwc-iii-register-of-establishment@loc-mum": {
-  "html_sha256": "f2ea07597a8e5a43d1983dadc9fc2c61c64c7714e4866595e95d0b1bbf461009",
-  "xlsx_sha256": "ecadca15981ec7a683256be3e48b8af86260180f68f092945d4d47b2b034846f"
+  "html_sha256": "e0f5e29c2caa45b3665188f03800bce5db5d8534f514a2dbd08c76051bc65c92",
+  "xlsx_sha256": "1c844f321328aaa06f1c1f381e97bc6a3f90413d4b2717a71efa8336b36f6db2"
  },
  "karma-lc-andaman-and-nicobar-islands-code-oshwc-viii-employee-register@loc-blr": {
-  "html_sha256": "a61edba5ec452707da67e8fad059fa8b0ed2ced5bf1e8ea7964b13886996e9f9",
-  "xlsx_sha256": "b48995443273dd1a4c88ed18349311b44d6dbba4616d1c83bedd08ea9fff7517",
-  "missing": 73
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andaman-and-nicobar-islands-code-oshwc-viii-employee-register@loc-mum": {
-  "html_sha256": "a61edba5ec452707da67e8fad059fa8b0ed2ced5bf1e8ea7964b13886996e9f9",
-  "xlsx_sha256": "b48995443273dd1a4c88ed18349311b44d6dbba4616d1c83bedd08ea9fff7517",
-  "missing": 73
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andaman-and-nicobar-islands-code-ss-xxxi-employee-register@loc-blr": {
   "html_sha256": "f78d65cb17eb73bfaaf9cbb28c14be4b34dd4330c8a470832205bd20827fb8fc",
@@ -2918,34 +2914,22 @@
   "missing": 291
  },
  "karma-lc-andhra-pradesh-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "de19491549cf941843f6b4fb6e3cf7b0fee7de1d219198730e8d7d9d55858971",
-  "xlsx_sha256": "43bf586d38a81f1b92ea56cc5e484ae511032cea976f557e0f645a4a2d6f072f",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "90451addd7ddbf9437667f36cddc96dcabc929a83ad5186571e13d8de8e771c5",
-  "xlsx_sha256": "464c280bd92c9d826161bad3184e88013f20b3d10ab5884b546e20c0f5739f64",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-oshwc-x-register-of-accidents-and-dangerous-occu@loc-blr": {
-  "html_sha256": "0ad14ee234840a467fcde537125fa7b6e6864d1c52b85b3ffca12a10fdeb1d3b",
-  "xlsx_sha256": "1950d00cd6f004feff99ec7cb71982bd82fef02e0d2d6892b04f9e2e56231cc2",
-  "missing": 2
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-oshwc-x-register-of-accidents-and-dangerous-occu@loc-mum": {
-  "html_sha256": "ab0dc94a73152e56df91e68568d09ed337a7418ccfd580feb00d8fa6573e380d",
-  "xlsx_sha256": "c42ab5931d9fbd6bdf50b10992276a1a71cd6f007cb9a3e548f4a636a72d38c3",
-  "missing": 2
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-oshwc-xi-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "ce0a83f483de3c3d412193d50a0d10246957facc8d0aecddc889e85e86fb4051",
-  "xlsx_sha256": "a46dbc70d074d44ef9272738a06967ec2747f4ff3117715cee6d2ab0eda8044b",
-  "missing": 59
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-oshwc-xi-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "85c28afd376bc242b437eef2b5807dc3123c5d687308e5685a5b9cfc8cbfd080",
-  "xlsx_sha256": "7670117bd82d17548e63289d5fa3f67b8d9b87fd1bd6cef069669982888e7d1d",
-  "missing": 59
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-ss-xx-register-of-women-employees@loc-blr": {
   "html_sha256": "beb63dcd75972b903a998e673423cfcfeea8d818a3d3ad2f07db681f3f0753be",
@@ -2968,24 +2952,20 @@
   "missing": 315
  },
  "karma-lc-arunachal-pradesh-code-oshwc-iii-register-of-establishment@loc-blr": {
-  "html_sha256": "a970f511c685725519468a5312ebbe98dc93a8ba9a0f91666724265a7b21ffde",
+  "html_sha256": "bf6f7c07f22625ac0ec347c369d8d7717bdd5b339118639654a2827c22370158",
   "xlsx_sha256": "4bf294205291624961aebe79f9f6b8ed0b721b6a554e7b5e55298eadfb89722c",
   "missing": 13
  },
  "karma-lc-arunachal-pradesh-code-oshwc-iii-register-of-establishment@loc-mum": {
-  "html_sha256": "8477f53570f97fc2b1f790fb3cce4e65cd300c2fb46bae7c1b607e12c3dd1944",
+  "html_sha256": "b11c42b83887788e3d94387414e85bc41560453c83f37e0ea84c499fe068f017",
   "xlsx_sha256": "94e4e65d7cd52d6bca1f438030af9036cc7f767fe7d947008d4f64ee4a63e5ea",
   "missing": 13
  },
  "karma-lc-arunachal-pradesh-code-oshwc-viii-register-of-workmen-employed@loc-blr": {
-  "html_sha256": "b16a7bc75c0472ff1948a737d330766ad11350708adf95beea3e2619f375a6ab",
-  "xlsx_sha256": "ed8fb189f4fbcfc03a17328d6cc14841fc958131d5758e86c7f255a6d4ead899",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-arunachal-pradesh-code-oshwc-viii-register-of-workmen-employed@loc-mum": {
-  "html_sha256": "f8f0d1af0f4f4c5b6317eae7141643c46298c6bebc0c072ac709abcce6aafa5a",
-  "xlsx_sha256": "2187f542a22eedb4232b0042c26f781def327dc6ad778583304d11227b95afbb",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-arunachal-pradesh-code-oshwc-x-register-of-accident-and-dangerous-occur@loc-blr": {
   "html_sha256": "ead69df3b0010f8baeb7efe68882c70ba8434b3d120f760a6f8a1efc3ca26bf4",
@@ -3018,14 +2998,10 @@
   "missing": 3
  },
  "karma-lc-arunachal-pradesh-code-wages-i-register-of-wages@loc-blr": {
-  "html_sha256": "460f57fd0c9ce3fac690f1b70e4d6797c9306c086745aa770b52a418c2550634",
-  "xlsx_sha256": "52b1a661e3d52a0e3d3496266a4bc49070ac7b59840a693abfec2c95372b27e3",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-arunachal-pradesh-code-wages-i-register-of-wages@loc-mum": {
-  "html_sha256": "11041db8cb3d79a0ef3c7a88edb8f5086581b0caccafaa433b00ef351e672c51",
-  "xlsx_sha256": "3dacfc09ab84c89a7edf7efe49615f01bef84aa359efd765042f3de41ff7128f",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-arunachal-pradesh-code-wages-iv-employee-register@loc-blr": {
   "html_sha256": "2ee39d7b24ae5f5fc64572315418ac9cfe465497877fe8c4388c31b504a45bdd",
@@ -3106,22 +3082,16 @@
   "missing": 12
  },
  "karma-lc-bihar-code-oshwc-xxviii-health-register@loc-blr": {
-  "html_sha256": "a6b119c4d250874e17e9c35003a89a54d2742d84222dd24209c10e6a311c3a51",
-  "xlsx_sha256": "503032f997e3f2271befeb2d1689231ce85d8343e34a233bdfce48bcb109adfb"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-oshwc-xxviii-health-register@loc-mum": {
-  "html_sha256": "5eeabf2509950416e93ca5ce643a1444facf0ef3b880bcfe1dae5977c986c5a6",
-  "xlsx_sha256": "8fdaa5ac3f796b04a41e22a959e87e4c408a7ae96ddd453c87fde92b3b4f11a6"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-ss-iii-register-of-proceedings@loc-blr": {
-  "html_sha256": "b1372f321a5f4ee8b0801c61a6d1a3db40327c1bb245a446cae752c81ad6728c",
-  "xlsx_sha256": "ae6c21fc207504fec4c97929195ae9c2af1eeb2203b8bbacbac9bb80df5ee1b4",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-ss-iii-register-of-proceedings@loc-mum": {
-  "html_sha256": "c89aa82d14f21cb947a88d4d04b6230a18e2898cba9ba46a5e4861eab89bf7a0",
-  "xlsx_sha256": "c88251c91ae1bf24e394dcbbf0f9506c62f6e95a38b01a2d0f6c602f5536fe20",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-ss-xxi-register-of-women-employees@loc-blr": {
   "html_sha256": "55e031e11557ea5f1cfff106473046a6ae3afc5d35e042d1f4b09012f2817df5",
@@ -3134,22 +3104,18 @@
   "missing": 2
  },
  "karma-lc-bihar-code-wages-i-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "6280ae6e9e19cc54e00e2e78084ad52f2a0bee318d90461f2682f50eb7d132b3",
-  "xlsx_sha256": "0b2f5d13336e3b9e131e89bbff2b8a00eb730d973d95ac597e7c3f55323ba142",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-wages-i-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "ca8d42cc0fc2dd48c8d66e806904ec6e5268cc9cce39109ccb01558152c0bc5d",
-  "xlsx_sha256": "4387a878c4458d74e3f0460448be3457856d69aa70e5b7c35d275fbcd86de6ae",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-wages-iv-employee-register@loc-blr": {
-  "html_sha256": "eec623a2f0927676f3015c0c11c0b399ceb210cb7ca040dc37ed81e7c9e44726",
+  "html_sha256": "26dcf4c30cb7b7479b48888f1878d46172d22b2fed5d560a06cc0025ed6f8fad",
   "xlsx_sha256": "cfb38c96865b865772404334de47ebc85a0542ee0064d7c79cf512eee762c03b",
   "missing": 73
  },
  "karma-lc-bihar-code-wages-iv-employee-register@loc-mum": {
-  "html_sha256": "626343526795d5ae3a1832167b595912b260615ad2628fd1241c1f3132a24c7c",
+  "html_sha256": "cb622678ff79c8273ca8ae97d67fc7e8dde6d8099722da90f9564cbd158dae70",
   "xlsx_sha256": "6e9f73fff99c40c5f8d03348bfa16d3c2b7ff53cb3e221da2d32bd829dab35c2",
   "missing": 73
  },
@@ -3340,14 +3306,10 @@
   "xlsx_sha256": "dd66d45c1b5e5322f768ac1ccfe90ac9632e86bfd88836cb751dd97c99f06793"
  },
  "karma-lc-chhattisgarh-code-oshwc-10-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "29061b3e2e4a585c77fd5395a59faf983f8f484bcd505ead2420e006b4f54541",
-  "xlsx_sha256": "7f6a57a48260672ade121aa5d74063f379f3eb699194f99d17dc2128a184d76d",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-10-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "193a1aa1ccdbea8e841da6772f93173f47c4a5e2eb3c268fb7f1e4d74a30547c",
-  "xlsx_sha256": "5034a9305a79f8d5e823dd1678c40735a7aea90ed49d9540b69c289847cba118",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-12-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "32a2ef5abf7e1c31365af099a30fbcb03e3d7ddd6e51b9245c9076346d97e62b",
@@ -3360,30 +3322,24 @@
   "missing": 1
  },
  "karma-lc-chhattisgarh-code-oshwc-13-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "e43d0860821ff2e4b1ea1b1ce444d2e16736664b2b8eca3de96a55b845abf1d6",
-  "xlsx_sha256": "e0d27825911d5adf25aeb737cee127efabf6c5d11dfb0b1c3c30974c8efaf040",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-13-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "fe8ba3c8067a1d89ca4ebb0e58c208cb8a944d610fe1c5e4d7025ad8fd98a407",
-  "xlsx_sha256": "46d6c08c6c79f14d6cb53f6fef68d41b8a628cedcbed7bc87255311a9e7e55fb",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-26-homeworker-s-employment-register@loc-blr": {
-  "html_sha256": "db9e3b0d82c7b4e0a57a7b3fc57b7645bbfaed793b0664c6c47ac5bfc9dec96d",
-  "xlsx_sha256": "baa5082fec546edd43b49a9c102965c4c8d7bf4316480cdd4be15b5c900d3302"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-26-homeworker-s-employment-register@loc-mum": {
-  "html_sha256": "47cb5acdce5b577cbdad69f43e99b1aec5c46505f1c3b968bb7585b5162a2237",
-  "xlsx_sha256": "f2f60f3c952b5e2e764507b8b10c7767c50b4ab8e7be7a9ce7dd6e298d2afb29"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-chhattisgarh-code-oshwc-5-register-of-establshments@loc-blr": {
-  "html_sha256": "1d2c390fc553d52fd39a74936c9c3c9dc63598c59756f57a9418c8b7ca167377",
+  "html_sha256": "12f943ca4706f15c8a5fb8f46602f72233cf8891f148a1765c30c3e94681aa5c",
   "xlsx_sha256": "8d8fc8f469fbe19a2b3ea69b44b6ad17bad0b38e779f754cf1e4b2e0e05c1442",
   "missing": 13
  },
  "karma-lc-chhattisgarh-code-oshwc-5-register-of-establshments@loc-mum": {
-  "html_sha256": "d89799b7b8bcf56c6db2c2deed5ec7f17be29c205c3ac449cc716699e0839a66",
+  "html_sha256": "32882eb0cdb8221d643bd404ea9caaec25a9a507484494404b9dbf285177570e",
   "xlsx_sha256": "916863eaa08559177a99a30f64cac1edd8897f141c002e248f210e21dd323bbe",
   "missing": 13
  },
@@ -3636,14 +3592,10 @@
   "missing": 12
  },
  "karma-lc-haryana-code-oshwc-8-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "ad97f3ad23e0c1510b3e23aa5348d1cec4e88324ed44f2b2456156ee23b13899",
-  "xlsx_sha256": "5126fcff7b119ded89a349247c0d9b41440ae9887aa8c6b90ad71bf9e9dae150",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-haryana-code-oshwc-8-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "ad97f3ad23e0c1510b3e23aa5348d1cec4e88324ed44f2b2456156ee23b13899",
-  "xlsx_sha256": "5126fcff7b119ded89a349247c0d9b41440ae9887aa8c6b90ad71bf9e9dae150",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-haryana-code-oshwc-9-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "a751a8a725391efb006ee4ebe8eeed0622527c0598f8d11f48d21870ef636d22",
@@ -3656,11 +3608,11 @@
   "missing": 1
  },
  "karma-lc-haryana-code-ss-19-register-of-agreements@loc-blr": {
-  "html_sha256": "327ad4c3f2000b1014aba146b06d0effc40dd5ae409897d560c63456510fe07a",
+  "html_sha256": "23679e82627aba874d5ecc7d9ad762e8a67ceb081ccc2ccc0afbe66558f50c89",
   "xlsx_sha256": "ba5ccd4f6fdfc3fedf00da1fb750f9e9e7b9b7b5ad0e0cbfe8b4e684a4b3e980"
  },
  "karma-lc-haryana-code-ss-19-register-of-agreements@loc-mum": {
-  "html_sha256": "fad385d515a2ce196458cc628124b6cc18b48c1f488bf7bbb7203749074c8170",
+  "html_sha256": "1c964e00a861b9b1bebf061c770b42e37be9380244f47cba983fca921006b894",
   "xlsx_sha256": "385e8ff23acaf84d28d334ed4c9fb87884a7a98458a9b5b3c16f070e8f6cb32a"
  },
  "karma-lc-haryana-code-ss-20-register-of-women-employees@loc-blr": {
@@ -3674,34 +3626,26 @@
   "missing": 2
  },
  "karma-lc-haryana-code-wages-i-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "b9bd091615a9a47a21e12ab8f86db40107014e7175a69135a9d1edffc386cdc0",
-  "xlsx_sha256": "29dadd3cb36c6f7ab9421be18d1a252bae3ca289fb654507810063ef2f70a17d",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-haryana-code-wages-i-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "6b67958b22045833f544ed5e4fce88bc7618c530cfd864a15ebde05fb801f29b",
-  "xlsx_sha256": "6edb33b0b4a5ec5edf896ad106b841f17400afe450262e8413ed8e347b1978d9",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-haryana-code-wages-iv-employee-register@loc-blr": {
-  "html_sha256": "3a9fc3558931a7c4bf2665afb52ecc1bc7a0e44778f82d270b560c5d14ea9ef0",
+  "html_sha256": "08cd0aaa83cdd9df32e428aba701d7a21c719e0cc012659bc767ab96137f0b56",
   "xlsx_sha256": "4bbd31a65d603ffdf9eb0c28dbe8d0e81f53226d9fa7d4e7ba9cc04f3884d462",
   "missing": 49
  },
  "karma-lc-haryana-code-wages-iv-employee-register@loc-mum": {
-  "html_sha256": "d852b08a3c18ac7b26d70254ee781ca2efdd93fd1288f9873d58d58763f34cac",
+  "html_sha256": "2c992098efd2c4f94bb2454ae61c2f5d04eecd80e780dff9682451ccd8c453e5",
   "xlsx_sha256": "e187b91ac2791491b52b55aa54e289f3edc0d9f3b5aa9e0097b35cc87c7ca582",
   "missing": 49
  },
  "karma-lc-himachal-pradesh-code-ss-xviii-form-xviii-a-register-of-employees-atten@loc-blr": {
-  "html_sha256": "a10a08892827a1d31693aeba4c24baa8e388d6a355ee472088c8ffd5a8327875",
-  "xlsx_sha256": "7727c97660e79122af29e18d1570b158a98970ddcacfa29eb28a4ece5c1bb6c0",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-himachal-pradesh-code-ss-xviii-form-xviii-a-register-of-employees-atten@loc-mum": {
-  "html_sha256": "586007d97ec2b9096eda4c4af99bf6fe35556b5a78dc73ab456f77cfb072a4ba",
-  "xlsx_sha256": "8c5e2189ef139bfe0cd70d677f1a8d52381062f30b1583ee169c41212653fb20",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-himachal-pradesh-code-ss-xviii-register-of-women-employees@loc-blr": {
   "html_sha256": "3e86546716d368a549f28972532b4f0d33f11873868aac2b2ba33b8c239ed41a",
@@ -3714,14 +3658,10 @@
   "missing": 2
  },
  "karma-lc-himachal-pradesh-code-wages-i-register-of-wages-overtime-fine-and-dedu@loc-blr": {
-  "html_sha256": "2ba5375c5eee01c517cb24f7781c2e05374767d1dc017717b3cdf0efc68d1945",
-  "xlsx_sha256": "9401530c6abea18a3f4eb18052f37b163676563941b36e9f87adddfdbdb17390",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-himachal-pradesh-code-wages-i-register-of-wages-overtime-fine-and-dedu@loc-mum": {
-  "html_sha256": "a0bab2e1bc3a7f75b79119a77d0ac85cede6dd7d246e4507b3c6db35bd770074",
-  "xlsx_sha256": "578010d382580cc58686837962ed6258550624730b42626fc0fbee8a9e6e9a67",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-himachal-pradesh-code-wages-iv-employee-register@loc-blr": {
   "html_sha256": "b34bda8744521c47a64435878932ff9bdb1e66d7108847accbf4f20df01f5bd9",
@@ -3784,12 +3724,14 @@
   "missing": 13
  },
  "karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "596527f2860b39809eb9e2f82aaa53f3433a68a08105ed6f20a5aab2828885f2",
-  "xlsx_sha256": "f28347cc4ffb5fd60ac3a03217c999d0c8147d0824edca5745e492633dfa7c53"
+  "html_sha256": "7b555ad266794280de9101104bdc51fcd1164e3f00ded02416a9e180010c3594",
+  "xlsx_sha256": "42cb24ac03afb0e82be7124b3d1a853a265ae6a7c24bd51139dea30b04a59f22",
+  "missing": 101
  },
  "karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "fc9ec9563c13c659a6e1b266b6447e21a575a45d5c963833fb2d7f9835d57a1a",
-  "xlsx_sha256": "bcff384d103f137c5eff046093bb984ad34f4a2fd85137934abc8c4ea276dfac"
+  "html_sha256": "2e310be4f2a04a199035d546300bd597dbf22da598b412b33ccc72c070b2eb26",
+  "xlsx_sha256": "a508bc9854c13be2aff23eac3e1ef588d2b41ffd1bfe3d9c15c24a5cea379bc1",
+  "missing": 101
  },
  "karma-lc-jharkhand-code-oshwc-x-register-for-accidents-and-dangerous-occ@loc-blr": {
   "html_sha256": "9ef12efc951d4f552a86d968cc64a5ea06d6bb4381a4a0c6352e2e6416124910",
@@ -3802,14 +3744,10 @@
   "missing": 2
  },
  "karma-lc-jharkhand-code-oshwc-xi-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "8f647206c524820e7520ef77b666498b2142b956fc4ef81d7510d7bcbb1aa4d2",
-  "xlsx_sha256": "7b2e75dd0c418b1b53355ebf969d0d8f5404dfb1d9e52b8b82616f07618ed9d2",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-jharkhand-code-oshwc-xi-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "b1cc6fe9ef65d63c6ff4f4b6fd7ba92a67e5dd98c39898c339ee85774af984b4",
-  "xlsx_sha256": "4bbb5deca81834e6e9a3ce118c3d974e34a716f97cfc30058db8241fbcddee77",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-jharkhand-code-oshwc-xxv-register-of-trained-adult-male-workers-e@loc-blr": {
   "html_sha256": "6f7b9605ce9c8a8ec45a7bdda263125dd8b1ecf5f834a919bb5313a1fc149e27",
@@ -3832,12 +3770,10 @@
   "missing": 2
  },
  "karma-lc-jharkhand-code-wages-i-register-of-attendance-wages-overtime-fi@loc-blr": {
-  "html_sha256": "e06a8b4f7cab89adc9c590eda9706a8d8f1d9a45c4bc77a0ebfcac03a0122ef9",
-  "xlsx_sha256": "44460a70ed77713010bd0ae01089a80a74db165a20f9016316d6b1c513a32dcf"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-jharkhand-code-wages-i-register-of-attendance-wages-overtime-fi@loc-mum": {
-  "html_sha256": "e06a8b4f7cab89adc9c590eda9706a8d8f1d9a45c4bc77a0ebfcac03a0122ef9",
-  "xlsx_sha256": "44460a70ed77713010bd0ae01089a80a74db165a20f9016316d6b1c513a32dcf"
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-jharkhand-code-wages-iv-employee-register@loc-blr": {
   "html_sha256": "f1dd1bfdd2a71173928eb6a0fba68a4f4a01c95f41040b5831ff1db7069dea56",
@@ -3908,14 +3844,10 @@
   "missing": 1
  },
  "karma-lc-kerala-code-oshwc-v-health-register@loc-blr": {
-  "html_sha256": "1fd10f0ef41ddc4c167549c6f2dfa4290a2fec734e03a936756aa2f8e1aa9209",
-  "xlsx_sha256": "18abf70bcb3ec1f929d806acd7d0403eae26fc8955493bbea0afce9d5897a305",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-kerala-code-oshwc-v-health-register@loc-mum": {
-  "html_sha256": "f888cf481cdfceeaeb19ae62bf98b32c9f4d1afab6b8750f0888faa8f06d42d3",
-  "xlsx_sha256": "d6fc9bc90453b3b371a43cb9d884ead1090f336f53a4257089410f452ae98dcf",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-kerala-code-oshwc-xii-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "9667c48ab8e4b19ce625c9e1e3f5a4a53726b495317b0ad9e98a8dd1ac40ad59",
@@ -3928,13 +3860,13 @@
   "missing": 1
  },
  "karma-lc-kerala-code-oshwc-xxxiv-compounding-or-composition-register@loc-blr": {
-  "html_sha256": "9e7275ac099565a8667adbff676c182a459016b2c91d99685d2e3fe73c9e9f86",
-  "xlsx_sha256": "bcc87e5c1f1f1892e92d90f2fa7cf5be76319a017fba1e7fb3830c669c76a1fe",
+  "html_sha256": "af89e1b5b3b48c8100cc2e6f5d7af9927aa61c2055dedd2747e0a9a2150b4ffa",
+  "xlsx_sha256": "043fde65c953093b51ca91cd7d16c0c701ea3a8969857e20e591029a1615e8e0",
   "missing": 1
  },
  "karma-lc-kerala-code-oshwc-xxxiv-compounding-or-composition-register@loc-mum": {
-  "html_sha256": "8a77cff5e84d5a0886cc55f988be53f8f0060322dae5c115500d51e2c6328d40",
-  "xlsx_sha256": "d4c662a6b7be590c7f4e84dcbd6b4b8a61d5ad22fe339a454f88a985e900e338",
+  "html_sha256": "bdf0a0912b29b87d94088916e7707f739c6345e7676f9ed00b7f54823dc42452",
+  "xlsx_sha256": "6ff755d551f3501b90d0c269ecc45b743fdae8fc3f044e762ca52f9bda09ea7d",
   "missing": 1
  },
  "karma-lc-kerala-code-ss-viii-register-of-gratuity@loc-blr": {
@@ -3948,12 +3880,12 @@
   "missing": 1
  },
  "karma-lc-kerala-code-ss-xxxviii-register-of-cess@loc-blr": {
-  "html_sha256": "86363232daf30ed7ae0cd5d65feeee1f5e3be89bff7e2a1db597b736b25c8e3e",
-  "xlsx_sha256": "d9940c5dccb49dc21b2cbce2e40a35b3922d81c6c737ba377a2c2550c5206dfd"
+  "html_sha256": "cf2845a403d4c0142f3e2f51e8acdc6c26481463d59b1dbb41a1a1df102256d7",
+  "xlsx_sha256": "10406e4ff9d94f5d46c2d3c5dbefaaa8ddd821b8754c1d5856c6b20ca205b7b0"
  },
  "karma-lc-kerala-code-ss-xxxviii-register-of-cess@loc-mum": {
-  "html_sha256": "0e40e2667bbd959be51aba2c3b9dd7ccb5950d1d24c92a8319f4660419f17261",
-  "xlsx_sha256": "5744acde7b40c5eecd8d925a9fd064453d39235859ea9bdc1805581e348c5825"
+  "html_sha256": "dcd7af020b79234d2272eb65b47c223fb2058464f9807f7b922e0a66dfc47505",
+  "xlsx_sha256": "0b2ac0bce6f83fcd7d67770a717526ae2f46a3eef22ce928803f74ac1dc1b1c4"
  },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette@loc-blr": {
   "html_sha256": "f5ca8783814bbff473f74f73dfe8314e3e89d564b70f8e134031ab0722fb0d30",
@@ -3986,14 +3918,10 @@
   "missing": 315
  },
  "karma-lc-ladakh-code-wages-i-register-of-wages-overtie-fine-deduction@loc-blr": {
-  "html_sha256": "c3838dee3660af2af2bd72ef86f3974476d2a71ab26166462bf57e10ebc80a06",
-  "xlsx_sha256": "bcfb01dfeb2cc74cae578fd74e7f2bc0a4bde7cda2521a3e11f36327a31ac043",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-ladakh-code-wages-i-register-of-wages-overtie-fine-deduction@loc-mum": {
-  "html_sha256": "5a3aabca3c0f4f9b4db37ec6641e394beb8e334810e6e867e1398d2ff35c71b0",
-  "xlsx_sha256": "f5b50ada057f236b7ff68bf5a95dc9b3ec9181add4ff9ac2d2af3d01c81428a1",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-ladakh-code-wages-iv-register-of-wages-overtime-advances-fine@loc-blr": {
   "html_sha256": "c9753c28f332d6324e79074c5079dc6edd7bd227905bcfb9cc456a90463d649e",
@@ -4256,14 +4184,10 @@
   "missing": 73
  },
  "karma-lc-meghalaya-code-wages-iv-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "79b2c522d120784ba09f665382d5606600312283b09b8b940e4d6ccd8fa4f5b3",
-  "xlsx_sha256": "436d13cffa1cd856b91d19ae83d0dbc5ec2e4cfbca09f301c3b2bec576176631",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-meghalaya-code-wages-iv-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "44901c05ec2cc7b0c190c16e8b94efc75f0110ea74258187a691a9fdf95218bc",
-  "xlsx_sha256": "07898ae0ab545ea9bad3261c82c9eec695c4dfe8720483ac97d61500f0598ac8",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-meghalaya-code-wages-ix-attendance-register-cum-muster-roll@loc-blr": {
   "html_sha256": "835d68f4deb184553bd183fd6adc731129a3bf6a52f0abb0a2bd55947a6b7daf",
@@ -4354,14 +4278,10 @@
   "missing": 1
  },
  "karma-lc-new-delhi-code-wages-i-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "85905653cad2e05ee6b28448ea2c8013fc10ccbe202e19ffcd73b8055e2da838",
-  "xlsx_sha256": "ff15486206cc28e21b0568b1363e3d55041af995cd983f84da859f37537f7e95",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-new-delhi-code-wages-i-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "f1911d55dea2e2f5fd5ca8f494d7e37aa921a87e689bc35a3563da0e44ca2ab7",
-  "xlsx_sha256": "cea301717011914cd64d597f0fa0a09606d41f0be35dc394a32769b6f8e7713d",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-new-delhi-code-wages-iv-employee-register@loc-blr": {
   "html_sha256": "37a5018df3beabd71726ef6ff39c9a1ddfdd43e3776a6b9c537aff0a55dbf602",
@@ -4454,14 +4374,10 @@
   "missing": 315
  },
  "karma-lc-odisha-code-wages-i-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "a90f47472f6dda21a48ee9d604a008d854e6d447ded9303085fdfd30d2cc394c",
-  "xlsx_sha256": "69bf8c8648756852b724cba9dbd77e0aa7498a5ad4c22c7bb58ffc257503993e",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-odisha-code-wages-i-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "ed1105a4ab5d6013bcff2fea65d4b8bc2a2d894206df8364d91faff3b04d26fb",
-  "xlsx_sha256": "5fb1baa69cb869fa41509128fdb9bd1e9c10a1376c21a1da9569872fe4c364f2",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-odisha-code-wages-iv-register-of-wages-overtime-advances-fine@loc-blr": {
   "html_sha256": "8f9facde9f253f6289106601f4a621302885f066f51d58a0612c601064a73591",
@@ -4494,34 +4410,22 @@
   "missing": 642
  },
  "karma-lc-puducherry-code-oshwc-ix-register-of-employees-employed-in-an-est@loc-blr": {
-  "html_sha256": "493876f2fac080c0a3055c1d5a51ef0a34ac9f20d516388cba0ecfe697cb6854",
-  "xlsx_sha256": "eb54e2eee9e5a8cb81470e71f2d9bb87d32e690606728e0835be2d82006c1592",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-oshwc-ix-register-of-employees-employed-in-an-est@loc-mum": {
-  "html_sha256": "d9ae333e77c6b6efc49bbd7bb337fec87e859c0a6ecb717fbe3870603320de99",
-  "xlsx_sha256": "1e0e90f2c495bee53f392114f0d7b320b446e137990250d3013728bd778b2969",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-oshwc-xii-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "e222ae28c5d851a29cdf12df0fac0eea5d9181ddef20ca570f9552349cf1ba89",
-  "xlsx_sha256": "a4cea18baed728a91b874f751e3545e8d86fa1047639a73c5f4533550bd0e84e",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-oshwc-xii-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "e222ae28c5d851a29cdf12df0fac0eea5d9181ddef20ca570f9552349cf1ba89",
-  "xlsx_sha256": "a4cea18baed728a91b874f751e3545e8d86fa1047639a73c5f4533550bd0e84e",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-oshwc-xxv-health-register@loc-blr": {
-  "html_sha256": "7e240ebe8560b11bb4e2f0cac0664262129e1e93ba422ff6a74e9a15e8b6f242",
-  "xlsx_sha256": "893e5630ee43c721cbdba458a05c9a48a1d6c9d0c6e4a6013124e9841e394a23",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-oshwc-xxv-health-register@loc-mum": {
-  "html_sha256": "8c640ffaa31f2060aa880ba5c66dd4cf6587a75da167ccaabee7f0ef3220d8df",
-  "xlsx_sha256": "4c18a9244d2f2e88dd3c79c34dfb5cb1d6b5879c1aba960f9ebe03f01422bc16",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-puducherry-code-ss-xxii-attendance-register-cum-muster-roll@loc-blr": {
   "html_sha256": "8dfb845051a6c05c351e1ad691d609ea773433f622a796618d779929bed658d5",
@@ -4654,14 +4558,10 @@
   "missing": 2
  },
  "karma-lc-rajasthan-code-oshwc-33-register-of-home-workers@loc-blr": {
-  "html_sha256": "4cda8c31291d6b53ba6c3ea7785d97d4a36b61549ec56cf72cb533d3def656d9",
-  "xlsx_sha256": "7e71098c330948736fca598fb52e58989fdf92eaa3035835a55815fc35f1abe1",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-rajasthan-code-oshwc-33-register-of-home-workers@loc-mum": {
-  "html_sha256": "a411abd4a6c6f0b2eda632f10789bee6838911b24c12ce6c97454ae939bf5149",
-  "xlsx_sha256": "9f68f078dbd51735ab552ee780400d831179649857ad0736ec5605d48006de2e",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-rajasthan-code-ss-xxxvi-register-of-women-employees@loc-blr": {
   "html_sha256": "d30e57036c49260f3b0228cfd0d5f9a3618066284f472300531a54f28eb6977b",
@@ -4734,14 +4634,10 @@
   "missing": 12
  },
  "karma-lc-sikkim-code-oshwc-8-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "2a7203288ea250b30dc43d3a7df4ef845543bdf6ac3d8a15c486e4900a2b74da",
-  "xlsx_sha256": "949db00bbd50b810703348b441ab1a0f8bcb091d35423e7cffbf8094b04e475d",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-sikkim-code-oshwc-8-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "c2e3a7b8ae063ce2867fcea1a44c557d9bedea5bb8d940db744bbb2483f720af",
-  "xlsx_sha256": "bb110d3a8a7fafc976be56ad1bb51c5ade51656c8f159de75bb2585c1b0c939f",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-sikkim-code-oshwc-9-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "8a1e8c6365d963748941c8ef8e4182349644c22a2bb6984f62f0398cbda73880",
@@ -4866,14 +4762,10 @@
   "missing": 1
  },
  "karma-lc-telangana-code-oshwc-xi-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "addbffb353d567738d6082e429b281be0b8cb33678f5e04587e875e4013c31c5",
-  "xlsx_sha256": "173a644a87bb46eef8a45ea4408493670cea700057df4e9c0a163e821a0d3850",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-telangana-code-oshwc-xi-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "ef32f4bc7087e08f72db51127f63d7eb3a8e63b537efd2960b343a4d80849d7d",
-  "xlsx_sha256": "26c97550e76d0eec82bee9fa607a9e14ff761f7b0c360cc646e7181cecd3eae2",
-  "missing": 46
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-telangana-code-ss-iv-register-of-beneficiaries@loc-blr": {
   "html_sha256": "1e0d26bad194d7a958aaad3a8ceee9a9490997688323860231330f6c8bb087e6",
@@ -4886,24 +4778,16 @@
   "missing": 1
  },
  "karma-lc-telangana-code-ss-xxxxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "fe6cc69b86ab878d328aee49267046d634c8b33c295ca4e9a4943c299c2a4a0e",
-  "xlsx_sha256": "afc8cee4dce75847ec4f2316a03b356bd778a02d94a168784d7267e15d14c856",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-telangana-code-ss-xxxxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "fc2632036678048265f433ac6db971e6e5d2997d332e9735f5355532b66295c8",
-  "xlsx_sha256": "5298a191a2128f66b6a78a97a6b453bb820581c5294bdaa1a0d55a8af06da1ae",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio@loc-blr": {
-  "html_sha256": "f3cb48f4663894c84a33208be45e360c725b614770144e43a2a3bda5fa1b8bae",
-  "xlsx_sha256": "1bf72d211d3f17947d98f0a8c6f4613fac5eb36a1dd0b03e0320afe4ed826148",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio@loc-mum": {
-  "html_sha256": "398408cc38f007c7516eab3c89dcdb94c14bdfaca9e2acfae1ff57b50a24ce7f",
-  "xlsx_sha256": "b97392a96766971d923d0546c513f8536e5ad7b144e1184b8b0d0bb7acff2211",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-tripura-code-oshwc-xii-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "45e0ece84346eb6781897f52b2b6d24ee8f6002c607aebe4b7c789844db7dae5",
@@ -4956,14 +4840,10 @@
   "missing": 1
  },
  "karma-lc-uttarakhand-code-ir-g-register-of-cerified-standing-orders@loc-blr": {
-  "html_sha256": "30b3629de4d1887e0f4168ee9d68687a19559abe3bf563381ea386c6326701e9",
-  "xlsx_sha256": "94dc0f86500e30e301da0f83ce66456093d27188c3cdf472ea77e8cafa481750",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-uttarakhand-code-ir-g-register-of-cerified-standing-orders@loc-mum": {
-  "html_sha256": "1f5103c7b3cd458e7ad23f88bc8a84c43efef4920f38b9780cbd4b185ee8379c",
-  "xlsx_sha256": "4112c6cf052f3b6f9923888d53493640be43cd0cdd68f02c900745c1360de2b6",
-  "missing": 13
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-uttarakhand-code-ir-h-form-of-register-of-certification-of-sta@loc-blr": {
   "html_sha256": "a0561b44e6a7dedf6b70248c77716a98fc5e78d9a78d3c4061a9222183646a9e",
@@ -4974,14 +4854,10 @@
   "xlsx_sha256": "67ce09a6570db00c8ac2b9033d6c4128b36b105871982e32e098933f50dd1380"
  },
  "karma-lc-uttarakhand-code-oshwc-11-overtime-register@loc-blr": {
-  "html_sha256": "ad4a65e80b6e757861faa5486e85c987569ba71552dca652e66b6af94aa5e077",
-  "xlsx_sha256": "8ea4fe5dfed06bc24f51658f3aaa217efbdc0bac1aa35f90799dbd19912e488c",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-uttarakhand-code-oshwc-11-overtime-register@loc-mum": {
-  "html_sha256": "28920f3ddf7d37aef729fb7e5a9e35b47642b637e163a63b5c05f9405ca48728",
-  "xlsx_sha256": "de1624f740116e2f478bd42582d39777bc6764c60bb2c0bb7e03dc18d0772e11",
-  "missing": 1
+  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-uttarakhand-code-oshwc-7-health-register@loc-blr": {
   "html_sha256": "27cafe4414ec009f4e73b45b612c0f905b4ab0d839b00f10ecf9ec7dcb22b7c0",
@@ -5538,12 +5414,12 @@
   "missing": 2
  },
  "karma-ol-central-ismw-xii-register-of-contractors@loc-blr": {
-  "html_sha256": "7727cfb4c46a9410c48dc9f514cd24a725ed96eca6d9676f0f4dcc9e10f2e4d6",
-  "xlsx_sha256": "841687a22c4e6353527d1722e0b455dd690fbf8037655545ee9ea30ea6e5777f"
+  "html_sha256": "b1b2ddcdc8fc44c14ddebae4135d3ba1f23909be585b9d6c440b033891878ea3",
+  "xlsx_sha256": "33e2b604a197e66e38f1788c1f57c290e69f9e5dffc1b5f0026add0cbbce52db"
  },
  "karma-ol-central-ismw-xii-register-of-contractors@loc-mum": {
-  "html_sha256": "e91a9f47831da594bef343f05886b007e9fad7f7652de0342d39576fe0ab3696",
-  "xlsx_sha256": "0daa27a574b80f3ee32148cfc68534d303d18bd93625c619a90a17e2cfedd839"
+  "html_sha256": "8614ef76bf95f98471f81b214c0f830b4160d3331c7fd9d916b8f74966c6b23a",
+  "xlsx_sha256": "c898bcbcabee3f5e5bbf91508d9c72335dc03d795fd8c91eeefc844e7e5eb48f"
  },
  "karma-ol-central-mb-a-form-a-maternity-benefit-register@loc-blr": {
   "html_sha256": "1e27e8174304c0ba8850311862241fea413314df5df8e2f56dee62c022ebf7ec",

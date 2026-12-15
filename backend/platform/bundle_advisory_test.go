@@ -359,13 +359,13 @@ func TestWriteRegisterFooterSample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	entry, ok := lib.Get("karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio")
+	entry, ok := lib.Get("karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine")
 	if !ok {
 		t.Fatal("Form I missing")
 	}
 	req := workforce.RenderRequest{
 		Entry: entry, Org: workforce.Org{Name: "Sample establishment"},
-		Location: workforce.Location{ID: loc, Name: "Sample site", State: "Telangana", City: "Hyderabad"},
+		Location: workforce.Location{ID: loc, Name: "Sample site", State: "Gujarat", City: "Ahmedabad"},
 		Period:   "2026-09", Status: line, PreparedAt: time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC),
 		Employees: []workforce.Employee{{Code: "D001", Name: "Asha Synthetic", FatherOrSpouse: "Parent of D001", Gender: "F", DOJ: "2024-04-01", Designation: "Helper", LocationID: loc}},
 		Months: []workforce.MonthRecord{{

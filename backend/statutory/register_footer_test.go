@@ -46,7 +46,7 @@ func TestAdvisoryFooterOnEachLayoutFamily(t *testing.T) {
 	}
 	for _, id := range []string{
 		"karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine",
-		"karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio",
+		"karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine",
 		"karma-lc-central-code-oshwc-xiii-employee-register",
 		"karma-lc-central-code-ss-xxii-register-of-women-employees",
 	} {

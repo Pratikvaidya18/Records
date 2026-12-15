@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"interim-registers/library"
 	"interim-registers/workforce"
 )
 
@@ -148,19 +149,36 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 		Total int `json:"total"`
 	}
 	decodeInto(t, author.do("GET", "/gov/library/needs-bindings", nil), &nb)
-	// Establishment-level registers (standing orders, trade unions,
-	// register of establishment) print their establishment particulars and
-	// are no longer listed (statutory/establishment.go), and since the
-	// All-India sweep fix (AI-R-01) no Labour Code register is listed; the
-	// pre-code ISMW register of contractors still is.
-	if nb.Total < 1 {
-		t.Fatalf("needs-bindings: %d", nb.Total)
-	}
+	// Establishment-level registers print their establishment particulars,
+	// the All-India sweep fix (AI-R-01) left no Labour Code register
+	// listed, and since the retest fix (CS-03(b)) the ISMW Form XII register of
+	// contractors binds its principal employer and establishment and keeps
+	// the contractor table for hand entry, so no library format needs bindings.
 	for _, it := range nb.Items {
-		if strings.HasPrefix(it.ID, "karma-lc-") {
-			t.Errorf("Labour Code register still needs bindings: %s", it.ID)
-		}
+		t.Errorf("library format still needs bindings: %s", it.ID)
 	}
+	// fix one catalogue format under its own id. No shipped format needs
+	// bindings any more, so merge a synthetic one into the base library.
+	cat, ok := e.srv.gov.baseLib.(*library.Catalogue)
+	if !ok {
+		t.Fatalf("base library is %T", e.srv.gov.baseLib)
+	}
+	synth, ok := cat.Get("karma-ol-central-ismw-xii-register-of-contractors")
+	if !ok {
+		t.Fatal("ISMW Form XII missing")
+	}
+	synth.ID = "karma-test-needs-bindings"
+	synth.HandEntry = false
+	synth.HeaderFields = nil
+	synth.Columns = []workforce.Column{{Key: "k1", Label: "Sl. No.", Binding: "calc.serial", Confidence: 1}, {Key: "k2", Label: "Signature", Binding: "sign.employee", Confidence: 1}}
+	if err := cat.Merge([]workforce.FormatEntry{synth}); err != nil {
+		t.Fatal(err)
+	}
+	decodeInto(t, author.do("GET", "/gov/library/needs-bindings", nil), &nb)
+	if nb.Total != 1 || len(nb.Items) != 1 || nb.Items[0].ID != synth.ID {
+		t.Fatalf("needs-bindings after the synthetic format: %+v", nb)
+	}
+	target := nb.Items[0].ID
 	// a builder format with only a serial number and a signature is blocked in a bundle
 	l := buildDemoLayout(t, author)
 	d := l.Draft
@@ -175,8 +193,6 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 	if b["failed"].(float64) != 1 || !strings.Contains(string(govJSON(b)), "NO_DATA_BINDINGS") {
 		t.Fatalf("no-binding format not blocked: %v", b)
 	}
-	// fix one catalogue format under its own id
-	target := nb.Items[0].ID
 	r = author.do("POST", "/gov/layouts", map[string]any{"start": "copy", "format_id": target, "replace": true})
 	if r.Status != 201 {
 		t.Fatalf("replace draft: %d %s", r.Status, r.Body)

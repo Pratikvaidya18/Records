@@ -52,8 +52,8 @@ func TestRegisterPrintsNoDisclaimers(t *testing.T) {
 	}
 	banned := []string{"not legally certified", "Official source verified", "not yet verified", "Status: ", "3rd-party"}
 	for id, keep := range map[string]string{
-		"karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine":  "Form IV | Central | From 08-05-2026",
-		"karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio": "Form I | Telangana | Code from 21-11-2025",
+		"karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine": "Form IV | Central | From 08-05-2026",
+		"karma-lc-meghalaya-code-wages-i-employee-register":                       "Form I | Meghalaya",
 	} {
 		var html []byte
 		fake := func(ctx context.Context, h []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
