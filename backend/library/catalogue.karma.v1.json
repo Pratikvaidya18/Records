@@ -11380,7 +11380,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Uttarakhand/Code on Industrial Relations/Form G - Register of Cerified Standing Orders.pdf"
-      ]
+      ],
+      "headings_unverified": "1 of 12 column headings on the pack sheet are placeholders or OCR damage (for example \".oN l air eS\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-uttarakhand-code-ir-h-form-of-register-of-certification-of-sta",
@@ -11498,103 +11499,83 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Name of employes... Ee RT",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.serial",
+          "confidence": 0.9,
           "cell": "A8",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Age (with DOB)",
+          "label": "Nature of work",
           "group": "",
           "number": "(2)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "B8",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Designation... 08 i",
+          "label": "Registration No. and Date",
           "group": "",
-          "number": "(3)",
+          "number": "(2)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "C8",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Mobile / Phone... Be Wh rr TERS Lr",
+          "label": "Name and Address, location of the establishment registered",
           "group": "",
-          "number": "(4)",
+          "number": "(3)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "D8",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Nature of Job {furnish more details, Il hazardous and work-related viz Physical, Chemical, Biological,",
+          "label": "Name, Address and Contact Details of Employer",
           "group": "",
-          "number": "(5)",
+          "number": "(4)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "E8",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Thalassemia... Rr A a hb ot",
+          "label": "Total number of Workers and Total Horse power (if any)",
           "group": "",
-          "number": "(6)",
+          "number": "(5)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "F8",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Assessment of Phobia (Acrophobia) and any other Mental Health Disorder like Anxiety or",
+          "label": "Total number of Contract Workers",
           "group": "",
-          "number": "(7)",
+          "number": "(6)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "G8",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Its nature; and",
+          "label": "Remarks",
           "group": "",
-          "number": "(8)",
+          "number": "(7)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "H8",
           "col": 8
-        },
-        {
-          "key": "c09",
-          "label": "If the accident ar dangerous Occurrence was not fatal, state whether the injured person was disabled",
-          "group": "",
-          "number": "(9)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "I8",
-          "col": 9
-        },
-        {
-          "key": "c10",
-          "label": "date and hour of return of work",
-          "group": "",
-          "number": "(10)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "J8",
-          "col": 10
         }
       ],
       "header_fields": [
@@ -11621,7 +11602,8 @@
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Andaman and Nicobar Islands | Applicable: DRAFT rules - not in force"
       ],
       "footer_lines": [
-        "Form III | Andaman and Nicobar Islands | Draft rules - not in force · DRAFT rules (3rd-party copy, OCR) - not in force"
+        "Form III | Andaman and Nicobar Islands | Draft rules - not in force · DRAFT rules - not in force",
+        "Ref: Andaman and Nicobar Extraordinary Gazette No.89 dated 7 May 2026, draft Occupational Safety, Health and Working Conditions (A & N Islands) Rules, 2026, Form III Register of Establishment [See sub-rule (8) of rule 4], Gazette page 69 (labour.and.nic.in, sha256 bf1cf6ef659e32ee247e377d0168bc6d53e5c4d50dea2727c7f0f717cb3f24e6)"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -11630,14 +11612,15 @@
       ],
       "data_start_row": 10,
       "status": "source_format",
-      "source_status": "DRAFT rules (3rd-party copy, OCR) - not in force",
+      "source_status": "Columns per the official Gazette form",
       "rules_status": "draft",
       "preferred": true,
       "notes": [
+        "State final rules, verified against the Gazette text: Andaman and Nicobar Extraordinary Gazette No.89 dated 7 May 2026, draft Occupational Safety, Health and Working Conditions (A & N Islands) Rules, 2026, Form III Register of Establishment [See sub-rule (8) of rule 4], Gazette page 69 (labour.and.nic.in, sha256 bf1cf6ef659e32ee247e377d0168bc6d53e5c4d50dea2727c7f0f717cb3f24e6)",
+        "Retest df68447 (AI-R-01): the pack sheet's headings were placeholders or OCR damage; the columns are rebuilt from the Gazette form. Records holds no data for them, so the register prints as a hand-entry reference copy.",
         "Labour Code format. Sheet states Applicable: DRAFT rules - not in force",
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
-        "INDEX source: https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf | sources/lca/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf pp.35-40",
-        "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
+        "INDEX source: https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf | sources/lca/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf pp.35-40"
       ],
       "hand_entry": true
     },
@@ -11906,7 +11889,8 @@
         "Labour Code format. Sheet states Applicable: DRAFT rules - not in force",
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
         "INDEX source: https://egazette.labourcodesadvisor.com/state-notifications/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf | sources/lca/andaman-and-nicobar-islands-draft-notification-of-the-occupational-safety-health-and-working-conditions-a-n-islands-rules-2026.pdf pp.40-42"
-      ]
+      ],
+      "headings_unverified": "1 of 21 column headings on the pack sheet are placeholders or OCR damage (for example \"Universal Account Number\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-andhra-pradesh-code-oshwc-ix-register-for-wages-overtime-and-deductio",
@@ -13554,7 +13538,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final rules",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Andhra Pradesh/Code on OSHWC/Form VIII - Register of Workers employed in an estabishment, Wages, Overtime, Fine, Deduction for Damage or Loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-andhra-pradesh-code-oshwc-x-register-of-accidents-and-dangerous-occu",
@@ -13783,7 +13768,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final rules",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Andhra Pradesh/Code on OSHWC/Form X - Register of Accidents and Dangerous Occurrences.pdf"
-      ]
+      ],
+      "headings_unverified": "8 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-andhra-pradesh-code-oshwc-xi-register-for-leave-with-wages",
@@ -14012,7 +13998,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final rules",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Andhra Pradesh/Code on OSHWC/Form XI - Register for Leave with Wages.pdf"
-      ]
+      ],
+      "headings_unverified": "8 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-arunachal-pradesh-code-oshwc-iii-register-of-establishment",
@@ -14046,7 +14033,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .IS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
@@ -14411,7 +14398,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Arunachal Pradesh/Code on OSHWC/FORM-VIII - Register of Workmen Employed.pdf"
-      ]
+      ],
+      "headings_unverified": "12 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-arunachal-pradesh-code-oshwc-x-register-of-accident-and-dangerous-occur",
@@ -15237,7 +15225,8 @@
         "Labour Code format. Sheet states Applicable: 2025-12-19 (state rules final)",
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
         "INDEX source: https://egazette.bihar.gov.in/GazettePrinting/SearchGazette.aspx (search Gazette No. 1794 -> 1794_2_2025.pdf) | sources/BR_Gazette_2025-12-19_Ex1794_OSH_Bihar_Rules_2025_egazette.bihar.gov.in.pdf pp.388-389"
-      ]
+      ],
+      "headings_unverified": "1 of 2 column headings on the pack sheet are placeholders or OCR damage (for example \"> 1) =) Q - = Sc x| ==\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-central-code-oshwc-xiii-employee-register",
@@ -18139,7 +18128,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Chhattisgarh/Code for OSHWC/Form 10 - Register of Workers employed in an Establishment, Wages, Overtime, Fine, Deduction for damage or loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-chhattisgarh-code-oshwc-12-register-of-accidents-and-dangerous-occu",
@@ -18487,7 +18477,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Chhattisgarh/Code for OSHWC/Form 13 - Register for Leave with Wages.pdf"
-      ]
+      ],
+      "headings_unverified": "8 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-chhattisgarh-code-oshwc-26-homeworker-s-employment-register",
@@ -18614,7 +18605,8 @@
         "INDEX source: Karma format: Registers - Labour Codes/Chhattisgarh/Code for OSHWC/Form 26 - Homeworker's Employment Register.pdf",
         "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
       ],
-      "hand_entry": true
+      "hand_entry": true,
+      "headings_unverified": "5 of 5 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-chhattisgarh-code-oshwc-5-register-of-establshments",
@@ -18648,7 +18640,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .rS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
@@ -21476,7 +21468,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: revised draft",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Haryana/Code on OSHWC/Form 8 - Register of Workers Employed in an establishment, Wages, Overtime, FIne, Deduction for damage or loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-haryana-code-oshwc-9-register-of-accidents-and-dangerous-occu",
@@ -21793,323 +21786,193 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Column1",
+          "label": "Sr. no. in Employee Register",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "A9",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "A13",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Total no. of men employed, 1 - A",
+          "label": "Name of the employee",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "B9",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "B13",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Total no. of men employed, 1 - B",
+          "label": "Designation / Department",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "C9",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "C13",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Column4",
+          "label": "Duration of Payment of Wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "D9",
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
+          "cell": "D13",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Wage Period From-To",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "E9",
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
+          "cell": "E13",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Total no. of men employed, 1 - C",
+          "label": "Total no. of days worked during the period",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "F9",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "F13",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Column7",
+          "label": "Total overtime (hours worked or production in case of piece workers)",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "G9",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "G13",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Column8",
-          "group": "",
+          "label": "Basic",
+          "group": "Rates of wages",
           "number": "(8)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "H9",
+          "binding": "rate.basic",
+          "confidence": 0.9,
+          "cell": "H13",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Total no. of men employed, 1 - D",
-          "group": "",
+          "label": "DA",
+          "group": "Rates of wages",
           "number": "(9)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "I9",
+          "binding": "rate.da",
+          "confidence": 0.9,
+          "cell": "I13",
           "col": 9
         },
         {
           "key": "c10",
-          "label": "Column10",
-          "group": "",
+          "label": "Allowances",
+          "group": "Rates of wages",
           "number": "(10)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "J9",
+          "binding": "rate.allowances",
+          "confidence": 0.9,
+          "cell": "J13",
           "col": 10
         },
         {
           "key": "c11",
-          "label": "Column11",
+          "label": "Overtime earning",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "K9",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "K13",
           "col": 11
         },
         {
           "key": "c12",
-          "label": "Total no. of women employed8 , 2016",
+          "label": "Nature of acts and omissions for which fine imposed with date",
           "group": "",
           "number": "(12)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "L9",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "L13",
           "col": 12
         },
         {
           "key": "c13",
-          "label": "Total no. of women employed8 , 2016 - E",
+          "label": "Amount of fine imposed",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "M9",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "M13",
           "col": 13
         },
         {
           "key": "c14",
-          "label": "Column14",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
           "group": "",
           "number": "(14)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "N9",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "N13",
           "col": 14
         },
         {
           "key": "c15",
-          "label": "Total no. of women employed8 , 2016 - F",
+          "label": "Amount of deduction from wages",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "O9",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "O13",
           "col": 15
         },
         {
           "key": "c16",
-          "label": "Column16",
+          "label": "Total amount of wages paid",
           "group": "",
           "number": "(16)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "P9",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "P13",
           "col": 16
         },
         {
           "key": "c17",
-          "label": "Column17",
+          "label": "Date of Payment",
           "group": "",
           "number": "(17)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Q9",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "Q13",
           "col": 17
         },
         {
           "key": "c18",
-          "label": "Column18",
-          "group": "",
+          "label": "Employee",
+          "group": "Signature",
           "number": "(18)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "R9",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "R13",
           "col": 18
         },
         {
           "key": "c19",
-          "label": "Total no. of women employed8 , 2016 - G",
-          "group": "",
+          "label": "Employee Representative",
+          "group": "Signature",
           "number": "(19)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "S9",
+          "confidence": 0.9,
+          "cell": "S13",
           "col": 19
-        },
-        {
-          "key": "c20",
-          "label": "Column20",
-          "group": "",
-          "number": "(20)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "T9",
-          "col": 20
-        },
-        {
-          "key": "c21",
-          "label": "Column21",
-          "group": "",
-          "number": "(21)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "U9",
-          "col": 21
-        },
-        {
-          "key": "c22",
-          "label": "Column22",
-          "group": "",
-          "number": "(22)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "V9",
-          "col": 22
-        },
-        {
-          "key": "c23",
-          "label": "Total no. of women employed8 , 2016 - H",
-          "group": "",
-          "number": "(23)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "W9",
-          "col": 23
-        },
-        {
-          "key": "c24",
-          "label": "Column24",
-          "group": "",
-          "number": "(24)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "X9",
-          "col": 24
-        },
-        {
-          "key": "c25",
-          "label": "Column25",
-          "group": "",
-          "number": "(25)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Y9",
-          "col": 25
-        },
-        {
-          "key": "c26",
-          "label": "Column26",
-          "group": "",
-          "number": "(26)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Z9",
-          "col": 26
-        },
-        {
-          "key": "c27",
-          "label": "Column27",
-          "group": "",
-          "number": "(27)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AA9",
-          "col": 27
-        },
-        {
-          "key": "c28",
-          "label": "Column28",
-          "group": "",
-          "number": "(28)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AB9",
-          "col": 28
-        },
-        {
-          "key": "c29",
-          "label": "Column29",
-          "group": "",
-          "number": "(29)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AC9",
-          "col": 29
-        },
-        {
-          "key": "c30",
-          "label": "Column30",
-          "group": "",
-          "number": "(30)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AD9",
-          "col": 30
-        },
-        {
-          "key": "c31",
-          "label": "Column31",
-          "group": "",
-          "number": "(31)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AE9",
-          "col": 31
-        },
-        {
-          "key": "c32",
-          "label": "Column32",
-          "group": "",
-          "number": "(32)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AF9",
-          "col": 32
         }
       ],
       "header_fields": [
@@ -22119,39 +21982,54 @@
           "cell": "A6"
         },
         {
-          "label": "Periods Men Women Description Remarks",
-          "binding": "blank_by_design",
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "D6"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
           "cell": "A7"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "D7"
+        },
+        {
+          "label": "Labour Identification Number (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A8"
         }
       ],
       "title_lines": [
-        "FORM VIII",
+        "FORM VIII (See Rule-28)",
         "Register of Workers employed in an Establishment, Wages, Overtime, Deductions",
-        "Karma Labour Code format (Code of OSHWC)",
-        "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Jharkhand | Applicable: 21-11-2025 (Code); state rules status: unknown"
+        "Jharkhand Gazette (Extraordinary) No.439 dt 27-08-2021, draft OSH&WC (Jharkhand) Rules 2021",
+        "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Jharkhand | Applicable: 21-11-2025 (Code); state rules status: draft"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code of OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form VIII | Jharkhand | Code from 21-11-2025; state rules: unknown · Karma format - not yet verified vs official"
+        "Form VIII | Jharkhand | Code from 21-11-2025; state rules: unknown · Columns per the official Gazette form",
+        "Ref: Jharkhand Gazette (Extraordinary) No.439 dated 27-08-2021, draft Occupational Safety, Health and Working Conditions (Jharkhand) Rules, 2021, Form-VIII (See Rule-28), Gazette page 252"
       ],
       "orientation": "landscape",
       "header_rows": [
-        9,
-        10
+        13,
+        14
       ],
-      "data_start_row": 11,
+      "data_start_row": 15,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
+      "source_status": "Columns per the official Gazette form",
       "rules_status": "unknown",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
+        "State final rules, verified against the Gazette text: Jharkhand Gazette (Extraordinary) No.439 dated 27-08-2021, draft Occupational Safety, Health and Working Conditions (Jharkhand) Rules, 2021, Form-VIII (See Rule-28), Gazette page 252 (Gazette copy sha256 4ea051ea6abe83e55bb19d7140b0f2dfc54f8e59ce76cedaa84ba4cb3cc7e4f2)",
+        "Retest df68447 (AI-R-01): the pack sheet's table was OCR-damaged (23 of 32 headings 'ColumnN'); the 19 columns are rebuilt from the Gazette form and bound like the Bihar Form IV.",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Jharkhand/Code of OSHWC/Form VIII - Register of Workers employed in an Establishment, Wages, Overtime, Deductions.pdf",
-        "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
+        "INDEX source: Karma format: Registers - Labour Codes/Jharkhand/Code of OSHWC/Form VIII - Register of Workers employed in an Establishment, Wages, Overtime, Deductions.pdf"
       ],
-      "hand_entry": true
+      "rule_ref": "(See Rule-28)"
     },
     {
       "id": "karma-lc-jharkhand-code-oshwc-x-register-for-accidents-and-dangerous-occ",
@@ -22525,7 +22403,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Jharkhand/Code of OSHWC/Form XI - Register for Leave with Wages.pdf"
-      ]
+      ],
+      "headings_unverified": "8 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-jharkhand-code-oshwc-xxv-register-of-trained-adult-male-workers-e",
@@ -23708,7 +23587,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft only",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Kerala/Code on OSHWC/FORM-V - Health Register.pdf"
-      ]
+      ],
+      "headings_unverified": "21 of 34 column headings on the pack sheet are placeholders or OCR damage (for example \"Column2\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-kerala-code-oshwc-xii-register-of-accidents-and-dangerous-occu",
@@ -23877,303 +23757,103 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .lS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "A11",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Column2",
+          "label": "Name And Address of The Person Whom Offence Compounded",
           "group": "",
           "number": "(2)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "B11",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Column3",
+          "label": "Name And Address of Establishment In Relation To Person Of Whom Offence Compounded",
           "group": "",
           "number": "(3)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "C11",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Name And Offence Address of The Compounded Person Whom",
+          "label": "Date And Number of Reference Of Composition / Compounding",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "D11",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Column5",
+          "label": "Date of detection of offence/ penalty",
           "group": "",
           "number": "(5)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "E11",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Column6",
+          "label": "Offences Which Are Compounded",
           "group": "",
           "number": "(6)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "F11",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Whom Establishment Name In And Offence Relation Address To of Compounded Person Of",
+          "label": "Amount Of Penalty",
           "group": "",
           "number": "(7)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "G11",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Column8",
+          "label": "Date Of Deposit",
           "group": "",
           "number": "(8)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "H11",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Column9",
+          "label": "Date of transfer of fund",
           "group": "",
           "number": "(9)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "I11",
           "col": 9
         },
         {
           "key": "c10",
-          "label": "Reference Of Date And Composition/ Number of Compounding",
+          "label": "Remark",
           "group": "",
           "number": "(10)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "J11",
           "col": 10
-        },
-        {
-          "key": "c11",
-          "label": "Column11",
-          "group": "",
-          "number": "(11)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "K11",
-          "col": 11
-        },
-        {
-          "key": "c12",
-          "label": "Column12",
-          "group": "",
-          "number": "(12)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "L11",
-          "col": 12
-        },
-        {
-          "key": "c13",
-          "label": "Date of detection of offence/ penalty",
-          "group": "",
-          "number": "(13)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "M11",
-          "col": 13
-        },
-        {
-          "key": "c14",
-          "label": "Column14",
-          "group": "",
-          "number": "(14)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "N11",
-          "col": 14
-        },
-        {
-          "key": "c15",
-          "label": "Column15",
-          "group": "",
-          "number": "(15)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "O11",
-          "col": 15
-        },
-        {
-          "key": "c16",
-          "label": "Offences Which Are Compounded",
-          "group": "",
-          "number": "(16)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "P11",
-          "col": 16
-        },
-        {
-          "key": "c17",
-          "label": "Column17",
-          "group": "",
-          "number": "(17)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Q11",
-          "col": 17
-        },
-        {
-          "key": "c18",
-          "label": "Column18",
-          "group": "",
-          "number": "(18)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "R11",
-          "col": 18
-        },
-        {
-          "key": "c19",
-          "label": "Amount Of Penalty",
-          "group": "",
-          "number": "(19)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "S11",
-          "col": 19
-        },
-        {
-          "key": "c20",
-          "label": "Column20",
-          "group": "",
-          "number": "(20)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "T11",
-          "col": 20
-        },
-        {
-          "key": "c21",
-          "label": "Column21",
-          "group": "",
-          "number": "(21)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "U11",
-          "col": 21
-        },
-        {
-          "key": "c22",
-          "label": "Date Of Deposit",
-          "group": "",
-          "number": "(22)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "V11",
-          "col": 22
-        },
-        {
-          "key": "c23",
-          "label": "Column23",
-          "group": "",
-          "number": "(23)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "W11",
-          "col": 23
-        },
-        {
-          "key": "c24",
-          "label": "Column24",
-          "group": "",
-          "number": "(24)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "X11",
-          "col": 24
-        },
-        {
-          "key": "c25",
-          "label": "Date of transfer of fund",
-          "group": "",
-          "number": "(25)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Y11",
-          "col": 25
-        },
-        {
-          "key": "c26",
-          "label": "Column26",
-          "group": "",
-          "number": "(26)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "Z11",
-          "col": 26
-        },
-        {
-          "key": "c27",
-          "label": "Column27",
-          "group": "",
-          "number": "(27)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AA11",
-          "col": 27
-        },
-        {
-          "key": "c28",
-          "label": "krameR",
-          "group": "",
-          "number": "(28)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AB11",
-          "col": 28
-        },
-        {
-          "key": "c29",
-          "label": "Column29",
-          "group": "",
-          "number": "(29)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AC11",
-          "col": 29
-        },
-        {
-          "key": "c30",
-          "label": "Column30",
-          "group": "",
-          "number": "(30)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "AD11",
-          "col": 30
         }
       ],
       "header_fields": [
@@ -24205,8 +23885,8 @@
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Kerala | Applicable: 21-11-2025 (Code); state rules status: draft only"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form XXXIV | Kerala | Code from 21-11-2025; state rules: draft only · Karma format - not yet verified vs official"
+        "Form XXXIV | Kerala | Code from 21-11-2025; state rules: draft only · Columns per the official Gazette form",
+        "Ref: Kerala Gazette (digitally signed), draft Kerala Occupational Safety, Health and Working Conditions Rules, 2021, Form XXXIV Compounding / Composition Register [See rule 151(7)], Gazette page 434 (lc.kerala.gov.in OSH-code.pdf, sha256 9d84d4bbb97b48f8e40d429b43b4f5dce293730d11d94412cc9a18b8f8b17bb1)"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -24215,17 +23895,18 @@
       ],
       "data_start_row": 13,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
+      "source_status": "Columns per the official Gazette form",
       "rules_status": "draft-only",
       "preferred": true,
       "notes": [
-        "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
+        "State final rules, verified against the Gazette text: Kerala Gazette (digitally signed), draft Kerala Occupational Safety, Health and Working Conditions Rules, 2021, Form XXXIV Compounding / Composition Register [See rule 151(7)], Gazette page 434 (lc.kerala.gov.in OSH-code.pdf, sha256 9d84d4bbb97b48f8e40d429b43b4f5dce293730d11d94412cc9a18b8f8b17bb1)",
+        "Retest df68447 (AI-R-01): the pack sheet's headings were placeholders or OCR damage; the columns are rebuilt from the Gazette form. Records holds no data for them, so the register prints as a hand-entry reference copy.",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft only",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Kerala/Code on OSHWC/FORM XXXIV - Compounding or Composition Register.pdf",
-        "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
+        "INDEX source: Karma format: Registers - Labour Codes/Kerala/Code on OSHWC/FORM XXXIV - Compounding or Composition Register.pdf"
       ],
-      "hand_entry": true
+      "hand_entry": true,
+      "rule_ref": "[See rule 151(7)]"
     },
     {
       "id": "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register",
@@ -27732,7 +27413,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft (preliminary notification)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Puducherry/Code on OHSWC/Form IX - Register of Employees employed in an establishment, Wages, Overtimr, Fine, Deduction for Damage or Loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-puducherry-code-oshwc-ix-a-attendance-register-cum-muster-roll",
@@ -28609,7 +28291,8 @@
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
         "INDEX source: https://egazette.labourcodesadvisor.com/state-notifications/puducherry-draft-notification-of-the-puducherry-occupational-safety-health-and-working-conditions-rules-2026.pdf | sources/lca/puducherry-draft-notification-of-the-puducherry-occupational-safety-health-and-working-conditions-rules-2026.pdf pp.162-162",
         "INDEX deduped Karma files: Registers - Labour Codes/Puducherry/Code on OHSWC/Form XII - Register for Leave with Wages.pdf"
-      ]
+      ],
+      "headings_unverified": "1 of 1 column headings on the pack sheet are placeholders or OCR damage (for example \"SNe. Date of Interruptions Leave | Whether | Date Wages | Discharged worker Re-\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-puducherry-code-oshwc-xxv-health-register",
@@ -28828,7 +28511,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft (preliminary notification)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Puducherry/Code on OHSWC/Form XXV - Health Register.pdf"
-      ]
+      ],
+      "headings_unverified": "1 of 14 column headings on the pack sheet are placeholders or OCR damage (for example \".oN. S\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-punjab-code-oshwc-20-muster-roll",
@@ -32263,7 +31947,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Rajasthan/Code on OSHWC/Form 33 - Register of Home-workers.pdf"
-      ]
+      ],
+      "headings_unverified": "26 of 30 column headings on the pack sheet are placeholders or OCR damage (for example \"Column2\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-sikkim-code-oshwc-21-register-of-contractors",
@@ -33129,7 +32814,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Sikkim/Code on OSHWC/Form 8 - Register of Workers employed in an establishment, wages, overtime, fine, deduction for damage or loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-sikkim-code-oshwc-9-register-of-accidents-and-dangerous-occu",
@@ -35552,7 +35238,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Telangana/Code for OSHWC/Form XI - Register for Leave with Wages.pdf"
-      ]
+      ],
+      "headings_unverified": "8 of 15 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-tripura-code-oshwc-xii-register-of-accidents-and-dangerous-occu",
@@ -36199,7 +35886,8 @@
         "INDEX source: Karma format: Registers - Labour Codes/Uttarakhand/Code on OSHWC/Form 11 - Overtime Register.pdf",
         "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
       ],
-      "hand_entry": true
+      "hand_entry": true,
+      "headings_unverified": "6 of 8 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-uttarakhand-code-oshwc-7-health-register",
@@ -38467,7 +38155,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Bihar/Code on Social Security/FORM III - Register of Proceedings.pdf"
-      ]
+      ],
+      "headings_unverified": "1 of 26 column headings on the pack sheet are placeholders or OCR damage (for example \"Column17\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-bihar-code-ss-xxi-register-of-women-employees",
@@ -40671,7 +40360,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .rS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
@@ -41256,7 +40945,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft published",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Himachal Pradesh/Code on Social Security/Form XVIII A - Register of Employees, Attendance cum Muster Roll.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-himachal-pradesh-code-ss-xviii-register-of-women-employees",
@@ -42673,101 +42363,101 @@
       "columns": [
         {
           "key": "c01",
-          "label": "No.",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.serial",
+          "confidence": 0.9,
           "cell": "A10",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "commencement of construction",
+          "label": "Date of commencement of construction",
           "group": "",
           "number": "(2)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "B10",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "construction Residential/ Commercial",
+          "label": "Type of construction Residential/ Commercial",
           "group": "",
           "number": "(3)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "C10",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "proposed completion of construction",
+          "label": "Date of proposed completion of construction",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "D10",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "cost of construction",
+          "label": "Estimated cost of construction",
           "group": "",
           "number": "(5)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "E10",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "cess amount paid",
+          "label": "Advance cess amount paid",
           "group": "",
           "number": "(6)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "F10",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "and Date of payment",
+          "label": "Mode and Date of payment",
           "group": "",
           "number": "(7)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "G10",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "cess amount to be paid",
+          "label": "Balance cess amount to be paid",
           "group": "",
           "number": "(8)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "H10",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "al cess paid",
+          "label": "Total cess paid",
           "group": "",
           "number": "(9)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "I10",
           "col": 9
         },
         {
           "key": "c10",
-          "label": "Column10",
+          "label": "File No",
           "group": "",
           "number": "(10)",
           "binding": "blank_by_design",
-          "confidence": 0.0,
+          "confidence": 0.9,
           "cell": "J10",
           "col": 10
         }
@@ -42796,8 +42486,8 @@
         "Under: Code on Social Security, 2020 | Kerala | Applicable: 21-11-2025 (Code); state rules status: draft only"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on Social Security) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form XXXVIII | Kerala | Code from 21-11-2025; state rules: draft only · Karma format - not yet verified vs official"
+        "Form XXXVIII | Kerala | Code from 21-11-2025; state rules: draft only · Columns per the official Gazette form",
+        "Ref: Kerala Gazette (digitally signed), draft Kerala Code on Social Security Rules, 2021, Form XXXVIII Register of Cess [See rule 104(1)(h)], Gazette pages 103-104 (draft forms copy datocms-assets.com 1643803975, sha256 409ec3db13664a916ba9857a50c6f179eec9b2e863e4fbee52ee61b699b946b0)"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -42806,16 +42496,18 @@
       ],
       "data_start_row": 12,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
+      "source_status": "Columns per the official Gazette form",
       "rules_status": "draft-only",
       "preferred": true,
       "notes": [
+        "State final rules, verified against the Gazette text: Kerala Gazette (digitally signed), draft Kerala Code on Social Security Rules, 2021, Form XXXVIII Register of Cess [See rule 104(1)(h)], Gazette pages 103-104 (draft forms copy datocms-assets.com 1643803975, sha256 409ec3db13664a916ba9857a50c6f179eec9b2e863e4fbee52ee61b699b946b0)",
+        "Retest df68447 (AI-R-01): the pack sheet's headings were placeholders or OCR damage; the columns are rebuilt from the Gazette form. Records holds no data for them, so the register prints as a hand-entry reference copy.",
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft only",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
-        "INDEX source: Karma format: Registers - Labour Codes/Kerala/Code on Social Security/FORM XXXVIII - Register of Cess.pdf",
-        "AI-R-01 (sweep 2bcae11): register kept by hand; Records holds no employee or wage data for its columns, so it prints as a reference copy with the establishment particulars."
+        "INDEX source: Karma format: Registers - Labour Codes/Kerala/Code on Social Security/FORM XXXVIII - Register of Cess.pdf"
       ],
-      "hand_entry": true
+      "hand_entry": true,
+      "rule_ref": "[See rule 104(1)(h)]"
     },
     {
       "id": "karma-lc-madhya-pradesh-code-ss-xxxvi-register-of-women-employees",
@@ -49239,7 +48931,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Telangana/Code for Social Security/Form XXXXII - Register of Women Employees.pdf"
-      ]
+      ],
+      "headings_unverified": "1 of 5 column headings on the pack sheet are placeholders or OCR damage (for example \"Column4\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-tripura-code-ss-xix-register-of-women-employees",
@@ -51127,7 +50820,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Arunachal Pradesh/Code on Wages/FORM – I - Register of wages.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-arunachal-pradesh-code-wages-iv-employee-register",
@@ -51947,7 +51641,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Bihar/Code on Wages/Form I - Register of Wages, Overtime, Fine, Deduction for damage and loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-bihar-code-wages-iv-employee-register",
@@ -51980,7 +51675,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .lS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
@@ -57268,7 +56963,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Haryana/Code on Wages/Form I - Register of Wages, Overtime, Fine, Deduction for damage and loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-haryana-code-wages-iv-employee-register",
@@ -57301,7 +56997,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN .rS",
+          "label": "Sl. No.",
           "group": "",
           "number": "(1)",
           "binding": "calc.serial",
@@ -57650,7 +57346,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Himachal Pradesh/Code on Wages/Form I - Register of Wages, Overtime, fine and Deduction for damage and loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-himachal-pradesh-code-wages-iv-employee-register",
@@ -58613,7 +58310,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Jharkhand/Code for Wages/Form I - Register of Attendance, Wages, Overtime, Fine, Deduction.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-jharkhand-code-wages-iv-employee-register",
@@ -59420,7 +59118,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Ladakh/Code on Wages/Form I - Register of Wages, Overtie, Fine, Deduction for damage and loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-ladakh-code-wages-iv-register-of-wages-overtime-advances-fine",
@@ -60979,7 +60678,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Meghalaya/Code on Wages/Form IV - Register of Wages, Overtime, Fine, Deduction for damage and Loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-meghalaya-code-wages-ix-attendance-register-cum-muster-roll",
@@ -61357,7 +61057,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Delhi/Code on Wages/Form I - Register of Wages, Overtime, FIne, Deduction for damage and Loss.pdf"
-      ]
+      ],
+      "headings_unverified": "13 of 16 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-new-delhi-code-wages-iv-employee-register",
@@ -62194,7 +61895,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: draft",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Odisha/Code for Wages/Form I - Register of Wages, Overtime, Fine, Deduction for damage and loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-lc-odisha-code-wages-iv-register-of-wages-overtime-advances-fine",
@@ -63601,7 +63303,8 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Telangana/Code for Wages/Form I - Register of Wages, Overtime, Fine, Deduction for damage of loss.pdf"
-      ]
+      ],
+      "headings_unverified": "7 of 10 column headings on the pack sheet are placeholders or OCR damage (for example \"Column1\"); the form's official text has not been read, so its headings cannot be restored"
     },
     {
       "id": "karma-ol-central-common-x-form-x-register-of-wages",
@@ -70162,34 +69865,74 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Name and address of the Principal Employer.",
+          "label": "Name and address of contractor",
           "group": "",
           "number": "(1)",
-          "binding": "loc.principal_employer",
+          "binding": "blank_by_design",
           "confidence": 0.9,
           "cell": "A9",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Name and address of the establishment.",
+          "label": "Nature of work on contract",
           "group": "",
           "number": "(2)",
-          "binding": "loc.name",
-          "confidence": 0.6,
+          "binding": "blank_by_design",
+          "confidence": 0.9,
           "cell": "B9",
           "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Location of work",
+          "group": "",
+          "number": "(3)",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "cell": "C9",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "From",
+          "group": "Period of contract",
+          "number": "(4)",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "cell": "D9",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "To",
+          "group": "Period of contract",
+          "number": "(5)",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "cell": "E9",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Maximum number of migrant workmen employed by contractor",
+          "group": "",
+          "number": "(6)",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "cell": "F9",
+          "col": 6
         }
       ],
       "header_fields": [
         {
-          "label": "Period of contract",
-          "binding": "blank_by_design",
+          "label": "Name and address of the Principal Employer",
+          "binding": "loc.principal_employer",
           "cell": "A6"
         },
         {
-          "label": "Name and Nature of Location of From To Maximum number",
-          "binding": "blank_by_design",
+          "label": "Name and address of the establishment",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         }
       ],
@@ -70212,10 +69955,13 @@
       "source_status": "Official source verified",
       "preferred": true,
       "notes": [
+        "State final rules, verified against the Gazette text: Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Central Rules, 1980, Form XII (See rule 48), copy on labour.sikkim.gov.in (sha256 96c68636b7a36c4934c606f50f995b14be9941ed588d992211865ed2aa649f58)",
+        "Retest df68447 (CS-03b): the pack sheet took the form's two header items for columns and lost the six-column contractor table, so no column read data and the register was refused (NO_DATA_BINDINGS). The principal employer and the establishment now fill the header from the location; the contractor table is kept by hand.",
         "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
         "INDEX source: https://labour.sikkim.gov.in/Uploads/LawsAndForms/C8A8D425-BF9A-4788-81E3-253F82A357FF.pdf | sources/IN_legacy_ISMW_Central_Rules_1980_via_labour.sikkim.gov.in.pdf pp.43"
-      ]
+      ],
+      "hand_entry": true
     },
     {
       "id": "karma-ol-central-mb-format-mb-maternity-benefit-register052025",

@@ -34,10 +34,8 @@ var allIndiaR01 = map[string]string{ // id -> "worker" | "hand"
 	"karma-lc-puducherry-code-ss-xxiii-register-for-wages-overtime-and-deductio":       "worker",
 	"karma-lc-lakshadweep-code-oshwc-31-register-of-journey-allowance":                 "worker",
 	"karma-lc-ladakh-code-oshwc-19-leave-with-wages-register":                          "worker",
-	"karma-lc-chhattisgarh-code-oshwc-26-homeworker-s-employment-register":             "hand",
 	"karma-lc-telangana-code-oshwc-viii-form-viii-c-log-book-for-home-workers-of":      "hand",
-	"karma-lc-uttarakhand-code-oshwc-11-overtime-register":                             "hand",
-	"karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab":      "hand",
+	"karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab":      "worker",
 	"karma-lc-andaman-and-nicobar-islands-code-oshwc-iii-register-of-establishment":    "hand",
 	"karma-lc-assam-code-ir-vi-register-of-trade-unions":                               "hand",
 	"karma-lc-chhattisgarh-code-ir-vi-register-of-trade-unions":                        "hand",
@@ -50,10 +48,18 @@ var allIndiaR01 = map[string]string{ // id -> "worker" | "hand"
 	"karma-lc-telangana-code-ss-iv-register-of-beneficiaries":                          "hand",
 }
 
+// allIndiaR01Refused are the sweep formats whose column headings are
+// placeholders on the pack sheet and could not be verified from the Gazette
+// (retest df68447): they are refused, not printed (TestUnverifiedHeadingsAreRefusedNotPrinted).
+var allIndiaR01Refused = []string{
+	"karma-lc-chhattisgarh-code-oshwc-26-homeworker-s-employment-register",
+	"karma-lc-uttarakhand-code-oshwc-11-overtime-register",
+}
+
 func TestAllIndiaR01RegistersRender(t *testing.T) {
 	// The sweep's 28 plus Ladakh OSH Form 19, found by the platform guard
 	// TestNoPublishedLabourCodeRegisterLacksBindings.
-	if len(allIndiaR01) != 29 {
+	if len(allIndiaR01)+len(allIndiaR01Refused) != 29 {
 		t.Fatalf("%d formats, want the sweep's 28 + Ladakh Form 19", len(allIndiaR01))
 	}
 	lib, err := library.Load()

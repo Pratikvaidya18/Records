@@ -509,6 +509,13 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					drop["sphere"]++
 					continue
 				}
+				// Column headings that are placeholders or OCR garbage and could not be
+				// restored from the Gazette: the format is refused, with the reason
+				// (retest df68447, workforce.FormatEntry.HeadingsUnverified).
+				if why := f.HeadingsRefusal(); why != "" {
+					items = append(items, workforce.Applicability{FormatID: f.ID, LocationID: loc.ID, Period: per, State: "not_applicable", Reason: why})
+					continue
+				}
 				// A Central old-law format applies to central-sphere establishments
 				// (not modelled), except Acts whose central rules apply in every state.
 				if f.State == "Central" && f.Regime == RegimePreCode && !allStateActs[f.ActCode] && !scopeCentralSphere(loc, f.ActCode) {

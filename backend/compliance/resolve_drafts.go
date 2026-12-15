@@ -54,7 +54,7 @@ func printableFromData(f workforce.FormatEntry) bool {
 
 // draftCandidate: a preferred state sheet listed for use, printable.
 func draftCandidate(f workforce.FormatEntry) bool {
-	return f.StateDraft != nil && f.State != "Central" && f.StateDraft.Published != "" &&
+	return f.StateDraft != nil && f.State != "Central" && f.StateDraft.Published != "" && f.HeadingsUnverified == "" &&
 		(f.Preferred == nil || *f.Preferred) && printableFromData(f)
 }
 

@@ -86,6 +86,11 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 	if strings.TrimSpace(req.Entry.ID) == "" {
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
+	// Column headings that are placeholders or OCR garbage and could not be
+	// restored from the Gazette (retest df68447): refused, never printed.
+	if why := req.Entry.HeadingsRefusal(); why != "" {
+		return nil, blocked("HEADINGS_NOT_VERIFIED", req.Entry.ID, why+". The format is not printed with placeholder or garbled headings.")
+	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
 	req.Entry.FooterLines = printedFooterLines(req.Entry.FooterLines) // caveats.go: no provenance labels on the register
 	req.Entry.TitleLines = printedTitleLines(req.Entry.TitleLines)    // caveats.go: no origin-label subtitle under the title

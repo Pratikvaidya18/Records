@@ -475,6 +475,12 @@ type FormatEntry struct {
 	// hand, instead of being refused as a layout without data bindings.
 	HandEntry bool `json:"hand_entry,omitempty"`
 
+	// HeadingsUnverified is set on a format whose column headings are
+	// placeholders or OCR garbage on the pack sheet and could not be restored
+	// from the official Gazette or rules text. Such a format is refused at
+	// render with this reason; it never prints invented or garbled headings.
+	HeadingsUnverified string `json:"headings_unverified,omitempty"`
+
 	// StateDraft is set on a state Labour Code sheet that Records uses in
 	// place of the Central fallback while the state's rules are a draft, or
 	// are final but not yet in force (library/state_drafts.v1.json, owner
