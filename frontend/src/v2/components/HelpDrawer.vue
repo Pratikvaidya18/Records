@@ -6,6 +6,7 @@ import {route, navigate} from '../router.js';
 import {SCREENS, P} from '../nav.js';
 import {journeyForScreen, screenFallback} from '../help/library.js';
 import {MENU_HELP} from '../help/menus.js';
+import {HOWTO} from '../help/howto.js';
 
 const emit = defineEmits(['close']);
 const screen = computed(() => SCREENS[route.name]);
@@ -47,6 +48,10 @@ function openGuide() {
       <p>{{ fallback.steps[0].do }}</p>
     </template>
     <p v-else>This page has no separate lesson. The guided journeys on Help cover the work from locations to the download.</p>
+    <section class="r-help-howto" aria-labelledby="r-help-howto">
+      <p id="r-help-howto" class="r-small"><strong>How-to topics</strong></p>
+      <ul class="r-help-steps"><li v-for="t in HOWTO" :key="t.id"><RLink :to="P.help + '?howto=' + t.id" @click="emit('close')">{{ t.title }}</RLink></li></ul>
+    </section>
     <div class="r-form-actions">
       <button type="button" class="r-btn r-primary" @click="openGuide">Open the guided lesson</button>
       <RLink class="r-btn" :to="P.help">All journeys and your manual</RLink>
@@ -58,5 +63,6 @@ function openGuide() {
 .r-help-scrim{z-index:60}
 .r-help-drawer{position:fixed;top:0;right:0;z-index:70;height:100%;width:min(440px,100%);background:var(--r-page);border-left:1px solid var(--r-rule);padding:20px 22px 32px;overflow:auto;box-shadow:-8px 0 24px rgba(18,36,58,.06)}
 .r-help-drawer h2{margin:8px 0}
+.r-help-drawer .r-help-howto{margin-top:14px;padding-top:10px;border-top:1px solid var(--r-rule)}
 .r-help-drawer .r-help-steps{padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
 </style>

@@ -34,7 +34,16 @@ var (
 	A4Landscape = PageSize{"a4_landscape", 841.89, 595.28}
 	A3Portrait  = PageSize{"a3_portrait", 841.89, 1190.55}
 	A3Landscape = PageSize{"a3_landscape", 1190.55, 841.89}
+	// Legal is 8.5 x 14 in and Foolscap 8.5 x 13 in, in PostScript points.
+	LegalPortrait     = PageSize{"legal_portrait", 612, 1008}
+	LegalLandscape    = PageSize{"legal_landscape", 1008, 612}
+	FoolscapPortrait  = PageSize{"foolscap_portrait", 612, 936}
+	FoolscapLandscape = PageSize{"foolscap_landscape", 936, 612}
 )
+
+// knownPageSizes lists every page box the print check accepts.
+var knownPageSizes = []PageSize{A4Portrait, A4Landscape, A3Portrait, A3Landscape,
+	LegalPortrait, LegalLandscape, FoolscapPortrait, FoolscapLandscape}
 
 // PrintPlan is what the caller promises the printed PDF will contain.
 type PrintPlan struct {
@@ -261,7 +270,7 @@ func VerifyPrintedPDF(pdf []byte, plan PrintPlan) ([][2]float64, []string, error
 	}
 	for _, s := range sizes {
 		matched := ""
-		for _, p := range []PageSize{A4Portrait, A4Landscape, A3Portrait, A3Landscape} {
+		for _, p := range knownPageSizes {
 			if near(s[0], p.W) && near(s[1], p.H) {
 				matched = p.Name
 			}

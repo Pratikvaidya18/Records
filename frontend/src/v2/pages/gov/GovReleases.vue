@@ -19,6 +19,7 @@ const notice = ref('');
 const busy = ref('');
 const note = ref('');
 const rb = ref(null);
+const noPublished = computed(() => !loading.value && !list.value.some(x => x.status === 'published'));
 const maker = computed(() => can('layout.write') || can('rule.write') || can('configuration.write'));
 const form = reactive({open: false, title: '', note: '', layouts: [], rules: [], configs: [], changes: []});
 const drafts = reactive({layouts: [], rules: [], configs: [], changes: []});
@@ -147,6 +148,11 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
             <p v-if="isMaker || isChecker" class="r-alert r-warn">You made or checked this release, so you cannot publish it.</p>
             <button v-else type="button" class="r-btn r-primary" :disabled="!!busy" @click="act('publish', {note}, 'Published. The new versions are live in the library and the engine.')">Publish release</button>
           </template>
+          <template v-if="rel.status !== 'published'">
+            <h3>Rollback</h3>
+            <p class="r-small">Only a Published release can be rolled back (this one is {{ STATUS_TEXT[rel.status] || rel.status }}).</p>
+            <p v-if="noPublished" class="r-small" data-test="rollback-empty">No published releases yet; library formats cannot be rolled back.</p>
+          </template>
           <template v-if="can('release.publish') && rel.status === 'published' && rb">
             <h3>Rollback</h3>
             <p v-if="!rb.possible" class="r-small">{{ rb.reason }}</p>
@@ -162,7 +168,10 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
         <h3>History</h3>
         <ol class="gr-hist"><li v-for="(h, k) in rel.history" :key="k"><strong>{{ ACTIONS[h.action] || h.action }}</strong> by {{ h.by_name }} · <span class="r-xs r-muted">{{ fmtDate(h.at) }}</span><span v-if="h.note" class="r-small"> — {{ h.note }}</span></li></ol>
       </section>
-      <section v-else class="r-card r-empty">Choose a release to see its content, evidence and history.</section>
+      <section v-else class="r-card r-empty">
+        <p class="r-m0">Choose a release to see its content, evidence and history.</p>
+        <p v-if="noPublished" class="r-small" data-test="rollback-empty">No published releases yet; library formats cannot be rolled back.</p>
+      </section>
     </div>
   </div>
 </template>
