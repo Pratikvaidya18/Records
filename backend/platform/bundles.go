@@ -652,7 +652,12 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 	}
 	b := Bundle{ID: newID("bdl_"), OrgID: a.Org.ID, Status: "queued", Request: req, Tier: tier, CreatedAt: s.now(),
 		Items: []BundleItem{}, Skipped: []workforce.Applicability{}}
-	used := map[string]bool{}
+	clients := map[string]string{} // entity id -> client short name
+	locByID := map[string]workforce.Location{}
+	for _, l := range locs {
+		locByID[l.ID] = l
+	}
+	var lay []layoutIn
 	for _, ap := range apps {
 		if ap.State != "applicable" {
 			b.Skipped = append(b.Skipped, ap)
@@ -678,20 +683,18 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 		it := BundleItem{N: len(b.Items) + 1, FormatID: ap.FormatID, LocationID: ap.LocationID, Period: ap.Period, Status: "queued",
 			ActCode: entry.ActCode, FormCode: entry.FormCode, Title: entry.Title, LocationName: locName[ap.LocationID],
 			Regime: s.comp.Regime(ap.Period), Contractor: ap.Contractor}
-		dir := strings.Join([]string{sanitizeName(it.LocationName), sanitizeName(strings.ToUpper(entry.ActCode)), sanitizeName(ap.Period)}, "/")
-		base := sanitizeName(entry.FormCode + " - " + entry.Title)
-		if ap.Contractor != "" { // phase 2 A: the contractor's own folder and name
-			dir = strings.Join([]string{sanitizeName(it.LocationName), sanitizeName(strings.ToUpper(entry.ActCode)), sanitizeName("Contractor - " + ap.Contractor), sanitizeName(ap.Period)}, "/")
-			base = sanitizeName(entry.FormCode + " - " + entry.Title + " - " + ap.Contractor)
-		}
-		name := base
-		for i := 2; used[strings.ToLower(dir+"/"+name)]; i++ {
-			name = fmt.Sprintf("%s (%d)", base, i)
-		}
-		used[strings.ToLower(dir+"/"+name)] = true
-		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
+		loc := locByID[ap.LocationID]
+		it.Client, it.State, it.ActName = s.bundleClientName(a.Org.ID, loc, clients), loc.State, actFolderName(entry.ActCode, entry.Act)
+		lay = append(lay, layoutIn{Month: ap.Period, State: it.State, LocationID: ap.LocationID, Location: it.LocationName,
+			ActCode: entry.ActCode, ActName: it.ActName, Contractor: ap.Contractor, FormCode: entry.FormCode, Title: entry.Title, FormatID: ap.FormatID})
 		b.Items = append(b.Items, it)
 	}
+	// The zip tree: <YYYY-MM Month>/<State>/<Location>/<Act>/<NN>_<Form No> - <Register>[ (Contractor - X)].
+	// Paths are fixed here, once every item is known, so the order numbers are stable.
+	for i, p := range layoutBundlePaths(lay) {
+		b.Items[i].PDFPath, b.Items[i].XLSXPath = p+".pdf", p+".xlsx"
+	}
+	b.ZipName = s.bundleZipFileName(b)
 	if len(b.Items) > maxBundleItems {
 		if len(b.Items) > registerRunMax {
 			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "a register run is at most %d items", registerRunMax)
@@ -817,6 +820,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		return err
 	}
 	// rendered files
+	combined := map[int][]byte{} // item n -> PDF, kept only for the optional combined location PDF
 	for _, it := range b.Items {
 		if it.Status != "done" {
 			continue
@@ -827,6 +831,9 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		}
 		if sha256Hex(pdf) != it.PDFSHA256 {
 			return nil, fmt.Errorf("item %d PDF hash mismatch", it.N)
+		}
+		if b.ZipName != "" && b.Request.CombinedLocationPDF {
+			combined[it.N] = pdf
 		}
 		if err := add(it.PDFPath, pdf); err != nil {
 			return nil, err
@@ -884,7 +891,11 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 			log.Printf("platform: bundle %s advisory: %v", b.ID, err)
 		}
 	}
-	if err := add("README.txt", []byte(s.bundleReadme(b, advisoryIncluded))); err != nil {
+	if b.ZipName == "" { // prepared before the layout change: the old root README
+		if err := add("README.txt", []byte(s.bundleReadme(b, advisoryIncluded))); err != nil {
+			return nil, err
+		}
+	} else if err := s.addBundleRootFiles(b, advisoryIncluded, combined, add); err != nil {
 		return nil, err
 	}
 	if err := zw.Close(); err != nil {
@@ -921,7 +932,7 @@ func (s *Server) validationSummary(b Bundle) ([]byte, bool) {
 	return out, err == nil
 }
 
-func (s *Server) bundleReadme(b Bundle, advisoryIncluded bool) string {
+func (s *Server) bundleReadme(b Bundle, advisoryIncluded bool, notes ...string) string {
 	var sb strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&sb, format+"\n", a...) }
 	org, _ := s.repo.Org(b.OrgID)
@@ -998,6 +1009,17 @@ func (s *Server) bundleReadme(b Bundle, advisoryIncluded bool) string {
 		p("  * advisory.pdf was not included because the Chromium PDF printer was not available when this archive was prepared. The mandatory checks remain in validation-summary.json. The same advisory can be downloaded from the bundle when the printer is available. It is not the premium advisory and it is not legal advice.")
 	}
 	p("  * index.csv lists every item with SHA-256 hashes of the files in this archive.")
+	if b.ZipName != "" {
+		p("")
+		p("Layout:")
+		p("  <YYYY-MM Month>/<State>/<Location>/<Act>/<NN>_<Form No> - <Register name>[ (Contractor - <name>)].pdf")
+		p("  NN is the statutory order of the form within its Act folder. A register kept per contractor has one copy per contractor, with the same NN, ordered by contractor name.")
+		p("  00_Index.xlsx and 00_Index.pdf next to the month folders list every item,")
+		p("  including failed, blocked and not-applicable ones, with the path in this archive, the pages and the reason. A failed item has no PDF.")
+	}
+	for _, n := range notes {
+		p("  * %s", n)
+	}
 	return sb.String()
 }
 
@@ -1014,7 +1036,7 @@ func bundleView(b Bundle) map[string]any {
 	return map[string]any{"id": b.ID, "status": b.Status, "done": b.Done, "failed": b.Failed, "total": b.Total, "items": b.Items,
 		"not_rendered": b.Skipped, "request": b.Request, "created_at": b.CreatedAt, "finished_at": b.FinishedAt,
 		"zip_sha256": b.ZipSHA256, "zip_size": b.ZipSize, "downloaded": b.Downloaded, "error": b.Error,
-		"origin": b.Origin} // phase 2 Q: preset, previous version, reuse (bundle_output.go)
+		"zip_name": bundleDownloadName(b), "origin": b.Origin} // phase 2 Q: preset, previous version, reuse (bundle_output.go)
 }
 
 func (s *Server) handleListBundles(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -1121,7 +1143,7 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	}
 	s.recordMemberReceipt(a, r, "bundle", b.ID, b.ZipSHA256, approved) // phase 2 B (delivery.go)
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="records-bundle-%s.zip"`, b.ID))
+	w.Header().Set("Content-Disposition", contentDisposition("attachment", bundleDownloadName(b)))
 	w.Header().Set("X-Content-SHA256", b.ZipSHA256)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)

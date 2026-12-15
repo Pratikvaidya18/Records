@@ -31,7 +31,7 @@ const showAll = ref(false);
 const downloading = ref('');
 async function zip(id) {
   downloading.value = id; dlError.value = null;
-  try { await downloadFile(`/bundles/${encodeURIComponent(id)}/download.zip`, `records-bundle-${id}.zip`); }
+  try { await downloadFile(`/bundles/${encodeURIComponent(id)}/download.zip`, `records-bundle-${id}.zip`, {preferServerName: true}); }
   catch (e) { dlError.value = e; }
   finally { downloading.value = ''; }
 }

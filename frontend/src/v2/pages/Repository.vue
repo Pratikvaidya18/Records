@@ -72,7 +72,7 @@ const canDownload = b => b.status === 'done' || b.status === 'partial';
 async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href); } catch (err) { dlError.value = err; } }
 async function download(b) {
   downloading.value = b.id; dlError.value = null;
-  try { await downloadFile(`/bundles/${encodeURIComponent(b.id)}/download.zip`, `records-bundle-${b.id}.zip`); }
+  try { await downloadFile(`/bundles/${encodeURIComponent(b.id)}/download.zip`, `records-bundle-${b.id}.zip`, {preferServerName: true}); }
   catch (e) { dlError.value = e; }
   finally { downloading.value = ''; }
 }

@@ -35,12 +35,13 @@ export const run = reactive({
   acts: [],
   inspection: '',
   printAnyway: false,
+  combinedLocationPdf: false,
   formatIds: [],
   bundleId: '',
 });
 
 function resetRun() {
-  Object.assign(run, {datasetId: '', periods: [], locationIds: [], locationsInit: false, scope: 'locations', zones: [], acts: [], inspection: '', printAnyway: false, formatIds: [], bundleId: ''});
+  Object.assign(run, {datasetId: '', periods: [], locationIds: [], locationsInit: false, scope: 'locations', zones: [], acts: [], inspection: '', printAnyway: false, combinedLocationPdf: false, formatIds: [], bundleId: ''});
 }
 
 let listGen = 0; // phase 2 A: bumped by resetStore so a late answer from a previous context is dropped
@@ -211,13 +212,14 @@ export function setRunRange(from, to) {
  * BundleBuilder (the run's Forms step) and the MySpace assistant so both send
  * exactly the same shape.
  */
-export function buildBundleRequest({datasetId, from, to, acts = [], scope = 'locations', locationIds = [], zones = [], inspection = '', formatIds = [], printAnyway = false}) {
+export function buildBundleRequest({datasetId, from, to, acts = [], scope = 'locations', locationIds = [], zones = [], inspection = '', formatIds = [], printAnyway = false, combinedLocationPdf = false}) {
   const r = {dataset_id: datasetId, period_from: from, period_to: to};
   if (acts.length) r.act_codes = [...acts];
   if (scope === 'locations') r.location_ids = [...locationIds]; else r.zones = [...zones];
   if (inspection) r.inspection = inspection;
   if (formatIds.length) r.format_ids = [...formatIds];
   if (printAnyway) r.print_anyway = true;
+  if (combinedLocationPdf) r.combined_location_pdf = true;
   return r;
 }
 

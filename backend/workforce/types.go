@@ -685,6 +685,9 @@ type BundleRequest struct {
 	// Central Code format stays the register in use (decision D-015); without
 	// this flag a state draft is never rendered.
 	IncludeStateDrafts bool `json:"include_state_drafts,omitempty"`
+	// CombinedLocationPDF adds Location/00_All registers.pdf to the zip: every
+	// register PDF of that location and month in one file. Off by default.
+	CombinedLocationPDF bool `json:"combined_location_pdf,omitempty"`
 }
 
 type Compliance interface {
