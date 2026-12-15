@@ -17,8 +17,10 @@ import (
 	"unicode/utf8"
 )
 
-// maxZipSegment caps every folder and file name inside a bundle zip.
+// maxZipSegment caps every folder name inside a bundle zip.
+// maxZipFileBytes is the file-system limit for one file name (255 bytes).
 const maxZipSegment = 80
+const maxZipFileBytes = 255
 
 // maxZipFileName caps the downloaded zip file name.
 const maxZipFileName = 120
@@ -376,18 +378,18 @@ func layoutBundlePaths(in []layoutIn) []string {
 			if x.Contractor != "" {
 				suffix = " (Contractor - " + zipSeg(x.Contractor, maxContractorInName) + ")"
 			}
-			// 75 leaves room for ".xlsx" inside the 80-character cap
-			room := maxZipSegment - len(".xlsx") - utf8.RuneCountInString(prefix+head+suffix)
-			if room < 8 {
-				room = 8
+			// The register title is never cut or altered: only sanitised. The
+			// 80-character cap applies to folders. Only when the file name would
+			// pass the file-system limit of 255 bytes is the title shortened, as a
+			// last resort.
+			clean := zipSeg(prefix+head+title, 0)
+			if len(clean)+len(suffix)+len(".xlsx") > maxZipFileBytes {
+				clean = zipSeg(clean, maxZipFileBytes-len(suffix)-len(".xlsx"))
 			}
-			if utf8.RuneCountInString(title) > room {
-				title = strings.TrimRight(string([]rune(title)[:room]), " -,(")
-			}
-			name := zipSeg(prefix+head+title, maxZipSegment-len(".xlsx")-utf8.RuneCountInString(suffix)) + suffix
+			name := clean + suffix
 			base := name
 			for n := 2; used[strings.ToLower(dirs[i]+"/"+name)]; n++ {
-				name = zipSeg(base, maxZipSegment-len(".xlsx")-len(fmt.Sprintf(" (%d)", n))) + fmt.Sprintf(" (%d)", n)
+				name = base + fmt.Sprintf(" (%d)", n)
 			}
 			used[strings.ToLower(dirs[i]+"/"+name)] = true
 			out[i] = dirs[i] + "/" + name

@@ -219,15 +219,20 @@ func TestLayoutBundlePaths(t *testing.T) {
 	if p2[0] == p2[1] || !strings.Contains(p2[1], "Site A (2)") {
 		t.Fatalf("same-named locations collide: %q", p2)
 	}
-	long := mk("Goa", strings.Repeat("L", 200), "clra", clra, "Form XV", strings.Repeat("Very long register name ", 20), strings.Repeat("C", 200))
+	long := mk("Goa", strings.Repeat("L", 200), "clra", clra, "Form XV", strings.Repeat("Very long register name ", 6), strings.Repeat("C", 200))
 	lp := layoutBundlePaths([]layoutIn{long})[0]
-	for _, seg := range strings.Split(lp, "/") {
+	segs := strings.Split(lp, "/")
+	for _, seg := range segs[:len(segs)-1] { // folders are capped at 80
 		if utf8.RuneCountInString(seg) > maxZipSegment {
-			t.Fatalf("segment over the cap: %d %q", utf8.RuneCountInString(seg), seg)
+			t.Fatalf("folder over the cap: %d %q", utf8.RuneCountInString(seg), seg)
 		}
 	}
-	if n := utf8.RuneCountInString(lp[strings.LastIndex(lp, "/")+1:]) + len(".xlsx"); n > maxZipSegment || !strings.HasSuffix(lp, ")") || !strings.Contains(lp, " (Contractor - CCC") {
-		t.Fatalf("long file name: %d %q", n, lp)
+	// the register title is never cut: the file name keeps all of it and ends with the contractor
+	if !strings.Contains(lp, strings.TrimSpace(strings.Repeat("Very long register name ", 6))) || !strings.HasSuffix(lp, ")") || !strings.Contains(lp, " (Contractor - CCC") {
+		t.Fatalf("long title was cut: %q", lp)
+	}
+	if len(segs[len(segs)-1])+len(".xlsx") > maxZipFileBytes {
+		t.Fatalf("file name over the file-system limit: %q", lp)
 	}
 	// identical names stay unique: the same form listed twice (two format ids) in one folder
 	a, b := mk("Goa", "P", "clra", clra, "Form XV", "Leave", ""), mk("Goa", "P", "clra", clra, "Form XV", "Leave", "")
@@ -242,6 +247,35 @@ func TestLayoutBundlePaths(t *testing.T) {
 	mp := layoutBundlePaths([]layoutIn{m1, m2})
 	if !strings.HasPrefix(mp[0], "2026-10 October/Goa/P/") || !strings.HasPrefix(mp[1], "2026-11 November/Goa/P/") || !strings.HasSuffix(mp[1], "/01_Form XV - Leave") {
 		t.Fatalf("months: %q", mp)
+	}
+}
+
+// A contractor-split register whose title ends in "Contractor" keeps the whole
+// title; the contractor is only appended.
+func TestContractorSplitKeepsTheFullTitle(t *testing.T) {
+	mk := func(con string) layoutIn {
+		return layoutIn{Month: "2026-09", State: "Tamil Nadu", LocationID: "l1", Location: "Coimbatore - Plant", ActCode: "clra", ActName: "Contract Labour (R&A) Act 1970",
+			FormCode: "Form XIII", Title: "Register of Workmen employed by Contractor", Contractor: con, FormatID: "clra-central-form-xiii"}
+	}
+	in := []layoutIn{
+		{Month: "2026-09", State: "Tamil Nadu", LocationID: "l1", Location: "Coimbatore - Plant", ActCode: "clra", ActName: "Contract Labour (R&A) Act 1970", FormCode: "Form XII", Title: "Register of Contractors", FormatID: "clra-central-form-xii"},
+		mk("XYZ Security"), mk("ABC Services"),
+	}
+	got := layoutBundlePaths(in)
+	d := "2026-09 September/Tamil Nadu/Coimbatore - Plant/Contract Labour (R&A) Act 1970/"
+	want := []string{d + "01_Form XII - Register of Contractors",
+		d + "02_Form XIII - Register of Workmen employed by Contractor (Contractor - XYZ Security)",
+		d + "02_Form XIII - Register of Workmen employed by Contractor (Contractor - ABC Services)"}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("path %d\n got %q\nwant %q", i, got[i], want[i])
+		}
+	}
+	// a long title with a contractor suffix is kept whole too
+	long := mk("ABC Services")
+	long.Title = "Register of Workmen employed by Contractor and of the wages paid to them during the wage period"
+	if p := layoutBundlePaths([]layoutIn{long})[0]; !strings.HasSuffix(p, "/01_"+long.FormCode+" - "+long.Title+" (Contractor - ABC Services)") {
+		t.Fatalf("long title with contractor: %q", p)
 	}
 }
 
