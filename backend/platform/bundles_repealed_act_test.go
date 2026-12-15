@@ -193,7 +193,7 @@ func TestOshRegistersPerContractorAtOneSite(t *testing.T) {
 	b := a.waitBundle(r.json(t)["id"].(string))
 	for _, x := range b["items"].([]any) {
 		it := x.(map[string]any)
-		if c, _ := it["contractor"].(string); c != "" && !strings.Contains(it["pdf_path"].(string), "Contractor - "+c+"/") {
+		if c, _ := it["contractor"].(string); c != "" && !strings.HasSuffix(it["pdf_path"].(string), " (Contractor - "+c+").pdf") || strings.Contains(it["pdf_path"].(string), "/Contractor - ") {
 			t.Errorf("item path %v", it["pdf_path"])
 		}
 	}
