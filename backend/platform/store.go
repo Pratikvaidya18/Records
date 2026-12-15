@@ -176,7 +176,13 @@ type BundleItem struct {
 	Regime       string `json:"regime,omitempty"`
 	LocationName string `json:"location_name,omitempty"`
 	// Contractor is set on CLRA items kept per contractor at a site (phase 2 A).
-	Contractor       string         `json:"contractor,omitempty"`
+	Contractor string `json:"contractor,omitempty"`
+	// Client, State and ActName place the item in the zip tree and the index
+	// (bundle_layout.go): the client's short name, the location's state and the
+	// readable Act folder name.
+	Client           string         `json:"client,omitempty"`
+	State            string         `json:"state,omitempty"`
+	ActName          string         `json:"act_name,omitempty"`
 	PDFPath          string         `json:"pdf_path,omitempty"`
 	XLSXPath         string         `json:"xlsx_path,omitempty"`
 	PDFSHA256        string         `json:"pdf_sha256,omitempty"`
@@ -205,7 +211,10 @@ type Bundle struct {
 	ZipSize    int64                     `json:"zip_size,omitempty"`
 	Downloaded bool                      `json:"downloaded"`
 	Error      string                    `json:"error,omitempty"`
-	Origin     *BundleOrigin             `json:"origin,omitempty"` // phase 2 Q: quick or saved preset, previous version (bundle_output.go)
+	// ZipName is the download file name <Client>_<Acts>_<Period>_<bdl....>.zip.
+	// Empty on a bundle prepared before the layout change: it keeps its old name.
+	ZipName string        `json:"zip_name,omitempty"`
+	Origin  *BundleOrigin `json:"origin,omitempty"` // phase 2 Q: quick or saved preset, previous version (bundle_output.go)
 }
 
 // Repository is the persistence port. Keep it narrow (see package comment).

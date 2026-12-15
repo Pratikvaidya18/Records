@@ -58,7 +58,7 @@ func TestCLRARegistersPerContractorAtOneSite(t *testing.T) {
 		it := x.(map[string]any)
 		c, _ := it["contractor"].(string)
 		got[c] = it["pdf_path"].(string)
-		if it["status"] != "done" || !strings.Contains(it["pdf_path"].(string), "Contractor - "+c+"/") || !strings.Contains(it["pdf_path"].(string), " - "+c+".pdf") {
+		if it["status"] != "done" || !strings.Contains(it["pdf_path"].(string), "/Contract Labour (R&A) Act 1970/") || !strings.HasSuffix(it["pdf_path"].(string), " (Contractor - "+c+").pdf") || strings.Contains(it["pdf_path"].(string), "/Contractor - ") {
 			t.Fatalf("item %v", it)
 		}
 	}

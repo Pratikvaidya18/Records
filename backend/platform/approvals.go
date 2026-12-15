@@ -159,7 +159,7 @@ func (s *Server) bundleSubject(a *authCtx, id string) (reviewSubject, *apiError)
 	}
 	title += " · " + itoa(b.Done) + " register(s)"
 	return reviewSubject{Type: "bundle", ID: b.ID, Title: title, VersionHash: bundleManifestHash(b), LocationIDs: bundleLocations(b),
-		ArtefactSHA: b.ZipSHA256, Filename: "records-bundle-" + b.ID + ".zip", ContentType: "application/zip",
+		ArtefactSHA: b.ZipSHA256, Filename: bundleDownloadName(b), ContentType: "application/zip",
 		load: func() ([]byte, *apiError) {
 			data, err := s.arts.Get(b.OrgID, "bundles/"+b.ID+".zip")
 			if err != nil {

@@ -195,9 +195,23 @@ export async function logout() {
 }
 export function refreshMe() { return loadMe(); }
 
-/** Fetch a file through the API (so 402/404 are visible) and save it. */
-export async function downloadFile(path, filename) {
+/**
+ * The file name in a Content-Disposition header (filename* first, then filename),
+ * or '' when there is none. The bundle zip is named by the server
+ * (<Client>_<Acts>_<Period>_<bdl....>.zip), so the page saves it under that name.
+ */
+export function filenameFromDisposition(header) {
+  if (!header) return '';
+  const star = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header);
+  if (star) { try { return decodeURIComponent(star[1].trim()); } catch { /* fall through */ } }
+  const plain = /filename\s*=\s*"([^"]*)"/.exec(header) || /filename\s*=\s*([^;]+)/.exec(header);
+  return plain ? plain[1].trim() : '';
+}
+
+/** Fetch a file through the API (so 402/404 are visible) and save it. With preferServerName the name the server sends wins over filename. */
+export async function downloadFile(path, filename, {preferServerName = false} = {}) {
   const res = await api(path, {raw: true, headers: {Accept: '*/*'}});
+  if (preferServerName) filename = filenameFromDisposition(res.headers?.get?.('Content-Disposition')) || filename;
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

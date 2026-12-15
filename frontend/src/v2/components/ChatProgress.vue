@@ -36,7 +36,7 @@ const terminal = computed(() => TERMINAL_BUNDLE.has(b.value?.status));
 const canDownload = computed(() => b.value && (b.value.status === 'done' || b.value.status === 'partial'));
 async function download() {
   downloading.value = true; dlError.value = null;
-  try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`); }
+  try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`, {preferServerName: true}); }
   catch (e) { dlError.value = e; }
   finally { downloading.value = false; }
 }

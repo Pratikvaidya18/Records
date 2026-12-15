@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -439,14 +440,16 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 		if strings.HasPrefix(f.Name, "/") || strings.Contains(f.Name, "..") || strings.Contains(f.Name, "\\") {
 			t.Fatalf("unsafe zip path %q", f.Name)
 		}
-		if strings.HasSuffix(f.Name, ".pdf") && f.Name != bundleAdvisoryZipName && len(strings.Split(f.Name, "/")) != 4 {
+		// <Client>/<YYYY-MM>/<State>/<Location>/<Act>/<NN>_<Form No> - <Register>.pdf
+		if strings.HasSuffix(f.Name, ".pdf") && f.Name != bundleAdvisoryZipName && f.Name != "00_Index.pdf" && len(strings.Split(f.Name, "/")) != 5 {
 			t.Fatalf("path shape %q", f.Name)
 		}
 	}
-	for _, want := range []string{"README.txt", "index.csv", "validation-summary.json",
-		"Chennai contractor site/CLRA/2026-08/Form XXIII - Register of _ overtime_ ._workmen.pdf",
-		"Bengaluru HQ office/SE/2026-09/Form T - Combined muster roll cum register of wages.pdf",
-		"Pune plant/FACTORIES/2026-08/Form 25 - Muster roll.pdf"} {
+	// Month / State / Location / Act / file; the client is in the zip file name, not in the tree
+	for _, want := range []string{"index.csv", "validation-summary.json", "00_README.txt", "00_Index.xlsx", "00_Index.pdf",
+		"2026-08 August/Tamil Nadu/Chennai contractor site/Contract Labour (R&A) Act 1970/01_Form XXIII - Register of - overtime- .-workmen.pdf",
+		"2026-09 September/Karnataka/Bengaluru HQ office/Karnataka Shops and Commercial Establishments Act 1961/01_Form T - Combined muster roll cum register of wages.pdf",
+		"2026-08 August/Maharashtra/Pune plant/Factories Act 1948/01_Form 25 - Muster roll.pdf"} {
 		if _, ok := names[want]; !ok {
 			var have []string
 			for n := range names {
@@ -455,7 +458,10 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 			t.Fatalf("zip missing %q; have %v", want, have)
 		}
 	}
-	xlsxName := "Chennai contractor site/CLRA/2026-08/Form XXIII - Register of _ overtime_ ._workmen.xlsx"
+	if _, ok := names["README.txt"]; ok {
+		t.Fatal("the README is 00_README.txt")
+	}
+	xlsxName := "2026-08 August/Tamil Nadu/Chennai contractor site/Contract Labour (R&A) Act 1970/01_Form XXIII - Register of - overtime- .-workmen.xlsx"
 	if _, ok := names[xlsxName]; ok {
 		t.Fatal("spreadsheet was in the download before anyone approved it")
 	}
@@ -466,7 +472,7 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 			advisory = b
 			continue
 		}
-		if strings.HasSuffix(n, ".pdf") {
+		if strings.HasSuffix(n, ".pdf") && n != "00_Index.pdf" {
 			pdfs++
 		}
 	}
@@ -489,7 +495,23 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 	default:
 		t.Fatalf("advisory %d %s", adv.Status, adv.Body)
 	}
-	readme := string(names["README.txt"])
+	// the zip is named <Client>_<Acts>_<Period>_<bdl + 4 hex of the id>.zip
+	zipName := regexp.MustCompile("^" + regexp.QuoteMeta("Synthetic-Org-bundle"+"@"+"example.com") + "_CLRA-EPF-Factories-S&E_2026-08_to_2026-09_bdl([0-9a-f]{4})[.]zip$")
+	if m := zipName.FindStringSubmatch(zipFileName(t, z.Header.Get("Content-Disposition"))); m == nil || m[1] != strings.TrimPrefix(id, "bdl_")[:4] {
+		t.Fatalf("zip name %q for %s", z.Header.Get("Content-Disposition"), id)
+	}
+	// 00_Index.xlsx: one row per item (failed ones too) and per not-rendered combination
+	sheet := zipMember(t, names["00_Index.xlsx"], "xl/worksheets/sheet1.xml")
+	if want := 1 + 14 + len(fin["not_rendered"].([]any)); strings.Count(sheet, "<row ") != want {
+		t.Fatalf("index rows %d, want %d", strings.Count(sheet, "<row "), want)
+	}
+	if n := strings.Count(sheet, "synthetic render failure"); n != 8 {
+		t.Fatalf("failed items in the index: %d", n)
+	}
+	if !bytes.Contains(names["00_Index.pdf"], []byte("Month 2026-08 August")) || !bytes.Contains(names["00_Index.pdf"], []byte("(Karnataka)")) {
+		t.Fatal("00_Index.pdf is not grouped by month and state")
+	}
+	readme := string(names["00_README.txt"])
 	for _, want := range []string{"TEST MODE", "2026-08  labour_code", "14 total, 6 prepared, 8 failed", "synthetic render failure",
 		"Not rendered (with reasons):", "lc-karnataka-wage-register @ Bengaluru HQ office 2026-08 — not_applicable: Pre-code state format used: Karnataka",
 		"Missing-fact summary", "prepared from the client's data as supplied.", "advisory.pdf", "not the premium advisory"} {

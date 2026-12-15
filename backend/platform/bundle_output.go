@@ -24,7 +24,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"path"
 	"runtime"
@@ -406,7 +405,7 @@ func contentDisposition(kind, name string) string {
 		}
 		return r
 	}, name)
-	return fmt.Sprintf(`%s; filename="%s"; filename*=UTF-8''%s`, kind, ascii, url.PathEscape(name))
+	return fmt.Sprintf(`%s; filename="%s"; filename*=UTF-8''%s`, kind, ascii, rfc5987Escape(name))
 }
 
 func (s *Server) bundleForDownload(a *authCtx, id string) (Bundle, *apiError) {
@@ -585,4 +584,19 @@ func (s *Server) locationZip(b Bundle, items []BundleItem) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// rfc5987Escape percent-encodes everything outside the RFC 5987 attr-char set,
+// so a name with "@" or "," still parses in a strict Content-Disposition reader.
+func rfc5987Escape(name string) string {
+	var b strings.Builder
+	for _, c := range []byte(name) {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', strings.IndexByte("!#$&+-.^_`|~", c) >= 0:
+			b.WriteByte(c)
+		default:
+			fmt.Fprintf(&b, "%%%02X", c)
+		}
+	}
+	return b.String()
 }

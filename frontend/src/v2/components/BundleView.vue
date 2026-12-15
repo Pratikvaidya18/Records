@@ -69,7 +69,7 @@ async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href)
 async function download() {
   downloading.value = true; dlError.value = null;
   try {
-    await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`);
+    await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`, {preferServerName: true});
     if (bundle.value) bundle.value = {...bundle.value, downloaded: true};
     feedbackMoment.value = 'downloaded';
   }
