@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -82,19 +83,46 @@ func mediaBoxes(pdf []byte) [][2]float64 {
 	return out
 }
 
-func TestLegalAndFoolscapLandscapePDF(t *testing.T) {
-	// Chromium when a test browser is named; otherwise the default PDF engine
-	// (PyMuPDF), which reads the same @page size from the planned HTML.
-	if chrome := os.Getenv("RECORDS_STATUTORY_TEST_CHROMIUM"); chrome != "" {
-		raw, err := os.ReadFile(chrome)
-		if err != nil {
-			t.Fatal(err)
+// supportedHeadlessShell finds the Playwright/puppeteer chrome-headless-shell
+// (the supported test browser for statutory PDF printing).
+func supportedHeadlessShell(t *testing.T) string {
+	home, _ := os.UserHomeDir()
+	for _, pat := range []string{
+		filepath.Join(home, ".cache", "puppeteer", "chrome-headless-shell", "*", "chrome-headless-shell-*", "chrome-headless-shell"),
+		filepath.Join(home, ".cache", "ms-playwright", "chromium_headless_shell-*", "chrome-*-headless-shell", "chrome-headless-shell"),
+	} {
+		m, _ := filepath.Glob(pat)
+		sort.Strings(m)
+		for i := len(m) - 1; i >= 0; i-- {
+			if fi, err := os.Stat(m[i]); err == nil && fi.Mode().IsRegular() {
+				return m[i]
+			}
 		}
-		sum := sha256.Sum256(raw)
-		t.Setenv("RECORDS_PDF_ENGINE", "chromium")
-		t.Setenv("RECORDS_CHROMIUM_PATH", chrome)
-		t.Setenv("RECORDS_CHROMIUM_SHA256", hex.EncodeToString(sum[:]))
 	}
+	t.Fatal("no Playwright/puppeteer chrome-headless-shell found; set RECORDS_STATUTORY_TEST_CHROMIUM to it")
+	return ""
+}
+
+func TestLegalAndFoolscapLandscapePDF(t *testing.T) {
+	// Statutory HTML printing needs the pinned Chromium engine; the default
+	// engine (PyMuPDF) refuses it with PDF_ENGINE_UNAVAILABLE on
+	// RECORDS_PDF_ENGINE. Use the browser named in
+	// RECORDS_STATUTORY_TEST_CHROMIUM, else the Playwright/puppeteer
+	// chrome-headless-shell, which is the supported test browser. The box's
+	// google-chrome hangs on headless print-to-pdf under load, so it is not
+	// used as a fallback.
+	chrome := os.Getenv("RECORDS_STATUTORY_TEST_CHROMIUM")
+	if chrome == "" {
+		chrome = supportedHeadlessShell(t)
+	}
+	raw, err := os.ReadFile(chrome)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	t.Setenv("RECORDS_PDF_ENGINE", "chromium")
+	t.Setenv("RECORDS_CHROMIUM_PATH", chrome)
+	t.Setenv("RECORDS_CHROMIUM_SHA256", hex.EncodeToString(sum[:]))
 	if _, err := exec.LookPath("pdftotext"); err != nil {
 		t.Skip("pdftotext not installed")
 	}
