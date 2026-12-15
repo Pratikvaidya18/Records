@@ -158,6 +158,14 @@ func pageClassFor(sz render.PageSize, ncols int) pageClass {
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a4p", 8.5, 7.5, 16, 1
 	case render.A4Landscape.Name:
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a4l", 8, 7, 15, 2
+	case render.LegalPortrait.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "legp", 8.5, 7.5, 16, 1
+	case render.FoolscapPortrait.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "foop", 8.5, 7.5, 16, 1
+	case render.LegalLandscape.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "legl", 8, 7, 15, 2
+	case render.FoolscapLandscape.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "fool", 8, 7, 15, 2
 	default:
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a3l", 7.5, 6.5, 15, 2
 		if ncols > 36 {
@@ -306,6 +314,9 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		return nil, &blockErr{code: "FORMAT_HAS_NO_COLUMNS", field: m.Entry.ID, msg: "The format has neither columns nor header fields to print."}
 	}
 	var lastErr error
+	if sz, fixed := m.Setup.FixedPaper(m.Entry.Orientation); fixed {
+		return planFixedPaper(m, ms, sz, ncols, status)
+	}
 	for step := 0; ; step++ {
 		sz, ok := pageSizeFor(ncols, m.Entry.Orientation, step)
 		if !ok {
@@ -346,6 +357,39 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 			lastErr = err
 		}
 	}
+}
+
+// planFixedPaper lays a register out on the Legal or Foolscap page chosen in
+// the builder, in the chosen orientation. It uses the same fallbacks as A3
+// (smaller type, tighter minimum widths, then narrow side margins unless the
+// page setup fixed them). If the columns still do not fit, it reports that
+// instead of moving to another paper.
+func planFixedPaper(m *docModel, ms measurer, sz render.PageSize, ncols int, status string) (*layoutPlan, error) {
+	pc := pageClassFor(sz, ncols)
+	m.Setup.apply(&pc)
+	var lastErr error
+	for _, v := range []struct {
+		shrink float64
+		tight  bool
+		narrow bool
+	}{{0, false, false}, {0.5, false, false}, {1, false, false}, {1, true, false}, {1.5, true, false}, {1.5, true, true}} {
+		pc2 := pc
+		if v.narrow {
+			if m.Setup.MarginLeft > 0 || m.Setup.MarginRight > 0 {
+				continue
+			}
+			pc2.ML, pc2.MR = math.Min(pc2.ML, narrowMargin), math.Min(pc2.MR, narrowMargin)
+		}
+		pc2.Body -= v.shrink
+		pc2.Head = math.Max(pc2.Head-v.shrink, 5)
+		pc2.Tight = v.tight
+		lp, err := planWith(m, ms, pc2, status)
+		if err == nil {
+			return lp, nil
+		}
+		lastErr = err
+	}
+	return nil, lastErr
 }
 
 // narrowMargin is the smallest side margin (pt, about 6.4 mm) the layout

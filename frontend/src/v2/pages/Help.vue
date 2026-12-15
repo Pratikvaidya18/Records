@@ -1,6 +1,6 @@
 <script setup>
 // Help, journeys and the role manual. Signed-in only: the route requires a session.
-import {computed, ref} from 'vue';
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
 import RLink from '../components/RLink.vue';
 import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C
 import {copy, loadCopy} from '../content.js'; // phase 2 E: CMS copy
@@ -10,6 +10,7 @@ import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
 import HelpCentre from '../components/HelpCentre.vue';
 import {MENU_HELP} from '../help/menus.js';
+import {HOWTO} from '../help/howto.js';
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
 loadCopy(); // phase 2 E
@@ -23,6 +24,14 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
 const menuIds = Object.keys(MENU_HELP);
 const openMenu = ref(route.query.menu || menuIds[0]);
 const menu = computed(() => MENU_HELP[openMenu.value] || MENU_HELP[menuIds[0]]);
+// A how-to link from the Help panel opens that topic.
+function showHowto() {
+  const id = route.query.howto;
+  if (!id) return;
+  nextTick(() => { try { document.getElementById('howto-' + id)?.scrollIntoView({block: 'start'}); } catch { /* no scrolling here */ } });
+}
+onMounted(showHowto);
+watch(() => route.query.howto, showHowto);
 </script>
 
 <template>
@@ -66,6 +75,15 @@ const menu = computed(() => MENU_HELP[openMenu.value] || MENU_HELP[menuIds[0]]);
         <p><strong>What it does.</strong> {{ menu.does }}</p>
         <p class="r-small"><strong>How to use it.</strong></p>
         <ol class="r-help-steps"><li v-for="(s, i) in menu.steps" :key="i">{{ s }}</li></ol>
+      </article>
+    </section>
+    <section class="r-section" aria-labelledby="h-howto">
+      <div class="r-page-head"><div><p class="r-eyebrow">How to</p><h2 id="h-howto">How-to topics</h2><p>Step-by-step answers for common tasks, using the labels the screens show.</p></div></div>
+      <article v-for="t in HOWTO" :id="'howto-' + t.id" :key="t.id" class="r-card r-section-sm" :data-howto="t.id">
+        <h3>{{ t.title }}</h3>
+        <p>{{ t.what }}</p>
+        <p class="r-small"><strong>How to do it.</strong></p>
+        <ol class="r-help-steps"><li v-for="(s, i) in t.steps" :key="i">{{ s }}</li></ol>
       </article>
     </section>
     <HelpCentre />

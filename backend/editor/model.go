@@ -41,7 +41,7 @@ type GovLayoutTestValue struct {
 
 // LayoutPage is the builder's page setup.
 type GovLayoutPage struct {
-	Size          string  `json:"size"`        // auto | A4 | A3
+	Size          string  `json:"size"`        // auto | A4 | A3 | Legal | Foolscap
 	Orientation   string  `json:"orientation"` // portrait | landscape
 	RepeatHeaders bool    `json:"repeat_headers"`
 	MarginTop     float64 `json:"margin_top_mm"`
@@ -295,6 +295,6 @@ func (p GovLayoutPage) Setup() statutory.PageSetup {
 	if size == "auto" {
 		size = ""
 	}
-	return statutory.PageSetup{MinSize: size, MarginTop: p.MarginTop, MarginRight: p.MarginRight, MarginBottom: p.MarginBottom,
+	return statutory.PageSetup{MinSize: size, Orientation: p.Orientation, MarginTop: p.MarginTop, MarginRight: p.MarginRight, MarginBottom: p.MarginBottom,
 		MarginLeft: p.MarginLeft, WatermarkZone: p.WatermarkZone}
 }

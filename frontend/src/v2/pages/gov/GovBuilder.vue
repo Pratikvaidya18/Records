@@ -672,7 +672,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
             <section v-if="step === 'page'" class="r-card" aria-labelledby="s-page">
               <h2 id="s-page">6. Page setup</h2>
               <div class="r-form-grid">
-                <label class="r-field"><span>Page size</span><select v-model="draft.page.size" :disabled="!write" aria-label="Page size"><option value="auto">Smallest that fits (A4, then A3)</option><option value="A4">A4 (warn if it needs A3)</option><option value="A3">A3</option></select></label>
+                <label class="r-field"><span>Page size</span><select v-model="draft.page.size" :disabled="!write" aria-label="Page size"><option value="auto">Smallest that fits (A4, then A3)</option><option value="A4">A4 (warn if it needs A3)</option><option value="A3">A3</option><option value="Legal">Legal (216 × 356 mm)</option><option value="Foolscap">Foolscap (216 × 330 mm)</option></select></label>
                 <label class="r-field"><span>Orientation</span><select v-model="draft.page.orientation" :disabled="!write" aria-label="Orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
               </div>
               <label class="r-check r-section-sm"><input v-model="draft.page.repeat_headers" type="checkbox" :disabled="!write || draft.entry.kind === 'register'" /> Repeat the column headings on every page <span v-if="draft.entry.kind === 'register'" class="r-small r-muted">(always on for registers)</span></label>

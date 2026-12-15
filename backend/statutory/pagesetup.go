@@ -17,7 +17,11 @@ import (
 // reports that before approval.
 type PageSetup struct {
 	// MinSize is the smallest page to use: "" (auto), "A4" or "A3".
+	// "Legal" and "Foolscap" fix the page to that paper (see FixedPaper).
 	MinSize string `json:"size"`
+	// Orientation is the builder's orientation, used by a fixed paper:
+	// "portrait" or "landscape" ("" = the format's orientation).
+	Orientation string `json:"orientation,omitempty"`
 	// Margins in millimetres (0 = the standard margin). 5..25 mm.
 	MarginTop    float64 `json:"margin_top_mm"`
 	MarginRight  float64 `json:"margin_right_mm"`
@@ -32,9 +36,14 @@ type PageSetup struct {
 // Validate checks the ranges the renderer accepts.
 func (p PageSetup) Validate() error {
 	switch p.MinSize {
-	case "", "auto", "A4", "A3":
+	case "", "auto", "A4", "A3", "Legal", "Foolscap":
 	default:
-		return fmt.Errorf("page size must be auto, A4 or A3")
+		return fmt.Errorf("page size must be auto, A4, A3, Legal or Foolscap")
+	}
+	switch p.Orientation {
+	case "", "portrait", "landscape":
+	default:
+		return fmt.Errorf("orientation must be portrait or landscape")
 	}
 	for _, m := range []float64{p.MarginTop, p.MarginRight, p.MarginBottom, p.MarginLeft} {
 		if m != 0 && (m < 5 || m > 25) {
@@ -75,6 +84,30 @@ func (p PageSetup) allows(sz render.PageSize) bool {
 		return sz.Name == render.A3Landscape.Name
 	}
 	return true
+}
+
+// FixedPaper returns the exact page a "Legal" or "Foolscap" setup prints on.
+// Unlike A4 and A3 these are never escalated: a register that does not fit
+// is reported, not moved to another paper.
+func (p PageSetup) FixedPaper(entryOrientation string) (render.PageSize, bool) {
+	o := p.Orientation
+	if o == "" {
+		o = entryOrientation
+	}
+	portrait := o == "portrait"
+	switch p.MinSize {
+	case "Legal":
+		if portrait {
+			return render.LegalPortrait, true
+		}
+		return render.LegalLandscape, true
+	case "Foolscap":
+		if portrait {
+			return render.FoolscapPortrait, true
+		}
+		return render.FoolscapLandscape, true
+	}
+	return render.PageSize{}, false
 }
 
 func (p PageSetup) apply(pc *pageClass) {
