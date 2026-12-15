@@ -4840,10 +4840,14 @@
   "missing": 1
  },
  "karma-lc-uttarakhand-code-ir-g-register-of-cerified-standing-orders@loc-blr": {
-  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
+  "html_sha256": "c7f9b17dbd8523e37b4527f84e13ec4ed7394253c406466a2a009c21b199b527",
+  "xlsx_sha256": "94dc0f86500e30e301da0f83ce66456093d27188c3cdf472ea77e8cafa481750",
+  "missing": 13
  },
  "karma-lc-uttarakhand-code-ir-g-register-of-cerified-standing-orders@loc-mum": {
-  "err": "Draft rendering blocked: 1 named fields or constraints need repair"
+  "html_sha256": "0661fb2d6319c9f2c2621606861aeb7f78217fa089b3d799cb07c53f0cbb08a1",
+  "xlsx_sha256": "4112c6cf052f3b6f9923888d53493640be43cd0cdd68f02c900745c1360de2b6",
+  "missing": 13
  },
  "karma-lc-uttarakhand-code-ir-h-form-of-register-of-certification-of-sta@loc-blr": {
   "html_sha256": "a0561b44e6a7dedf6b70248c77716a98fc5e78d9a78d3c4061a9222183646a9e",

@@ -175,10 +175,28 @@ func successorsOf(act string) []string { return successorOf[act] }
 
 // stateFinalKinds lists, per state and Code act, the register kinds that the
 // state's final-rules sheets cover.
+//
+// A sheet that is refused for want of verified column headings
+// (FormatEntry.HeadingsUnverified) does not cover its register: refusedFinalKinds
+// lists those, and the Central Code form of the same register is used in its
+// place with the Central fallback reason (retest df68447 follow-up).
 func stateFinalKinds(all []workforce.FormatEntry) map[[2]string]map[string]bool {
+	return finalKinds(all, false)
+}
+
+// refusedFinalKinds lists the register kinds whose state final sheets are
+// refused for unverified headings (see stateFinalKinds).
+func refusedFinalKinds(all []workforce.FormatEntry) map[[2]string]map[string]bool {
+	return finalKinds(all, true)
+}
+
+func finalKinds(all []workforce.FormatEntry, refused bool) map[[2]string]map[string]bool {
 	m := map[[2]string]map[string]bool{}
 	for _, f := range all {
 		if f.Regime != RegimeLabourCode || f.State == "Central" || !codeActs[f.ActCode] || !strings.HasPrefix(f.RulesStatus, "final") {
+			continue
+		}
+		if (f.HeadingsUnverified != "") != refused {
 			continue
 		}
 		k := [2]string{f.State, f.ActCode}
@@ -410,6 +428,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 		}
 	}
 	stateKinds := stateFinalKinds(all)
+	refusedKinds := refusedFinalKinds(all)
 	published := draftPublished(all) // state draft sheets (resolve_drafts.go)
 	for _, f := range all {
 		if len(req.FormatIDs) > 0 && !contains(req.FormatIDs, f.ID) {
@@ -550,6 +569,12 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				if use && f.Regime == RegimeLabourCode && codeActs[f.ActCode] {
 					b := basis(f.ActCode)
 					switch {
+					case f.State == "Central" && b.stateFinal && registerKind(f) != "" && refusedKinds[[2]string{loc.State, f.ActCode}][registerKind(f)] && !stateKinds[[2]string{loc.State, f.ActCode}][registerKind(f)]:
+						// The state's final sheet of this register is refused: its column
+						// headings are placeholders or OCR damage and have not been read
+						// from the Gazette. The Central Code form is used instead, with
+						// the fallback reason (standing rule: refused state format -> Central).
+						note = fmt.Sprintf("%s: the %s %s %s sheet is refused until its column headings are verified from the Gazette, so the Central Code format is used for this register; %s", FallbackReason, loc.State, f.ActCode, registerKind(f), b.detail)
 					case f.State == "Central" && b.stateFinal && stateKindless(stateKinds, loc.State, f):
 						// The state's final sheets in the library do not include this register
 						// (e.g. Uttar Pradesh holds only its Health Register). The Central form

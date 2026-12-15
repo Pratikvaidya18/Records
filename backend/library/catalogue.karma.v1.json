@@ -11215,7 +11215,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": ".oN l air eS",
+          "label": "Serial No.",
           "group": "",
           "number": "(1)",
           "binding": "blank_by_design",
@@ -11380,8 +11380,7 @@
         "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)",
         "INDEX structure quality: columns extracted from Karma PDF table (automatic); Karma format - not yet verified against official source",
         "INDEX source: Karma format: Registers - Labour Codes/Uttarakhand/Code on Industrial Relations/Form G - Register of Cerified Standing Orders.pdf"
-      ],
-      "headings_unverified": "1 of 12 column headings on the pack sheet are placeholders or OCR damage (for example \".oN l air eS\"); the form's official text has not been read, so its headings cannot be restored"
+      ]
     },
     {
       "id": "karma-lc-uttarakhand-code-ir-h-form-of-register-of-certification-of-sta",

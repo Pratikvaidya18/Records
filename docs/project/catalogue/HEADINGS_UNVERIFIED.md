@@ -1,6 +1,8 @@
-# Formats refused for want of verified column headings (retest df68447, 15 Dec 2026)
+# Formats refused for want of verified column headings (retest df68447, 15-16 Dec 2026)
 
 These library formats print placeholder ("Column3") or OCR-garbled headings on the Karma pack sheet, and the official Gazette or rules text of the form has not been read. Records refuses them (not_applicable with the reason; the renderer blocks HEADINGS_NOT_VERIFIED) instead of printing invented or garbled headings. Each needs the official text of the form before it can be rebuilt (tools/catalogue/retest_headings.py is the pattern).
+
+Where a state's final-rules sheet is refused, the Central Code form of the same register takes its place with the Central fallback reason (compliance.Resolve, refusedFinalKinds). Where the state's own other sheet already serves the register (Bihar and Ladakh Wages Form I vs Form IV; AP VIII vs AP Forms VIII/IX) nothing is lost.
 
 | State | Act | Form | Title | Columns |
 |---|---|---|---|---|
@@ -35,7 +37,6 @@ These library formats print placeholder ("Column3") or OCR-garbled headings on t
 | Telangana | code_oshwc | Form XI | Register for Leave with Wages | 15 |
 | Telangana | code_ss | Form XXXXII | Register of Women Employees | 5 |
 | Telangana | code_wages | Form I | Register of Wages, Overtime, Fine, Deduction for damage of loss | 10 |
-| Uttarakhand | code_ir | Form G | Register of Certified Standing Orders | 12 |
 | Uttarakhand | code_oshwc | Form 11 | Overtime Register | 8 |
 
-33 formats. Restored from the Gazette instead: Jharkhand OSH&WC Form VIII, Kerala OSH&WC Form XXXIV, Kerala SS Form XXXVIII, A&N OSH&WC Form III, Central ISMW Form XII; 'Sl. No.' read back from the rotated pack heading on the serial column of 5 sheets.
+32 formats. Restored from the Gazette instead: Jharkhand OSH&WC Form VIII, Kerala OSH&WC Form XXXIV, Kerala SS Form XXXVIII, A&N OSH&WC Form III, Central ISMW Form XII. Uttarakhand IR Form G: its only damaged heading was 'Serial No.' printed back to front, restored by tools/catalogue/retest_followup.py. 'Sl. No.' read back from the rotated pack heading on 5 sheets (AR OSH III, CG OSH 5, HR SS 19, BR and HR Wages IV).
