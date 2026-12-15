@@ -382,7 +382,7 @@ func layoutBundlePaths(in []layoutIn) []string {
 				room = 8
 			}
 			if utf8.RuneCountInString(title) > room {
-				title = string([]rune(title)[:room])
+				title = strings.TrimRight(string([]rune(title)[:room]), " -,(")
 			}
 			name := zipSeg(prefix+head+title, maxZipSegment-len(".xlsx")-utf8.RuneCountInString(suffix)) + suffix
 			base := name
