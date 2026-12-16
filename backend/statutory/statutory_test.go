@@ -340,7 +340,7 @@ func TestPagePlanning(t *testing.T) {
 		n      int
 		orient string
 		want   string
-	}{{5, "portrait", "a4_portrait"}, {8, "", "a4_portrait"}, {8, "landscape", "a4_landscape"}, {14, "", "a4_landscape"}, {15, "", "a3_landscape"}, {19, "", "a3_landscape"}} {
+	}{{5, "portrait", "a4_portrait"}, {8, "", "a4_portrait"}, {8, "landscape", "a4_landscape"}, {14, "", "a4_landscape"}, {15, "", "foolscap_landscape"}, {19, "", "foolscap_landscape"}} {
 		if s, _ := pageSizeFor(c.n, c.orient, 0); s.Name != c.want {
 			t.Errorf("%d cols: %s want %s", c.n, s.Name, c.want)
 		}

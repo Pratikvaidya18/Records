@@ -280,11 +280,17 @@ func hasIndic(s string) bool {
 	return false
 }
 
+// autoPageOrder is the "Smallest that fits" order: A4 portrait, A4 landscape,
+// then Foolscap landscape, Legal landscape and A3 landscape (Pratik, 16 Dec
+// 2026: use Foolscap and Legal before A3).
+var autoPageOrder = []render.PageSize{render.A4Portrait, render.A4Landscape, render.FoolscapLandscape, render.LegalLandscape, render.A3Landscape}
+
 // pageSizeFor applies the column-count rule: A4 portrait up to 8 columns
-// (unless the source format is landscape), A4 landscape up to 14, else A3
-// landscape. step escalates when the columns do not fit.
+// (unless the source format is landscape), A4 landscape up to 14, else the
+// first larger landscape page (Foolscap). step escalates when the columns do
+// not fit.
 func pageSizeFor(ncols int, orientation string, step int) (render.PageSize, bool) {
-	order := []render.PageSize{render.A4Portrait, render.A4Landscape, render.A3Landscape}
+	order := autoPageOrder
 	i := 2
 	switch {
 	case ncols <= 8 && orientation != "landscape":
@@ -297,6 +303,17 @@ func pageSizeFor(ncols int, orientation string, step int) (render.PageSize, bool
 		return render.PageSize{}, false
 	}
 	return order[i], true
+}
+
+// autoFallbackPaper reports whether sz is one of the larger landscape pages
+// "Smallest that fits" escalates to after A4 (Foolscap, Legal, A3). Like A3
+// before, these may use smaller type, tighter widths and narrow side margins.
+func autoFallbackPaper(sz render.PageSize) bool {
+	switch sz.Name {
+	case render.FoolscapLandscape.Name, render.LegalLandscape.Name, render.A3Landscape.Name:
+		return true
+	}
+	return false
 }
 
 func isDayCol(c workforce.Column) bool {
@@ -327,7 +344,8 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		}
 		pc := pageClassFor(sz, ncols)
 		m.Setup.apply(&pc)
-		// On A3 only: smaller type, then tighter minimum widths (more wrapping
+		// On the Foolscap, Legal and A3 landscape fallbacks: smaller type, then
+		// tighter minimum widths (more wrapping
 		// of headings and text; numbers are never wrapped or shrunk below 5.5pt).
 		// Last resort on A3: side margins of narrowMargin instead of 28pt,
 		// unless the builder page setup fixed them (AI-R-02: New Delhi
@@ -337,7 +355,7 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 			tight  bool
 			narrow bool
 		}{{0, false, false}, {0.5, false, false}, {1, false, false}, {1, true, false}, {1.5, true, false}, {1.5, true, true}} {
-			if v.shrink > 0 && sz.Name != render.A3Landscape.Name {
+			if v.shrink > 0 && !autoFallbackPaper(sz) {
 				break
 			}
 			pc2 := pc

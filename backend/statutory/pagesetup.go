@@ -11,7 +11,8 @@ import (
 
 // PageSetup is the register builder's page configuration (workstream D).
 // The zero value keeps the renderer's statutory defaults: the smallest page
-// that fits the columns (A4 portrait, A4 landscape, then A3 landscape) and
+// that fits the columns (A4 portrait, A4 landscape, then Foolscap landscape,
+// Legal landscape and A3 landscape) and
 // the standard margins. It never shrinks or truncates values: a requested
 // size the columns do not fit escalates to a larger page, and the builder
 // reports that before approval.
