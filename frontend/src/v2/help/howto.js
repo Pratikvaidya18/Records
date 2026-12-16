@@ -12,7 +12,7 @@ export const HOWTO = [
     steps: [
       'Open Register editor. Under Start a new layout, choose Start from an existing format.',
       'Use Search the format library to find the register, select it, and press Create draft from this format. The draft opens at step 2.',
-      'Open step 6. Page setup. Under Page size choose Smallest that fits (A4, then A3), A4 (warn if it needs A3), A3, Legal (216 × 356 mm) or Foolscap (216 × 330 mm). Legal and Foolscap print on that paper in the Orientation you choose, portrait or landscape.',
+      'Open step 6. Page setup. Under Page size choose Smallest that fits (A4, then Foolscap, Legal, then A3), A4 (warn if it needs A3), A3, Legal (216 × 356 mm) or Foolscap (216 × 330 mm). Legal and Foolscap print on that paper in the Orientation you choose, portrait or landscape.',
       'Under Orientation choose Landscape or Portrait. Under Margins in millimetres (empty = standard) set Top, Right, Bottom and Left, each from 5 to 25 mm. An empty margin uses the standard margin. The draft saves automatically.',
       'Open step 2. Scope (the heading reads 2. What it is and where it applies). Under Who can use it once published choose Only one organisation (a client format) and pick the Organisation, or Every organisation (global library).',
       'Open step 8. Test cases and validation and run the validation, then step 9. Submit for approval. Enter a Release title and press Create release, then Run the sandbox and Submit for approval.',

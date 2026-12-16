@@ -67,7 +67,7 @@ func TestFixedPaperPlansLegalAndFoolscap(t *testing.T) {
 		t.Errorf("wide register on Legal portrait planned as %s", in.PageSize)
 	}
 	in, err = New(Config{}).Inspect(context.Background(), wide)
-	if err != nil || in.PageSize != "a3_landscape" {
+	if err != nil || in.PageSize != "foolscap_landscape" {
 		t.Errorf("auto page for muster: %v %v", in.PageSize, err)
 	}
 }

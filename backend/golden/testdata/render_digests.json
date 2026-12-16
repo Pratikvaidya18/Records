@@ -50,22 +50,22 @@
   "missing": 21
  },
  "bocw-maharashtra-mb-maternity-benefit-register@loc-blr": {
-  "html_sha256": "5ad182ca8cec7e316cba67177803b6a43a580faa1044791f20a06ae6bfccc0c9",
-  "xlsx_sha256": "d475b7be0d4a5f3ff590b28a57ef75aad19c83a3800ca3c48550d33c88242403",
+  "html_sha256": "9ff33fb622d6abcd824c50131b539f6a89236d1de40460792c0094875b0b567a",
+  "xlsx_sha256": "09dab0351eadf06eab391bd8ba39678d7911707092729305b9d836816caccc13",
   "missing": 1
  },
  "bocw-maharashtra-mb-maternity-benefit-register@loc-mum": {
-  "html_sha256": "4385e743ab823a0141a863875883087b8cc65abed6ac203c3302b4b9b0449f4f",
-  "xlsx_sha256": "4d50ef61d64eafb3073237084f3b8a1609e78f0597362e716e8a6e35c6e558b3",
+  "html_sha256": "43b78b7d6d45afe9e932f8780f19c0cff3345b0c57e7028696eeea78879fd2f9",
+  "xlsx_sha256": "2eea7d28d342f7c4df4d912a4c8580da89a451e81e9ea6b623cdc56e105c1bd5",
   "missing": 1
  },
  "bocw-maharashtra-muster-roll-cum-wages-register-form-ii@loc-blr": {
-  "html_sha256": "a3dede68d49505b4c66ed7293fd020d8c7c7c2ce14bdc1649bfa54fa5eaffa84",
+  "html_sha256": "9a01fd1643450dc81a578eefeea8c9b4169b1cd8134c97d7fbb2264a71457315",
   "xlsx_sha256": "f3a0e12390587e3beeccd5e643109261c38b3ff0349954b85495395c8629ac30",
   "missing": 162
  },
  "bocw-maharashtra-muster-roll-cum-wages-register-form-ii@loc-mum": {
-  "html_sha256": "953655da43f8336747967f98cb0fed707bba0d21695a9ca321b918815798a9ca",
+  "html_sha256": "5d2feac83025e7979f6546a3a3c20755b15fde1d540f649bef5b26027cc6731e",
   "xlsx_sha256": "595cbfc6d29bc65ab918fc7223d9cfa6a1c6c45b9e73f1ffe94cb0e63fc15b93",
   "missing": 162
  },
@@ -80,22 +80,22 @@
   "missing": 72
  },
  "clra-andhra-pradesh-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-andhra-pradesh-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-andhra-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-andhra-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -148,22 +148,22 @@
   "missing": 48
  },
  "clra-andhra-pradesh-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "8633a01e6625f44eb4a722ffff0d85ed84b3cf77749872efafe84593e10f96fd",
+  "html_sha256": "21cc5be6b3caa15c9ec54d00c99f529f82ca4e8f39b1e88e6f9cc890d46616c0",
   "xlsx_sha256": "ecc43ee6103b9aeb0e3d14da15b8bf848ee2d5437bd9e920b9249c77bfd92a63",
   "missing": 48
  },
  "clra-andhra-pradesh-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "6edd499a00cd90f74caefdb5d6464d3ef186b0e83f1cf615f80b1273ea6c55d6",
+  "html_sha256": "51304ddc1368ee3c7e405f5411d402fedc6f383a8b806481f7e6dbc6331b157b",
   "xlsx_sha256": "6d1ed07a4eb1ce524310637572599985f04458a2324afc2d939ae3708a71615e",
   "missing": 48
  },
  "clra-andhra-pradesh-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "bb170c0f8ca9106a1b8a0333fbb4bbb45fd53cb89d2840eb1a579f91cb231160",
+  "html_sha256": "6edc0f9785c1754441e3e9945b9678e833d27692cd1f943a8f73c0d4203458e0",
   "xlsx_sha256": "2fb6479cdeb63d26b93ab86f0a660c9767c01b96e27522767a66d9913a70e25c",
   "missing": 117
  },
  "clra-andhra-pradesh-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "64a68c103219bb6de788dbf871a4a9e7d5b390522b9f8fb043e00e9c3da710c1",
+  "html_sha256": "18ad4e1caa407e1e7cc747cce80f5335ca38d721461585afc646834ae31948d3",
   "xlsx_sha256": "cb8376acdaea32ea0e7380dbe5d27f295eee5e5e8a625175b6e4d14a1b8e02c4",
   "missing": 117
  },
@@ -208,22 +208,22 @@
   "missing": 21
  },
  "clra-assam-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-assam-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-assam-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-assam-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -276,22 +276,22 @@
   "missing": 48
  },
  "clra-assam-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "70ecbb3cbfebc0ab1198ab22cb7705beaaeda0b1ca564e3ead5d88fed1e8889c",
+  "html_sha256": "fcba9258a7f14d7d483c4ccae57665a98e288f901460bec7eb13914bbdf84ae3",
   "xlsx_sha256": "3bc0f143c6b3c471c117ab2abb45384e1eab3b64caef9080b4573acb8aa80ea9",
   "missing": 48
  },
  "clra-assam-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "b2d48622c991c257080e4269589405a748fe23b2dc1f59265f719396c7e13d1a",
+  "html_sha256": "0becddda319ddddf083c3a180007122f6a5f67a64ad625f3f2b40489bee5ee2a",
   "xlsx_sha256": "a261ed359b786744c8c1d21603f3b9cd740267ac9d95c670f090c4bb7ba44db2",
   "missing": 48
  },
  "clra-assam-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "e773ff298481c1730e69e825495cb56109e2cdc95be91ad026c73a38b5c5ffad",
+  "html_sha256": "341a04d819beaedd66fe20a05f97a48557042978223cf174a61ad2a272e8c2a0",
   "xlsx_sha256": "e8e6555ceb56321ac76539ed4d692d3f526de0dd1c3be91e44d390b0562d1757",
   "missing": 117
  },
  "clra-assam-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "3f0105f514160bd84ce8d56515d08c9ea9eef78d6f8366f3fbab588c306b2fbe",
+  "html_sha256": "47d3994d67ae5a1de9e812caaecced24738652b806dc7bccb2a34143c87fb526",
   "xlsx_sha256": "aab1abf208f7943c8ffb08b59eca7857de383d1bea2d2725c0ddaf4f57021bc7",
   "missing": 117
  },
@@ -336,22 +336,22 @@
   "missing": 21
  },
  "clra-bihar-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-bihar-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-bihar-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-bihar-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -404,22 +404,22 @@
   "missing": 48
  },
  "clra-bihar-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "45b3ac2a9fb7a3a97655372d7bfd68f487c27f6fedabe28f0d710d63318b507a",
+  "html_sha256": "d7a894803202c1f614228add2f98ddbecce3f9710d2e87d026ccfd115b11f9d2",
   "xlsx_sha256": "85ad1db80d5fa519829244d37fd12194d539457f34662e24b12250f546b4272f",
   "missing": 60
  },
  "clra-bihar-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "f7b0fa1ef1e3a36b7a2fbbdd054b789c2c0e75a8603616c2c22028c433ebfe5c",
+  "html_sha256": "3333bbe6400d2c2843c00aced92e249eafa88fe1bdbaceddf1e2f67f195dc6f2",
   "xlsx_sha256": "9d89d8963a6e20e0ed5200ab66148b0078d53ce72c99fdf04d9e4fcff713b4f5",
   "missing": 60
  },
  "clra-bihar-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "24e704961fec89c85e0686e2558bdd2c1aeac8de750eb48687591fdafd4faab5",
+  "html_sha256": "4f5b7d5b8d67d0f3ec544393cb6c57659142a3f233c31433bb01c3c6058ba036",
   "xlsx_sha256": "d1ea22651f3309494bce32dc1a35474c21372759cd56a600fa69e97323b8aa12",
   "missing": 129
  },
  "clra-bihar-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "261dc6e6871e51e60c8dacfdb637dc3e16b378ceda5dddfa28886236405b44c7",
+  "html_sha256": "8b65a839275ed27478717c5dabb1ddea4a1c2de7fa4d1145fbe675d9b919b7c2",
   "xlsx_sha256": "ca688a631c2a3bc145f448ae57fbf39fcf569bd0145d5c82ad197eb0b391bb6e",
   "missing": 129
  },
@@ -464,22 +464,22 @@
   "missing": 21
  },
  "clra-chhattisgarh-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-chhattisgarh-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-chhattisgarh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-chhattisgarh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -532,22 +532,22 @@
   "missing": 48
  },
  "clra-chhattisgarh-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "9ee5668579e032f5dee038adf82c78b6e12737ae676e2dc81d4afa1bddbbbb31",
+  "html_sha256": "c65260b9a67bc4cfd0a706fc7322841ed7ed6906f90779e96bb03c3ce1216c5f",
   "xlsx_sha256": "7baf04631ce5d412b48e0c7e70b565d20bab77552ac7e120df422ad293ffd14d",
   "missing": 48
  },
  "clra-chhattisgarh-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "60243db7aa6a9d9f4ce29143c161a6f9673dcd419f8abe5261f5a4ede894597b",
+  "html_sha256": "0325cdce509df18116585bc561e1830fa25da2c4e758c246ed3e1f65f531f250",
   "xlsx_sha256": "dc489fae7b0e4e3eb10777304937ad095cf4f04ece888e40b8380ec9da7eb69a",
   "missing": 48
  },
  "clra-chhattisgarh-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "d5318d5feaeac2bd7dac991b0c0ad6ac7a9a3fe01c3360230ddccf8211727d79",
+  "html_sha256": "2647712d92cde4f99b170eb6c9518c171589cc5d4616a414997dca839b73b2cc",
   "xlsx_sha256": "0a1f3a081179dc358a766627e53bd2ff373ce2a1d628c689a080acc18f2f992e",
   "missing": 117
  },
  "clra-chhattisgarh-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "f179643ca4a5319b61b7b97890b22163cea4a76f2aaaacfd2fc785d80f9bfc71",
+  "html_sha256": "9d9a9c5e921230049143b8e8543dd5d678fa7e5ea4360beb4f0f0d5c808eba75",
   "xlsx_sha256": "fb2386df544590ebd1e56cc2200e87010c4959848fd962748c0c8b1877ca1f6c",
   "missing": 117
  },
@@ -592,22 +592,22 @@
   "missing": 21
  },
  "clra-goa-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-goa-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-goa-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-goa-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -652,22 +652,22 @@
   "missing": 48
  },
  "clra-goa-form-xii-muster-roll@loc-blr": {
-  "html_sha256": "240c126542438d244321065c7921ab2a30841fdfc86a7576684de4ffc3ee0087",
+  "html_sha256": "51f9da5c63bad2fca12c9b39bcb6ec0177737d2845431e0f407336c09d725055",
   "xlsx_sha256": "105007b6128ffac98e0932e55c3370fb3d51dbc6a6c172575294295759ac6735",
   "missing": 48
  },
  "clra-goa-form-xii-muster-roll@loc-mum": {
-  "html_sha256": "135449a55e72811135a61229c72d5142aec227832e6080d1b73054f56dededf8",
+  "html_sha256": "21cd710219e6d1f74a5bf52ed8a634cc70f445c15b87ff9fcf6e0ba7cb7f48d2",
   "xlsx_sha256": "6e1068492d7feca72a458d3e7686c1848f1f13e69a1d4f4a2717044ca4d73b08",
   "missing": 48
  },
  "clra-goa-form-xiii-wage-register@loc-blr": {
-  "html_sha256": "9b9f078f52d52ab81b3ba5f78a8c4b10896dfb8530c5687abee209a895738095",
+  "html_sha256": "78e3efaf8b4797e4b79e1ad66b5074255fe326e18b16dbdec31ff3661788baf9",
   "xlsx_sha256": "35adb9b5417b375b1c6697b65fadcddd94954416fbc979e2dd1d6eba52baca7e",
   "missing": 129
  },
  "clra-goa-form-xiii-wage-register@loc-mum": {
-  "html_sha256": "47dc7305c6ec38448cf28e65061b388c30f044cdda9ec4ec8a2c2f9b78c28fb2",
+  "html_sha256": "ac82ed0d47d739b4d984246781128a822c834d72cbaa58c33cabf2d46c1f12a8",
   "xlsx_sha256": "6a409a129427b7777d5725a35ba4542b95c188e36df28a231e50aafcfd248483",
   "missing": 129
  },
@@ -712,42 +712,42 @@
   "missing": 21
  },
  "clra-gujarat-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-gujarat-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-gujarat-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-gujarat-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
  "clra-gujarat-form-a-register-of-employees@loc-blr": {
-  "html_sha256": "81532eef0649d07baeca2e14e1eab97494902bee0c0ed2c64ef3ee84839a8d92",
+  "html_sha256": "7e8590c9f722f3a7a000b0286f2080df9d30495913388786351be9d1579150c9",
   "xlsx_sha256": "1b55d0d03c3fe90793bf83fc2e74b005ae6ca579fa0c2c14b10711800ec0eb73",
   "missing": 171
  },
  "clra-gujarat-form-a-register-of-employees@loc-mum": {
-  "html_sha256": "bc9ae9a59f471413883110417b3d1aba92c358711eb7c5d66588414cce7fb69e",
+  "html_sha256": "90a3c69d4345345a3e254b962adb4a048c65b2d066fe23c628331feaeab8dc3c",
   "xlsx_sha256": "2c0bf8fcbf0bcd47a66fd128b090db92b179af65575eef67ce09b9ba9081053c",
   "missing": 171
  },
  "clra-gujarat-form-b-register-of-wages@loc-blr": {
-  "html_sha256": "ab178b12700f89b0655e94edaee27340f2a85f20ea74bcbf734856ba9b7e4be7",
+  "html_sha256": "cb9968c144243ac6d3095931a78023ed7c042e178572fa8ab847a1fb564d259e",
   "xlsx_sha256": "c4008efe12c2c0fb73eac3ef2501ad0fef3bb6a14b117e91d4fdca13ffc0084b",
   "missing": 150
  },
  "clra-gujarat-form-b-register-of-wages@loc-mum": {
-  "html_sha256": "9242fd66e105025f46f472b3b0056a93f3b768876cecea750f50c2730e573a30",
+  "html_sha256": "7904a4348ed2de5861c96b88efbd5b2bdcab93227b1a0c3cc35afdeac1e14b0e",
   "xlsx_sha256": "207c4f62c845fbf62a540d5fefd18b660bef8502aa328028d794e08d719932c0",
   "missing": 150
  },
@@ -816,12 +816,12 @@
   "xlsx_sha256": "79f889747fed18a2994e7c07c6eb02eddcfb20ab1b73c944a33e54595ef8c9fb"
  },
  "clra-haryana-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-haryana-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
@@ -836,22 +836,22 @@
   "missing": 48
  },
  "clra-haryana-form-12-muster-roll@loc-blr": {
-  "html_sha256": "e053aa0ec647a300534833448ac9f0bae501ca88103c9c88954c5dc7f270aa33",
+  "html_sha256": "6ea30a191bddbc477d48781b92b231a0a4a78a70fc8220a4412c97a46175020c",
   "xlsx_sha256": "f3c5874f103be085a3e896b88f7589b0483b1fa9a4c1e2378e03cb429024a95e",
   "missing": 48
  },
  "clra-haryana-form-12-muster-roll@loc-mum": {
-  "html_sha256": "c28e6880a051cb2050cf9e9f000f9e4170fee837c412db6d824f1cdafc11adc0",
+  "html_sha256": "c5485e3877b86141fa966ac9a68fba8ed078859eebdcbca65f9637f6a73f7d58",
   "xlsx_sha256": "1fe21a274efc50bec6c0404be55506bfb68e364dd32da978013b9a2736bc5a02",
   "missing": 48
  },
  "clra-haryana-form-13-wage-register@loc-blr": {
-  "html_sha256": "a49027ee5011bc18f053f69352ac3342cb7dd1af4f8d456024b8dcd8bad2c380",
+  "html_sha256": "b1ba9f0aa02d875d500d1229a653c609e372d67128afad4146aab19b434c9242",
   "xlsx_sha256": "0a22f20971e49d31ddc0eea2389bac2ef26c2d2d62b8b3f9d8d042c417f457aa",
   "missing": 129
  },
  "clra-haryana-form-13-wage-register@loc-mum": {
-  "html_sha256": "64a1f9dac8271463245f4e802b073bcf3da3216ecff5fd296d38e078dbdcd992",
+  "html_sha256": "45119e5da8ac136acda8acfa863d5ac67ed61f5684fffbe1d9d7418185b9805d",
   "xlsx_sha256": "110671befdce7487577a7c9c5e52dd5d6bc588adf04efcc9740f7a1e6bd27fb2",
   "missing": 129
  },
@@ -896,12 +896,12 @@
   "missing": 1
  },
  "clra-haryana-form-19-overtime-register@loc-blr": {
-  "html_sha256": "ae7a22921ab3a4be516706a0d0e75aec57be6dc865108e84f6cc979003cf6b94",
+  "html_sha256": "5d71d586f1390a6009a8f186ef6e9399dc8c40cc1832e5b66024d875ad197661",
   "xlsx_sha256": "616f2eca834cb05f95f028c5ce501be9b92eb6b15b0a978f78182935dbca68e6",
   "missing": 21
  },
  "clra-haryana-form-19-overtime-register@loc-mum": {
-  "html_sha256": "81a3ce91f7172979b1e015f2b9e3a6b9710a7e80d0dd99fe42a872f4b5140b25",
+  "html_sha256": "b20b34c6fa51df8064c38ed253296c710ce992c826bec4fb695c457f77337117",
   "xlsx_sha256": "24d00ea133d74e142e219960da9bda0121e33751e0a6ca1830aeec95a7486b33",
   "missing": 21
  },
@@ -916,12 +916,12 @@
   "missing": 60
  },
  "clra-haryana-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-haryana-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -936,22 +936,22 @@
   "missing": 6
  },
  "clra-himachal-pradesh-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-himachal-pradesh-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-himachal-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "844293fdbfd55bc616745ad8dfef8e81960227dbf3e31aaefa9a4d988a9bfbb0",
   "missing": 1
  },
  "clra-himachal-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "0f813eddddbbcd846fc4bb1094501635a8a203a8a92b124aff171d5c825d8a1c",
   "missing": 1
  },
@@ -1004,22 +1004,22 @@
   "missing": 48
  },
  "clra-himachal-pradesh-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "a9a8130dd1e8b386fa85b006cfd124138e32d7d3e4dab75459924b2d175e6fbc",
+  "html_sha256": "99028d3d47cfd66adaaed627b1aa8a729806ad1866af37e56022ce56880fff7e",
   "xlsx_sha256": "b7d5839e60b309f21cf381969e6b5f949c50842b441279a407e650ddc6d99370",
   "missing": 48
  },
  "clra-himachal-pradesh-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "775aee08bb389f5bd170fa61cd097d5cf3ba324e57e9d8f82f3e42dcfdb68bf6",
+  "html_sha256": "431fc74a1c1d747cd8f818d3b974e63fbec159e00b03bc276011ef038adce993",
   "xlsx_sha256": "144c08af30a7dd4f12d0fc50dabadecf3cbb84fbfd0363d094722b4197d52619",
   "missing": 48
  },
  "clra-himachal-pradesh-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "32945166e41f61868d56d41eeb2f1ddacc4bc0ce6efbfe162f76d28fd2da6c7d",
+  "html_sha256": "b4a2239867a8b9180387d8ae8d7957461b361d7840516b14d0f32dc19a2a9369",
   "xlsx_sha256": "85452efcf70ebd7c8e5a6f377c92f3db928536435d71636cc46b7ae3581a6290",
   "missing": 129
  },
  "clra-himachal-pradesh-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "6d31c7e56f040b01b73c415ebecbc986f6d08084f0f7cc9160d476eaf7a5f276",
+  "html_sha256": "98945fdac07578f6b8f1460176c2813a87487bfafed39caac8209b230fdb9065",
   "xlsx_sha256": "370241e4b54632b33d1ebb886006801ab7be623f2bc16dc33c744f79b64f9863",
   "missing": 129
  },
@@ -1064,22 +1064,22 @@
   "missing": 21
  },
  "clra-jharkhand-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-jharkhand-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-jharkhand-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-jharkhand-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1132,22 +1132,22 @@
   "missing": 48
  },
  "clra-jharkhand-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "240a41516efd481e624b4f86b44a643cd2e108d632e986a92373b72437bbbc97",
+  "html_sha256": "1ffedb3661ae379ca98bc0ca98b5fff3fd19652058a49d2754e965c4a506d120",
   "xlsx_sha256": "b50a7b20db53442afc2cd668274aacc9213c12c27d049ab05b00930b42669aef",
   "missing": 48
  },
  "clra-jharkhand-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "944a550ed4520a9c8c9dbf139edf2a083bd77beb14eb597e5b6ec88a38dc10ea",
+  "html_sha256": "af6ed541727ea4548c825a3d1a6be10923dc183b8581266ca649b634459cd4d6",
   "xlsx_sha256": "f4530061af6a5256aef3987d822b20f9fe08b1127c406749a2678554820d3b87",
   "missing": 48
  },
  "clra-jharkhand-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "a4589a30d4ce5555317c6b4b4cd88d6f4fa3846f3ee124d1b14e0d3ca2f8f951",
+  "html_sha256": "716a64a95b1c5deead308a069ec747452cea7ff3b4eff263bcacf10f9a437f43",
   "xlsx_sha256": "13ec56fb2916453fdb922f5a9938660bb123263c341563fd8bc8359f53d644b0",
   "missing": 117
  },
  "clra-jharkhand-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "6cf3766b15fba91df7a2bdecb147c126685f3935690dc71c132b9b7141056702",
+  "html_sha256": "bc8a304ea913e45544c99304076f93b96d419bef6110c80c2796499fba8132b4",
   "xlsx_sha256": "b9c0079d8e5ad9dea103faed2693a54091f9fd814b892f65e9b4c96234cb0520",
   "missing": 117
  },
@@ -1192,22 +1192,22 @@
   "missing": 21
  },
  "clra-karnataka-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-karnataka-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-karnataka-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-karnataka-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1222,22 +1222,22 @@
   "missing": 6
  },
  "clra-karnataka-form-t-combined-muster-roll@loc-blr": {
-  "html_sha256": "41da44b9b6ab1267680ae4986b6960b58992c30b704a756e5991e6610272bb1c",
+  "html_sha256": "03bf9682ac1033d4e5c0a49195c9d4ffd8a5958c493db04cab52a4bb22b76d82",
   "xlsx_sha256": "3df7f17351202ba81c325cee957e7e376c901325b6d0f7e6e45e815828690e17",
   "missing": 23
  },
  "clra-karnataka-form-t-combined-muster-roll@loc-mum": {
-  "html_sha256": "5e9175937a43cda5f37d8b3e39a2f021a0c359f338fbb14540d0b2a4005d2ea4",
+  "html_sha256": "bd1cb5af8ac5cd719290be970151a0e96d651c2edd9c3c4e21930673495fdcc5",
   "xlsx_sha256": "22822d98c782b9899d8d8bd7eb2cbe87059c01b12f4b6752a35cf72633a7d753",
   "missing": 23
  },
  "clra-karnataka-form-t-register-of-wages@loc-blr": {
-  "html_sha256": "698374cb720463905ef52f2b50b5120609a212676b89ba054c771351ced42e6f",
+  "html_sha256": "c0821c970c1a7d7f929c3f60443ac5707054445f8180354df2055ab4c57d70bc",
   "xlsx_sha256": "b36773e8d627fd4681e6f213328121a3c24efceb6c2fe12c12bb3692c9467834",
   "missing": 261
  },
  "clra-karnataka-form-t-register-of-wages@loc-mum": {
-  "html_sha256": "5c843273f7cc803d348fafa3c33292a1e889f69299ba0d779fbcb87bbcc06b7d",
+  "html_sha256": "8a3553d3d4dcb29c0b1899f156ea6b4328bb869ef9155e98e6418a9436da71d4",
   "xlsx_sha256": "461de8ce5d7c8a47b497a5ead8e18b5a090d7f16a927f40f856da9e63b66ed9b",
   "missing": 261
  },
@@ -1320,32 +1320,32 @@
   "missing": 14
  },
  "clra-karnataka-statement-of-statutory-deduction-and-remittances@loc-blr": {
-  "html_sha256": "f380d11b645723f344e676e0a1be7b7c660db48f87a8286361c366d3d0418c15",
+  "html_sha256": "336413ae52a92ae08e27273c7138a6895785686fe211e18993e35441ac455c9e",
   "xlsx_sha256": "75cfe42dd31ce3e78febc2dedfe976f18afc543034ed9c0eb43c761e75cfe691",
   "missing": 25
  },
  "clra-karnataka-statement-of-statutory-deduction-and-remittances@loc-mum": {
-  "html_sha256": "3c9136ca391f6314e791f829d423cfa0185e93f746ad216b5856946cf1a13691",
+  "html_sha256": "ef4ebb5aaaca14e2917d7488f6f1b4f9da02db189bbd98ba1395df8e9b2d2a48",
   "xlsx_sha256": "c26679f6e60c5f3524d59f88fa8d0bfd6171dc0983ae09c002b9100d13c88af8",
   "missing": 25
  },
  "clra-kerala-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-kerala-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-kerala-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-kerala-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1398,22 +1398,22 @@
   "missing": 48
  },
  "clra-kerala-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "802d6a202df930dfd997eae13eca6ace6b4c7201ef1757c9201a52b7d7758427",
+  "html_sha256": "94aa655ff37ba7e9a0a7abe05e580a50097c262ac4981d7f19321f1824d29530",
   "xlsx_sha256": "135618c781cfbda828dc8679add80e290a8a7c1bf06f0d3599bf65d7e1badaf7",
   "missing": 60
  },
  "clra-kerala-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "71cd5639a8bf601d01185725464360ad8bcade8242e6f9dc632625b3252c8d99",
+  "html_sha256": "09fec487b2d95214bcfa48fe9247e2539f343a1194b88b99d27b09885620d5d6",
   "xlsx_sha256": "1b4995fd905886befb8b6fc3a833077f8b3827f0658f016d83f152eb101aaf7b",
   "missing": 60
  },
  "clra-kerala-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "757da333c8c936dd46f8c9ff91f84b1eb64dbf41c439eb6f229de90eef4dee86",
+  "html_sha256": "589a21c6be6e8c0b836a28fd70ad55d89f87a1e7519240da47fd59a7fc7796b5",
   "xlsx_sha256": "a14c21b6dae17a0f88e1398c607ac72810bda575f8455a4f584edb3a21ce323a",
   "missing": 129
  },
  "clra-kerala-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "dca269527b7bc0f882171868e5eadb0a5ec5f569edf4a18f7dae55e57889a37b",
+  "html_sha256": "9890ce7f2ca368ec22f8f233c7fe5230d4bf56e164459676f5dc0991bdd53816",
   "xlsx_sha256": "ca078571840ad49fd7cfd79814cc4fa7f0ad7897f72741f917d85d2bf75b72b5",
   "missing": 129
  },
@@ -1458,22 +1458,22 @@
   "missing": 21
  },
  "clra-madhya-pradesh-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-madhya-pradesh-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-madhya-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-madhya-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1526,22 +1526,22 @@
   "missing": 48
  },
  "clra-madhya-pradesh-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "ef63c2c2010a332c6630264a233a219d7bc3f49d5d23eb0069d3c4c9f43fd537",
+  "html_sha256": "c9eb2f48b4c1642a71be636e65a4606986d18c75faa4b4f5c0993ae6629e5ad9",
   "xlsx_sha256": "6865be733d8230dd9fda296ca16237dbb0aaa6e66cc81e14995233b023185aee",
   "missing": 48
  },
  "clra-madhya-pradesh-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "27f1aa44e59ce1de4bd1884e9ce42e4ee97b40ac1121afcd8a1335580c0609e1",
+  "html_sha256": "fb55fa2431ed54775d714bf7b44769d8f4cf23fa5ea4cf29d04ac74e72afb050",
   "xlsx_sha256": "92444668c7968f9ae186a3a5a2808150093751ac583f2797f3eac63882c77efb",
   "missing": 48
  },
  "clra-madhya-pradesh-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "81da9b1934d239a0581c5d513be2fa5983fe989093f961b74076e4e9f8bf9731",
+  "html_sha256": "2a4db499dc2f6ce51db20e01a546911f05f8d51f36985e3474fada197ca94ffd",
   "xlsx_sha256": "730138979caf4183da6d04abfcb0b6f283c67fb976b1b78776124d246a510402",
   "missing": 129
  },
  "clra-madhya-pradesh-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "73c84edb2188e459cc9bf8220c2f86824c3e4589059f380a1e3d9332ab63cf63",
+  "html_sha256": "450f0eb265431bb41e82b07f07ae2dc84257d33fea09a3098a8fd2adb6ce13ae",
   "xlsx_sha256": "56753ead202d97a286d37a115eb21307e5194d6c372537e60e051563a220a5e9",
   "missing": 129
  },
@@ -1586,22 +1586,22 @@
   "missing": 21
  },
  "clra-maharashtra-form-10-maternity-benefit-register@loc-blr": {
-  "html_sha256": "a8103e2823a8ec6e0272b14368a6485a559e037f0c63ae917afceb614d70984e",
+  "html_sha256": "c18409df08591c6ea0b2b6382f3f135efdebeb4b73dd9008dabd2a321a6be805",
   "xlsx_sha256": "b482b819c0e16f62ce0d97801803fca306e559b8b1a6a05a399644cf89845a76",
   "missing": 1
  },
  "clra-maharashtra-form-10-maternity-benefit-register@loc-mum": {
-  "html_sha256": "56704700e957e043447621912c0c8a1d2f564a42232ed75f4b2edc8cd7366972",
+  "html_sha256": "6695202a50d03514f70f5ad29f6b0a5a157f2cc0bbb7c579dc6549a45631751c",
   "xlsx_sha256": "4601043b990e85e80e6249ce7af1da256b7401ad5605bf9ee928057d4d73d11c",
   "missing": 1
  },
  "clra-maharashtra-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-maharashtra-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
@@ -1694,42 +1694,42 @@
   "missing": 21
  },
  "clra-maharashtra-part-i-muster-roll-cum-register-of-wages@loc-blr": {
-  "html_sha256": "497daf1bbacdb87d7028aae07b5f4df21b8504418a095d40d5fe610fcad58f6e",
+  "html_sha256": "3bf34040520176ac35b05a9fb20fa7b227d6d01a245ca2c5c58b77b3f89bb25f",
   "xlsx_sha256": "f356ed37063495bd0cb00db06ba920eb04b663bc5af8e6d8c5c636d0cf70dbdf",
   "missing": 48
  },
  "clra-maharashtra-part-i-muster-roll-cum-register-of-wages@loc-mum": {
-  "html_sha256": "e5c7fb9fe3dc1601aa86306185de9f09b6573619dc9b822bebe35defb9840087",
+  "html_sha256": "798237fb718e2edc93d22c30774517417e9e6a4624adce18460ae04d42900989",
   "xlsx_sha256": "6d6899ce369a86af9d22ac9e1584a24c227e2cf5cfaa359217798baa72f188b1",
   "missing": 48
  },
  "clra-maharashtra-part-ii-muster-roll-cum-register-of-wages@loc-blr": {
-  "html_sha256": "439f1b9d03f5b1084ca341e0463ec64a13f8260d531231697d4ef80d18f71149",
+  "html_sha256": "e569440dc2fc4d6d91dafacded61945f26c2e7f9d593d7055af9a840223febba",
   "xlsx_sha256": "14e8404625289c4719c940fc8ac204f3dc7515dcc6b7d244124bdf41a74ecc19",
   "missing": 213
  },
  "clra-maharashtra-part-ii-muster-roll-cum-register-of-wages@loc-mum": {
-  "html_sha256": "f2c916329e2c48d95c2bb0491a96c1d91c9c042fa94481cdf2afe6b88b33947f",
+  "html_sha256": "25fca1f9d4b3b721bdd292a9a3ecd7e268f8d5c08874592e9dd9057f06c51a32",
   "xlsx_sha256": "210afba66f76f4e0e6aa56861b0b80342c62f6b5c174bfa8722ba3a4e4d77dcd",
   "missing": 213
  },
  "clra-new-delhi-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-new-delhi-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-new-delhi-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-new-delhi-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1782,22 +1782,22 @@
   "missing": 48
  },
  "clra-new-delhi-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "55cdaf1b03cd3a5fad7d44735aca440ceadfabfab9fb1e9a7b935d2f44b5c04e",
+  "html_sha256": "371a6213aa20ad781aaa205c82dba05c800abc1a5f397dc1723098fae254e918",
   "xlsx_sha256": "e95a14f9a17f60fffd07914e7faa1e6b2884d81f9facd759990395db296feac0",
   "missing": 48
  },
  "clra-new-delhi-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "5f4b31393fdd6707adfe3cddecfe916ca9e25a33fd5e972b9ace6b01ff495117",
+  "html_sha256": "749d4fd522fc8059098b24d96724428c974909fa5f12c7b62b26b2bef2fca082",
   "xlsx_sha256": "b0aafb9bbfc3c7dfe0d38a698a73e3593159bd0b554b87379259d2aad94a1588",
   "missing": 48
  },
  "clra-new-delhi-form-xvii-register-of-wages@loc-blr": {
-  "html_sha256": "0aca38c0826c65d2caa746b6fef32c64f6d937871be8b45afcc10acad8d0f417",
+  "html_sha256": "7d33d3b7611e67616de91ee6de36f6dc7b27bafb89d17e109841f4be025b8cde",
   "xlsx_sha256": "15cfa2ada69968aa6a2432ab17f785bde3d391943e0c40338c4093828f1261bb",
   "missing": 129
  },
  "clra-new-delhi-form-xvii-register-of-wages@loc-mum": {
-  "html_sha256": "ead9bfae8811a57139ba7829d4e051b8d97b6c751664468b8445cec697a9cc3b",
+  "html_sha256": "d1a36dfd764f526aa368f8dda4edf88c271a77082de57eaae001fc9b0b93246b",
   "xlsx_sha256": "0146236f517b36ff0359ad1ffa6b21f4bda68ac40f2c6245c0a6ea78d697e7c6",
   "missing": 129
  },
@@ -1842,22 +1842,22 @@
   "missing": 21
  },
  "clra-odisha-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-odisha-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-odisha-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-odisha-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -1900,32 +1900,32 @@
   "missing": 48
  },
  "clra-odisha-form-xii-muster-roll@loc-blr": {
-  "html_sha256": "641f8823eecf6ac10290d327c3dd44eec86df20c8745a1a6833a9c1ec08f251f",
+  "html_sha256": "09ce79a9482107aa2e27053a2a7012366ccf0927995b9306cd8c74b6c456e07f",
   "xlsx_sha256": "a1a442bd9e1f799caae0afd514de4c8b97124e5b657db903eb699595abf383ae",
   "missing": 48
  },
  "clra-odisha-form-xii-muster-roll@loc-mum": {
-  "html_sha256": "661501fecfba0e4c0a8102d18c83048fad2958db204b43bb7ff9b1e95c5c8877",
+  "html_sha256": "5e20a6d1fa6214bce1a6774615dcaa4de9d495b976d54b76b0127311a1ae49cc",
   "xlsx_sha256": "5672642b33b98bd73f3eefab6fd9b1a6a2785965ba529f7d7dbb1f38843a39ab",
   "missing": 48
  },
  "clra-odisha-form-xii-wage-register@loc-blr": {
-  "html_sha256": "edb966455b089246c3ec72daf983a7773c689dc46df7e8d8e0d78bee9cc9c328",
+  "html_sha256": "2efd26fa37bc1f77bed956917771833b8e9bde76f53d6856fdbf749872f4b8ea",
   "xlsx_sha256": "bfd23c5231dfff65ba8e922df012c1cf0e525351fbb19c58ab06c33d6da8f756",
   "missing": 129
  },
  "clra-odisha-form-xii-wage-register@loc-mum": {
-  "html_sha256": "e1ab0a637d5728a7a372a7138c01a5b78b32ea81a4e21ba1da48ac51fda7d05c",
+  "html_sha256": "cb739b7812ab34c120e8f62d4ff0f77a84b5c1eb51c8fbd8c89a2d2aec0ec186",
   "xlsx_sha256": "f86cc1e9eab4392bdeee08194b9dfae7f824474002d9bf89a78e6cd818ccf0e8",
   "missing": 129
  },
  "clra-odisha-form-xix-overtime-register@loc-blr": {
-  "html_sha256": "c58d4538b84ac8f5dd463c7dc69acb71cb78fbe5cebddf358a150a01410ae2c9",
+  "html_sha256": "14fe143c4b1f40fc868e5f2efdbba3b099edec3c310ccfe3f2c63d7b52603563",
   "xlsx_sha256": "9c92b8624abee68cbeab45b67121f608f36137ebcfd8327d8f70df498266ecff",
   "missing": 21
  },
  "clra-odisha-form-xix-overtime-register@loc-mum": {
-  "html_sha256": "587c7f3c992c454b226104ebc5e510648645a91e71796cf3bef964fc89cd08e3",
+  "html_sha256": "72853119e354bd93009f7d6f3ea2c4f418240dd5895722558926b25370909880",
   "xlsx_sha256": "2e888c2b3628eda4e20d0e2d6bc9656062400b04d9f2faa8c9cfa4fd641179b9",
   "missing": 21
  },
@@ -1970,22 +1970,22 @@
   "missing": 1
  },
  "clra-punjab-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-punjab-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-punjab-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-punjab-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -2038,22 +2038,22 @@
   "missing": 48
  },
  "clra-punjab-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "d4a72eed55885453598a18333e3b61bb8f4e9c1cfb6c4296ddb9fa629c6cb1d2",
+  "html_sha256": "b381d1c6505aacf5cdc9e548da723bc008a36d88a23572feba0631af7fdf4597",
   "xlsx_sha256": "2f92ec6e4f2ced6dc3f41e7fb531ab05e4a4517a0a88218f997d37ee5e02df88",
   "missing": 48
  },
  "clra-punjab-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "bcb7c3e4157880ad9834c674940a75e27819f9c717c394edb9685eae530d4409",
+  "html_sha256": "5a1c8b7275547edc9a6eb7ce3c3d12c5087d6e346be1b2d135a7f39baeee5b06",
   "xlsx_sha256": "dc84a2f0f3423f297f28f01c9dd7b1ce4e79c22c4214876e7cefcf09eae26097",
   "missing": 48
  },
  "clra-punjab-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "6845485c4bdbfe4095db8eafbfbe2296291f9498de6c5f0807a8dfd27738411a",
+  "html_sha256": "57e77dc4074417575995aa253f419623de0b6e0a9067af90112133ed110c2895",
   "xlsx_sha256": "39f97829ef607ada8502d98fa0f45587717741f5024fbc16c9010b516ee8da27",
   "missing": 129
  },
  "clra-punjab-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "15a15f4e8d5786cb0d6c42f4e45ecbd7c5a4a0fdfb2c993f5f4e1bfd7b4ff16e",
+  "html_sha256": "281df988bd16d71a3e143b919e01ca2a3c5e08cc8d2708c263541e417d288805",
   "xlsx_sha256": "cc9671c53a4baa78fd3c54b095ba6f3f6c15c60ce32bbf949aa3abd348882ed7",
   "missing": 129
  },
@@ -2098,22 +2098,22 @@
   "missing": 21
  },
  "clra-rajasthan-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-rajasthan-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-rajasthan-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-rajasthan-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -2156,32 +2156,32 @@
   "missing": 48
  },
  "clra-rajasthan-form-xii-muster-roll@loc-blr": {
-  "html_sha256": "efaa14385624355701fa8e3adc4f07b5e58c02d65795131da04fedcda3e0b652",
+  "html_sha256": "38497fb605cb21fe2f7dfd85e10287fab5b3626472932fd05f0baf27c26cc705",
   "xlsx_sha256": "4717e6227c00beed1747d6557fa44dc05d0a75790268904e627d639b6ba3532a",
   "missing": 48
  },
  "clra-rajasthan-form-xii-muster-roll@loc-mum": {
-  "html_sha256": "787a5ce8d52f09c0abfc3fc0c14f9880639df79b0d6e6c1adff9a296d3108bfe",
+  "html_sha256": "178f7454542f74a8561fd365c80e07b7231ed71a9020cd0b1ba5429b52c4ed30",
   "xlsx_sha256": "a86c5144a3e4fd085da5e36fd7b786b513ea214b9606d3a28454da0f01e9e7b0",
   "missing": 48
  },
  "clra-rajasthan-form-xii-wage-register@loc-blr": {
-  "html_sha256": "4bb8d95e9fee4ae37dbc0a8eb9eae14ec82ea8c1692fa30afd380c356195c9ed",
+  "html_sha256": "f99aeb7ab7aeed88eb10510c816b667bf4afbb5f735031a753843e9b251e317f",
   "xlsx_sha256": "a6e6e8ee46848bca3774e409a4fc7eb69794bc82d1e7bd79f90d4d87b0cf35f2",
   "missing": 129
  },
  "clra-rajasthan-form-xii-wage-register@loc-mum": {
-  "html_sha256": "9a262c67245f80365a82c03cb5589fec6d1ebb43ed2bdd7a7d48c576b6c0f32d",
+  "html_sha256": "564d7fb48a7e9fdd959835032e6d86c077783965543f22ff5946578288d0dc88",
   "xlsx_sha256": "55911d8616a9775680ed52e889f2ffa7b9cb0edc273ea268f182bdc06e10117d",
   "missing": 129
  },
  "clra-rajasthan-form-xix-overtime-register@loc-blr": {
-  "html_sha256": "b333c67bed82eb5b49f2351a4bbc75c6fed4b3bc10e5e8af637f3fa816601793",
+  "html_sha256": "431cb31e9870d57993b9b78b8d29333d4d7074345d0500d40f9ad6b691c889a9",
   "xlsx_sha256": "6583d7425d4955c6f63e62f2e127e528d7586af9ef861cb3926830d5d4bb0e9e",
   "missing": 21
  },
  "clra-rajasthan-form-xix-overtime-register@loc-mum": {
-  "html_sha256": "c5022cd96c50278c53d88a3989b2fb3bb5141b2f2846b1961cb7029a307e0146",
+  "html_sha256": "1045bc3abf5395a7c5393be1ded5d579c98a89e7b91ff6727662d605f623c970",
   "xlsx_sha256": "bdaa40348a4cced75f900425bc40d9016c1a1258b0501645d8e3835b3ceedbf5",
   "missing": 21
  },
@@ -2226,12 +2226,12 @@
   "missing": 1
  },
  "clra-tamil-nadu-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-tamil-nadu-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
@@ -2244,12 +2244,12 @@
   "xlsx_sha256": "7c4a48e7fb61d21a1b1f392baa6359e0effad1a8821c1e39b185ebc8fe49ee7b"
  },
  "clra-tamil-nadu-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "bedc5588471d6f820a5ef71b276ad5898a62dce079d0c9c690e325135b901fd1",
   "missing": 1
  },
  "clra-tamil-nadu-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "eaa38fc5b314dab5b6ca7672366a8bad56d04d733e48d4a33b14257ef87877ee",
   "missing": 1
  },
@@ -2264,12 +2264,12 @@
   "missing": 6
  },
  "clra-tamil-nadu-form-no-xxvi-register-of-employment-of-contract-labour@loc-blr": {
-  "html_sha256": "a4ea555f1bd39324d746862f87453b86a958075e9774e88fc77dd38dde8da9c1",
+  "html_sha256": "5178046f2035e32a840c926dfcfbfa11b0ff13fda8115cb09222a84911b56c53",
   "xlsx_sha256": "2cf8270ca339e926f72462006801957eb3040073ff38896948801ada584199ab",
   "missing": 36
  },
  "clra-tamil-nadu-form-no-xxvi-register-of-employment-of-contract-labour@loc-mum": {
-  "html_sha256": "02859f63a6b9e871aa25eca9b1b04fc336ee54fda4ce15d34c0709821b11b8f9",
+  "html_sha256": "e3751a157185c302a6cdc4a85a645aacef71596205f0a874a72065d71c19dab8",
   "xlsx_sha256": "f07aeac9b6e37a5c5f3324876b2700f7b5297cf331e981f830e292df2e1858f0",
   "missing": 36
  },
@@ -2310,12 +2310,12 @@
   "missing": 48
  },
  "clra-tamil-nadu-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "01bad91ba1ae9beb793179d010208afac52542603974530a735d81981d6a3580",
+  "html_sha256": "4f28f37f55dfb90fced123ce396250004b55c6ccc504cd552eb944953cafda5e",
   "xlsx_sha256": "f1594e1916e87144d796ed233875cb387f02612bd889a12eb678764a4459c9c5",
   "missing": 48
  },
  "clra-tamil-nadu-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "8973b10c5d4d9452efd09973e7204c23831948161fd979e0645c89ac8c5a0d64",
+  "html_sha256": "d6349a8aa8231443ccba9e94839b0c9b9c23f6f1ed72a8956883750669781043",
   "xlsx_sha256": "02ee24105b753ba7bbc287cafb64e6bd40a079cd4c582c94b71ddde85f3b6431",
   "missing": 48
  },
@@ -2340,42 +2340,42 @@
   "missing": 21
  },
  "clra-tamil-nadu-form-xxvii-register-of-wages@loc-blr": {
-  "html_sha256": "91180648fe1328d4d95957471949b4107e01e59b3201479023d2025a809fe062",
+  "html_sha256": "a2cf1da8bb7bb3847227ba9ff4bcc6bb36df017243a42e068fafac506502a497",
   "xlsx_sha256": "9b0eb5332798472fbccc139b2fc3a3451eaaa90747bb3775bf2e079e0897472a",
   "missing": 105
  },
  "clra-tamil-nadu-form-xxvii-register-of-wages@loc-mum": {
-  "html_sha256": "3c59d2baa1d214255e1426ddc35b94bff021ab2d0f954ae343eae77eabae0e74",
+  "html_sha256": "b4bd10da91853954c425f27a05cdc5a938fad1f2bd4f71c570a7cbfa115dfc05",
   "xlsx_sha256": "89a719db8dcc32820e313a259e60c8ddd813833425d0b596e1ec5adc08a6b6f0",
   "missing": 105
  },
  "clra-tamil-nadu-register-of-advances-deductions-for-damage-or-loss-and-fines-channai-format@loc-blr": {
-  "html_sha256": "19f72265f651bccd301ecb3286fe9beb77a6965f67c6dbfdbf161f0a94e0159e",
+  "html_sha256": "af390b25aac188573707fcf1a1a9fb31d3e54d5d2284a42b392d90f23fb5e6ed",
   "xlsx_sha256": "c1c1adf818a8a10200a0002389d3ad4922daa3dd20af902c88ba2d657ea4b040",
   "missing": 1
  },
  "clra-tamil-nadu-register-of-advances-deductions-for-damage-or-loss-and-fines-channai-format@loc-mum": {
-  "html_sha256": "7609a1135df25107616895c586fa276f598279a8dad368445d51ff5cd49f96ad",
+  "html_sha256": "94e011773c89a42319878b784695b9c014ab7185b5b55b4676a01eda02827ac4",
   "xlsx_sha256": "a150d38f0d7b4f26f6f77fbe338cce3fd1b15901133634c743cf864b1480f65e",
   "missing": 1
  },
  "clra-telangana-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-telangana-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-telangana-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-telangana-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -2428,22 +2428,22 @@
   "missing": 48
  },
  "clra-telangana-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "f825b9cb80e849d89db9ffc01efd98033203cf72da54abb9f7e533103d1ec76b",
+  "html_sha256": "9008d46a5f81338d81d21eb74ae6984b9edffdd847d6ed5f89b595d799a68476",
   "xlsx_sha256": "2d7f5abb33dc17d0d84ed4fb3ca7c1cc1a118f05c290eff1162e6ec63f66afa6",
   "missing": 48
  },
  "clra-telangana-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "634c2360cabd3e870894ecb6146b9e152990a9c1499e85c8576e6cf4fad0f01e",
+  "html_sha256": "5ff7b5b3b56b9f9f5edee8569b5fd8f765c7acf97348e9ae375f33b16de71a62",
   "xlsx_sha256": "262ba7fb8ef1ed109e5c1537f08c689383e2984caff34ab7d42f1272d3d00de2",
   "missing": 48
  },
  "clra-telangana-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "6e6e12a1f851de600d3a0ae0d6b073aaf96f3c284e5337a286f06d2dccc2a3dd",
+  "html_sha256": "0cb2379f53884218a7175189f393f77f1936c4021bb64510fa973b00e28481fd",
   "xlsx_sha256": "5a93286a6ae593e4b917ab4c9f62d83264a80a643721b70d944f57892b3e716e",
   "missing": 129
  },
  "clra-telangana-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "661c19a8c65552780fe950560a2911a0901becba5c14d98fb7020bbe250fdbbf",
+  "html_sha256": "0b725b3479e6f1fa2a0842013bdbb8f3fd885ac167489e0b4f1061dc28402860",
   "xlsx_sha256": "dd902b8b66811e74b4dcf2732cab8f6035a668ccc44018b95d47d9aa70870083",
   "missing": 129
  },
@@ -2488,22 +2488,22 @@
   "missing": 21
  },
  "clra-uttar-pradesh-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-uttar-pradesh-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-uttar-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "f39f47bf4a7ebcd7c81a81d32d457f16b0b33b620cf0d84071de4b7cfd14329f",
   "missing": 1
  },
  "clra-uttar-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "2e40d1784c282766e9e723da5e09fc629ee37400513a87040632004bd93deacd",
   "missing": 1
  },
@@ -2556,22 +2556,22 @@
   "missing": 48
  },
  "clra-uttar-pradesh-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "b6bbf039b3d976c0b00e2278fd30c76b900ad76172b860b46e4c94dd4dc2470c",
+  "html_sha256": "bf0735f576d80839c15a59cdffe8304d347e929a9ce02dc2be31c86ada6ae00c",
   "xlsx_sha256": "2f9490e6e0ebc93879b2d57f628d9855000ab5c2b75cd2df4deae27afbb08658",
   "missing": 60
  },
  "clra-uttar-pradesh-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "3a29f746f3f8dcdd640fc61f2f4e6200d66bc705d4c23440e9897d698594de01",
+  "html_sha256": "8fd6d01dd1af5ee85a38c41754d8ba6a569bee5d28772cf9187bfa96eb422aa0",
   "xlsx_sha256": "e34c5b601ee374bb7054973ef16d2bc50a15ac6547e0436a3c8b2f2978c95c5a",
   "missing": 60
  },
  "clra-uttar-pradesh-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "ac228b870bd659189eafdc6e2dccd770366b32dcc1c37f6086e539ebdc4eb695",
+  "html_sha256": "9e42ad85c04aec255170743de8a0b1dedbb13e1635f8dc2a69840ea304dbe8e6",
   "xlsx_sha256": "398cc9e68c20da2d586d2d11498071253f9037dd533b83b5452de62af8a2d802",
   "missing": 117
  },
  "clra-uttar-pradesh-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "f4cefd15ec86ee9cd8cd847867951f8e560ebcd3321017a404027e51c48f6244",
+  "html_sha256": "5c9977114ad8304c678af1ab9c286e727ac42ba79144aae56a5fbb00a9dcf501",
   "xlsx_sha256": "d6b05fda93a00c0a950905310748f6c7deb043a517f3b996ee759e34b04eb503",
   "missing": 117
  },
@@ -2616,22 +2616,22 @@
   "missing": 21
  },
  "clra-west-bengal-form-11-accident-book@loc-blr": {
-  "html_sha256": "d94f68a710814ceaf7de29335f2f64cb1bb6b03d763f8ab4bc479e8891174aae",
+  "html_sha256": "e8b8f2a7324f981cd6f5aee6c772e1753de23914d87004a3191a272fd59aa0f0",
   "xlsx_sha256": "60556f1e6281397765f5ba3f25348876d92c981df66f8ad548ac0b15c3939321",
   "missing": 1
  },
  "clra-west-bengal-form-11-accident-book@loc-mum": {
-  "html_sha256": "801607536ae9bccdbae38652b2265a04b697987f30e9618914c8bc09ab0d49dd",
+  "html_sha256": "864362ffaf3ce3e648fb4ef8f052c31185684939d5b04d01cbc4155fceb3c027",
   "xlsx_sha256": "86bbf96deebdae79d3bfcc6e0a1543009a27d860adea18f45b92962d8907eb92",
   "missing": 1
  },
  "clra-west-bengal-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "309a0e266693974aaa509365e11ecc391c55d2a308c9cc8c9485a94f6fad4108",
+  "html_sha256": "c68a9fcf8e7b7dcd3088546eb26f5f355bc51efea70d95e666cbdfdbc7cd36b4",
   "xlsx_sha256": "844293fdbfd55bc616745ad8dfef8e81960227dbf3e31aaefa9a4d988a9bfbb0",
   "missing": 1
  },
  "clra-west-bengal-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "37eda0e0292d531c0af4db043ce8eec871b731eed3a464251c764610971610a0",
+  "html_sha256": "86c8481f333df6106e5e0588f258a56677c0a2b8bc2eb008d795cb03bde3346b",
   "xlsx_sha256": "0f813eddddbbcd846fc4bb1094501635a8a203a8a92b124aff171d5c825d8a1c",
   "missing": 1
  },
@@ -2684,22 +2684,22 @@
   "missing": 48
  },
  "clra-west-bengal-form-xvi-muster-roll@loc-blr": {
-  "html_sha256": "bcd69afbac63d9dcfe4b5f3214ea00da3fdcc496bdb9ddc52a0767243bbdb4a4",
+  "html_sha256": "8e8c3e544c81c90d74d27975efe586f650c735986fb378f9be7295cff2be06fd",
   "xlsx_sha256": "d34051ce45a14846ee4ec707eefffdd0c8d5ab94805e2cccb623f750954dedb2",
   "missing": 48
  },
  "clra-west-bengal-form-xvi-muster-roll@loc-mum": {
-  "html_sha256": "3f24d40ce2078439d8a5eb19fd4f8cebb0d22a9b1c9c9a2445c3d05bc275e57e",
+  "html_sha256": "166af86a7677ee8ab36923ef8c9e4ac39cbf9935631c94fd99fc10931759dde4",
   "xlsx_sha256": "7ebc2ebf203dd6c2c84cf427b1d5337524ccbb6d4d7fa76809f7ded210be2a46",
   "missing": 48
  },
  "clra-west-bengal-form-xvii-wage-register@loc-blr": {
-  "html_sha256": "1d7661c6323298eeb2a70cc932e8ce1db3e3e8fa66663777e144137abb1f8a0d",
+  "html_sha256": "cf41c8430c4b03a1437517287f1dae0a8cedae2d99e883286876301a8b2e1b37",
   "xlsx_sha256": "1d9944979d92c15ba4d71ff907b34711780f6dc1aca9e77188fdff512b9c0f02",
   "missing": 117
  },
  "clra-west-bengal-form-xvii-wage-register@loc-mum": {
-  "html_sha256": "13c64da7fe4bc060d4b00077a9a70f33f4be7160c865d320dc0bc1be6dd89fa2",
+  "html_sha256": "58b79f7cddeeb0a810d60b692157782250c1e07668c9257b06a714b2d348c7bc",
   "xlsx_sha256": "8a825bad2ea7ad10d22fabc183201ddd78837ca441459b2658aa4f3fc65fdb73",
   "missing": 117
  },
@@ -2744,21 +2744,21 @@
   "missing": 21
  },
  "factories-maharashtra-form-20-register-of-leave-may-2025@loc-blr": {
-  "html_sha256": "01afbb916303a1b49c33ceb5f6f625cbc474ee20cd1e26ad62a4ce3293023c78",
-  "xlsx_sha256": "91219663ae7af81c141499abad6001378a1abc8c8657f4badc3b904162963e84",
+  "html_sha256": "8e726f44e440610915a24de3504dadfe762268c56a9737c31e3924e31d0cc0cb",
+  "xlsx_sha256": "1f49123340f6ed85f53d441b125d0824708e120bd0cb75669ae77c5756e0d081",
   "missing": 108
  },
  "factories-maharashtra-form-20-register-of-leave-may-2025@loc-mum": {
-  "html_sha256": "2766483453f4429a865c2a3a9cf8b3e4e9ee6082c0ad46306c50f01ed4d27d73",
-  "xlsx_sha256": "15b9c1f673a0fc60d661d04fb9c909952cda04c29840e32f4077e65853ca3442",
+  "html_sha256": "c5ca71f9665a2131713e792931fc78dfbf4d3d071a583dc673b4f4069e7e9bab",
+  "xlsx_sha256": "d0128c943b338473c75a0dc2e9eff9a6605219d8e81c584a45151deb702d7f08",
   "missing": 108
  },
  "factories-maharashtra-form-29-muster-roll@loc-blr": {
-  "html_sha256": "67d0ce3251e3d70c7bb0718e508065bebc33893c70e5abb309516356e3c042c7",
+  "html_sha256": "726b724face0eff302ac3511a7c5deb0971243336f07ae12d9ec5429b9ad3877",
   "xlsx_sha256": "64e54502218907246c8134879963cf65338eb91b89ad7c8e516c915288981fae"
  },
  "factories-maharashtra-form-29-muster-roll@loc-mum": {
-  "html_sha256": "8acb73df284b57cff88a4355a3bf011f4e361c3992d4afd1997b9d71a11c52db",
+  "html_sha256": "46581684fdb10dab63cf29ff2192b2c68a14e9ccbdff37e842d5a9c24793372a",
   "xlsx_sha256": "9aeb471334704e008ea71bfc850cc136952df2f8d294e653c8af6dbffc0223bf"
  },
  "factories-maharashtra-form-d-registers-under-equal-remuneration@loc-blr": {
@@ -2772,12 +2772,12 @@
   "missing": 6
  },
  "factories-maharashtra-form-ii-wage-register@loc-blr": {
-  "html_sha256": "32a55c059fe36b637f680384abe5ffd2145854f49109071312dac8c90a72764d",
+  "html_sha256": "f0b2c4b81d38bb6c6434ef71d739dbb1dee98a33d7a7008ea0d68f4b4a155370",
   "xlsx_sha256": "53c39a766b18802162280ce0ab476aec5059226f669649fa99a3df3bea6c1f25",
   "missing": 174
  },
  "factories-maharashtra-form-ii-wage-register@loc-mum": {
-  "html_sha256": "688e15ef336d8364b20e962b087119c4073c9c837e69aa2b34ec5ccce2ffaa1d",
+  "html_sha256": "e87c7b42aad5fb06e6d7f1817262f8293e2f92e5b3945698b05ef94c98561712",
   "xlsx_sha256": "6cade0d8a10240ce32955743304592d8804c9f29a1df30bb66bcbf61cb56dc78",
   "missing": 174
  },
@@ -2800,22 +2800,22 @@
   "xlsx_sha256": "eefa7aa25ec408d7d4bdc32e165121dfc719f13ef64b9a828d99498ebc7e55b4"
  },
  "factories-maharashtra-part-ii-muster-roll@loc-blr": {
-  "html_sha256": "daa2fdb0466734711a7877215f4525652a2416b488733c2e74dab00127194a81",
+  "html_sha256": "2a67b449786b6c3b80282081ac45e69fddf5b8c03ae7e90493949251bcbc5d7d",
   "xlsx_sha256": "e17ce254ecc9d1736dc093b8fd4adb8efe998db4286b02e4bb2e17a1980ff569",
   "missing": 12
  },
  "factories-maharashtra-part-ii-muster-roll@loc-mum": {
-  "html_sha256": "05ff05118de1f5c1306e552529aab6d0d8f21ef7cc0cd923a2c1ff707182c715",
+  "html_sha256": "6bedb9620f603027804aec06acc1af07e399867be01b37e299e8a8dcb153a739",
   "xlsx_sha256": "ebe6132d535cff65f110cbe3c3330fb1b7bcd30ba0d29fb34640dd20b370aade",
   "missing": 12
  },
  "factories-maharashtra-pune-form-10-maternity@loc-blr": {
-  "html_sha256": "898320e51b298096cbec0caab5174fb0b9aba221e26b7d3f0880e09e8c83d39f",
+  "html_sha256": "f6ddbfb2a0b911a0a65caea27c5c899b4801aba911dcda163982562f825cacde",
   "xlsx_sha256": "fe935a9b4e2ba5b5785414e203970575b842d88118f3477d6f133c797b5ed9fe",
   "missing": 1
  },
  "factories-maharashtra-pune-form-10-maternity@loc-mum": {
-  "html_sha256": "09ea12b5a86d12f4a2f492c0c07ae4f719d79cfee3022eaa34db5372b32b6613",
+  "html_sha256": "35e648bdf46a7a537138edd9bf24b65dd8dc4d151b230f7aca9b033d86126809",
   "xlsx_sha256": "9fcc7fc55e1730640565c9b1142ceb240095712c0c628a9d14af86cdd5a70a96",
   "missing": 1
  },
@@ -2864,12 +2864,12 @@
   "missing": 34
  },
  "karma-lc-andaman-and-nicobar-islands-code-ss-xxxiv-register-of-women-employees@loc-blr": {
-  "html_sha256": "707b7dd3912910c02d33fadbf913e5a4290916f5c0a34c78330b9d7382bfc0c8",
+  "html_sha256": "76a2ffd129d9d1583cb757d50d4f8e76380dd1190d8b385eb5062651645eeed1",
   "xlsx_sha256": "205124fc8e50c5768c8564ec7ff9f2cf2754615e9a4b25ffecb9db3e8d549023",
   "missing": 2
  },
  "karma-lc-andaman-and-nicobar-islands-code-ss-xxxiv-register-of-women-employees@loc-mum": {
-  "html_sha256": "0efe16295fecd57ce4a77ee9f8c36daeb6370c48b89ca5d46dd614f7490084c1",
+  "html_sha256": "27bbad3acfdc9312b41e32087357d8df3d31ed379f3f81817ebb6b56ac0ae16e",
   "xlsx_sha256": "67e964e7c8caf18b44ee36c1f190cc1ddc661c87f3f103e099a4f867f5373adc",
   "missing": 2
  },
@@ -2932,22 +2932,22 @@
   "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-andhra-pradesh-code-ss-xx-register-of-women-employees@loc-blr": {
-  "html_sha256": "beb63dcd75972b903a998e673423cfcfeea8d818a3d3ad2f07db681f3f0753be",
+  "html_sha256": "c65088742ab285ec25e20a733bfa183b7e41e1505bc6ae42a8dd23130a0cc670",
   "xlsx_sha256": "85c9c2fa27e24f0ab23d28dedc5a1915a3d05b01e9cb68dc596570014751731b",
   "missing": 2
  },
  "karma-lc-andhra-pradesh-code-ss-xx-register-of-women-employees@loc-mum": {
-  "html_sha256": "b7d497417f87595e89010530ccbecb00fd3899a2d60f2323df548608297181ec",
+  "html_sha256": "3db5e65a9b437f3e8a4f7ef3c3def65682b9dcd7334388ece9aa522f0cd4ddda",
   "xlsx_sha256": "dc1c8445a0cbc99af21201aa6a87e44bd6fe25bf01b36c3e9fbcfafdc7b85906",
   "missing": 2
  },
  "karma-lc-andhra-pradesh-code-wages-i-employee-register@loc-blr": {
-  "html_sha256": "65d8e412a99569b9f4323521893d3a85ed311b6a8ced851b7d2ee74a537b03a2",
+  "html_sha256": "9863d41eb8fa2f29cbb8ec6bffee0658e45bca241616d6e795f58b6f0aae7aad",
   "xlsx_sha256": "00393de401d7106f8f3daa2242db6d8f591ed40169bef981f407add0d7bfcf6f",
   "missing": 315
  },
  "karma-lc-andhra-pradesh-code-wages-i-employee-register@loc-mum": {
-  "html_sha256": "c673e7a6b611c5bbfe475cfceb4e47dddadd907cb850bb735e7c3381d3ecd29e",
+  "html_sha256": "ab6d5891bad2c71ffbb59f01bb9f8cfcb3566b308a73617e635bf9414ef74ac8",
   "xlsx_sha256": "06b7a400a1a789394a310e48320585163cff07c3eefdb469d7fb9a356cc88fc8",
   "missing": 315
  },
@@ -2978,23 +2978,23 @@
   "missing": 2
  },
  "karma-lc-arunachal-pradesh-code-oshwc-xi-register-of-leaves-with-wages@loc-blr": {
-  "html_sha256": "db2db4fcd0d65b7f34a3465d90601661665be63375863f26c93398fe8dbe12a2",
-  "xlsx_sha256": "c5ddccdf4ee0f62f432f13d63375595b583dfaeba6f1811211a1296d9cedef52",
+  "html_sha256": "987ea72aacb18f1a46ffaa3734dbce7f3e5d0643b060366a0b7bf337c7806155",
+  "xlsx_sha256": "b1aa6ada99241f9883fd1724a9638385f61da4d21b99c42905afa960e992aa16",
   "missing": 81
  },
  "karma-lc-arunachal-pradesh-code-oshwc-xi-register-of-leaves-with-wages@loc-mum": {
-  "html_sha256": "4441328f388436bc75648ea4615b0fc4c36f5b3e13d94cfc8e6e3886d1353077",
-  "xlsx_sha256": "43fb8a5d93d172cede6863181b3a18cdd008c59c61f9c1be4f457b7d40dbcf2b",
+  "html_sha256": "2cf6477aa6def775be28cef27d3108af7344b226e04ebff51da14efc58bfab11",
+  "xlsx_sha256": "52ec14cf43efdabfd81a866c3c5380a6d28a3d29a64eb5e3a8973f20003f1ab6",
   "missing": 81
  },
  "karma-lc-arunachal-pradesh-code-ss-xxxiii-register-of-women-employees@loc-blr": {
-  "html_sha256": "64a519ac5b0a1ac5e205878c21ee66c703bb1da51388a034334b4cc5e65661e1",
-  "xlsx_sha256": "2bcd6a9e6dfdbf3d4743a3bbd7c56d08af09da6c825f66e543beae8e9d976859",
+  "html_sha256": "234b65260cdd256d0657401d3e2f4711d3450fbe12c15f817de3045d7f57fa33",
+  "xlsx_sha256": "0212ab8df117f9b9760c018164098ad1517dc380a84008821d773964e689bcd8",
   "missing": 3
  },
  "karma-lc-arunachal-pradesh-code-ss-xxxiii-register-of-women-employees@loc-mum": {
-  "html_sha256": "79e69773ed471e00378b3f1c88b498ee02fd2303e789defa6a9cd167982d3996",
-  "xlsx_sha256": "3adfb74a94efad64df059310bdea46faef49a3fd7fad38b34b207be58e6b7823",
+  "html_sha256": "6b5c9338b99afbb2c55339bce5e9ea2e077510d37a70fde01bb4d2eaeacebd0f",
+  "xlsx_sha256": "ba085f53074b9fdfb4cdfeeea7a2e2e26d5c8c30a401470969dce3b5da8371f4",
   "missing": 3
  },
  "karma-lc-arunachal-pradesh-code-wages-i-register-of-wages@loc-blr": {
@@ -3022,12 +3022,12 @@
   "xlsx_sha256": "ba2de743914d26c7332276b47205b9fa834841231d0bb535fbf6084a29190098"
  },
  "karma-lc-assam-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "69a9aca19be4c95cd1dbe9d76f92766f8647ef6477d52bf3a0dfa22c21ede134",
+  "html_sha256": "5e457d2a018a374d8e40f85d828cca177f466ee47c637be8fb029e04b04d3c64",
   "xlsx_sha256": "598061aa96c2295db6227e9bdf339615faa07d3dbda1063769f5130808e6d94f",
   "missing": 3
  },
  "karma-lc-assam-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "e6a3f9920130e04ec3090d9295e854d568be80c183de929f9933ab859314257f",
+  "html_sha256": "66c00bcd05791c0b38703f6634d823becd1c33afe10600ce63f6338cd906c9bb",
   "xlsx_sha256": "6d273a1c6848e039b117dc5241ae50b784bd10f7bbac8e0ca605b96d268bbc97",
   "missing": 3
  },
@@ -3042,12 +3042,12 @@
   "missing": 315
  },
  "karma-lc-bihar-code-ir-vii-register-of-trade-unions@loc-blr": {
-  "html_sha256": "b16e03f9cb4f90978b620995c5e06b3ee1473daf201d358a6aa380cf0dbe5db2",
+  "html_sha256": "d1dd1ae7aa557917243667858728185a8df40f3070700ee0943faa46cf6e67bd",
   "xlsx_sha256": "8c65cd73f807d737f5e5203ff959fc94c81f58273b0a1b790470fc52daaa41cd",
   "missing": 1
  },
  "karma-lc-bihar-code-ir-vii-register-of-trade-unions@loc-mum": {
-  "html_sha256": "2d4fd6c5da7a3199dfe6323f9009be6c35e9898ae4fd4a7dfd482b12a15b2eab",
+  "html_sha256": "646cf0d7bc2d0e230e0a0e82d666e8c2c133fb52c6e16a8571e7cfd141060281",
   "xlsx_sha256": "55bc257fd05b2f658e4d3a8da733b31309d6c28f8cadd183325fa4a73669e917",
   "missing": 1
  },
@@ -3094,12 +3094,12 @@
   "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-bihar-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "55e031e11557ea5f1cfff106473046a6ae3afc5d35e042d1f4b09012f2817df5",
+  "html_sha256": "1965a8fb6bf5ae41258f9965c28c82c17200d1efc57b191134a9f57285a7fc7a",
   "xlsx_sha256": "6e02c3ed0071843174dc45ce6b93f8a229cce2a1f9a97b89adfb010b91873a9c",
   "missing": 2
  },
  "karma-lc-bihar-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "d11f391e319919bc0fb0b78288f428fecd8e325bb998f541d7532ed9c918f36e",
+  "html_sha256": "6ea4b334872ed934c20da408cf1a9d35cdd945ca789e27545513ee2a3699d54b",
   "xlsx_sha256": "68d2da9e34b83b6dc54f66942fc27839fe2404b6300fe305cc443ef79b1a179a",
   "missing": 2
  },
@@ -3178,22 +3178,22 @@
   "missing": 233
  },
  "karma-lc-central-code-oshwc-xx-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "27c7e720a0b1cfd404d1aba8e7a1f43ef00e8f6864f8d930f8f61daf27e39cff",
+  "html_sha256": "54b40c6e773aaf9ce7f1bbf1f25251a988a28289566caeafb56ca73940169e25",
   "xlsx_sha256": "d10c5325928b6417169b14e9dbfdae3a712424bd5299475d5f18ce687b74c545",
   "missing": 80
  },
  "karma-lc-central-code-oshwc-xx-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "34524b51de3d89aadb01b73d889c28843025e19beec1abee67c9a22d65436d1e",
+  "html_sha256": "e3350eb122da8cf7dc8133fc1e578151d8978fbd73a6b8f2737365e6acdb2746",
   "xlsx_sha256": "e0f5d2b320937b4b9f54ace8d2764a924b2bafe75df695208099eefd2b4226a2",
   "missing": 80
  },
  "karma-lc-central-code-ss-xxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "0c88af07c713bf9304a82f2e2017fb7956fa0a4e9a1a5ef8eb13e25f438794b4",
+  "html_sha256": "39ce8d56f840f23e781743424eae9b3276538e9d9a047e332fa5776b0dc6c939",
   "xlsx_sha256": "24abcf4538c2258d668ec978118c9f5651eea374358efbe6123bd113c67daf76",
   "missing": 3
  },
  "karma-lc-central-code-ss-xxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "0464a6626acecada41922d4a70cb48f7934853d536c9d94dd461497749b42282",
+  "html_sha256": "22d7a59bce928b9052a0bc33ad21f3b511385c18c1844e2225b552422f222771",
   "xlsx_sha256": "c73788a3c747f0d8769575dd7f8980c91d8759955d873efb5bdd712ef847753d",
   "missing": 3
  },
@@ -3278,22 +3278,22 @@
   "missing": 1
  },
  "karma-lc-chandigarh-code-oshwc-xxv-register-of-security-deposit-bank-guaran@loc-blr": {
-  "html_sha256": "3c87397dceed3f55d0c42b60e738355cee40009c575c23bc429e04cbae4fa510",
+  "html_sha256": "93d77638de9c2b83825ff478d4200ca9e43e17bf619a98c61802e6a4ee546ed1",
   "xlsx_sha256": "1d181626a138c1b20ab9289fad549c1552af1bb154462380368ffda5f48d3c5a",
   "missing": 13
  },
  "karma-lc-chandigarh-code-oshwc-xxv-register-of-security-deposit-bank-guaran@loc-mum": {
-  "html_sha256": "23d725ac36be398534e48e154c688d10eba70a71bacb022ab4095ea72cb7bacc",
+  "html_sha256": "ec1e51040b6ef3fee6cc8e48a18a9470fa7d4a782debb9f1ec7004087aa2f221",
   "xlsx_sha256": "0316a22839e70baac22b102ea2cdee5b049b969e1614f3189d8efd7122d81afa",
   "missing": 13
  },
  "karma-lc-chandigarh-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "bd43ca552db43c04c1a39a3276396dc9d0d70d32896a4880530248b2342b6246",
+  "html_sha256": "9d5936e359677b3daccfe9aca9fd19ebe8de45351020e7137debd01035de1b25",
   "xlsx_sha256": "07f5c7e1d39f49fbb2fbe9e47dcd5aa7c629d20029a67810f06da6f5ea57bc05",
   "missing": 2
  },
  "karma-lc-chandigarh-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "89e25c4f0d3539417eff2350618d42b890a0ee72aeef3aaa2f58e16f658e6ee2",
+  "html_sha256": "02b1be731f9e2bd10099f6c9e90310f01823400dfc414dd750da59fdd13ad07e",
   "xlsx_sha256": "c3578965cd352f679db7afd9e408dc96802d9b7aad1829201501bc635ebcacad",
   "missing": 2
  },
@@ -3352,12 +3352,12 @@
   "xlsx_sha256": "a6d5b9b6aa1eabbd4158c39feb5a35cef1205216a596494025b5e92055bc406b"
  },
  "karma-lc-chhattisgarh-code-ss-xxxvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "87dd69a3437ca54c558a490da97484c561cae9fc719b3c6428ef9081ebef74c7",
+  "html_sha256": "4d0d18a7c0fa2d2a9c71ccc8ea1b3d9f9895a326eda2d58b46ef91fb0981a99e",
   "xlsx_sha256": "5a73773af94391c8bbb50c3032af935c46fd5fd0c4b7a453d26bedbd78239025",
   "missing": 2
  },
  "karma-lc-chhattisgarh-code-ss-xxxvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "fe4660698390a11182e591a8ca1aedbc450c963684a12a9a6c67aed28d674439",
+  "html_sha256": "ab1269d09015e68c3f7487a376ec95b971487b1efe86869eb7bb0a92ec1e2c63",
   "xlsx_sha256": "716506b6ac6867c508ed5ae4d0e021609d325b400f3ea3e71a060c9c81c5fb36",
   "missing": 2
  },
@@ -3382,12 +3382,12 @@
   "missing": 642
  },
  "karma-lc-dadra-and-nagar-haveli-and-daman-and-diu-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "1816e521d836f0e2276e30f892d9a308dc201d8484aff51a24cf2c87c480dcec",
+  "html_sha256": "c6a1dc50f5c726877813a317550f104f64a6f6e68560a1fb7b8c2314e1e9e199",
   "xlsx_sha256": "cd997f25189e6949c9f136d54c184a33d82048fac2405d026e61be0e6bdfd7bc",
   "missing": 1
  },
  "karma-lc-dadra-and-nagar-haveli-and-daman-and-diu-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "70e43315dbdff25054c8605f2971c0458b4cfcf82a971bddd487099cc43e657d",
+  "html_sha256": "98b6a7cb714cb6c2b84e182a7ddf184a58fe01ad60e77f82f5fa37ebc331664f",
   "xlsx_sha256": "211eeb15d48bd911c7772fb5f7ec505333418df82db3fe2a46a3c3f7b63e4116",
   "missing": 1
  },
@@ -3452,13 +3452,13 @@
   "missing": 22
  },
  "karma-lc-delhi-code-wages-x-bonus-register@loc-blr": {
-  "html_sha256": "d9cf800339e3bce7109579de0969cb9e70dccef2a4fef0a7a65d350519d657b3",
-  "xlsx_sha256": "3399e3f8cce68f7ec36ac18d4f7ab66e9f074d9ea24b40c28afa2e7d0934f3f4",
+  "html_sha256": "f0dc8ca090cf8edf8e556520ef305e58ca3d33bedae04398fcd12550fca31fd7",
+  "xlsx_sha256": "47a8006b6c9aab1fefdb08b1cfeaf7fb8d7ad548f5ba7bd1e3b5a873a993aa54",
   "missing": 85
  },
  "karma-lc-delhi-code-wages-x-bonus-register@loc-mum": {
-  "html_sha256": "bfe6165ab22b1a721e0faa67a2c50fdbae441a3b4d802f4da50fed079d6b0cf0",
-  "xlsx_sha256": "2be2e69293e48661923d50d8981048c3c5bb56cbe11712b10ab3c06433553564",
+  "html_sha256": "64c4a44bec02215596c7a072034bf68a3b4953bb9322c83d59bb9138a913cc42",
+  "xlsx_sha256": "f20b76ca6308bbccb9b99e4bf649cd5d7521d15ccb73667204cefd012ed33624",
   "missing": 85
  },
  "karma-lc-goa-code-oshwc-x-attendance-register-cum-muster-roll@loc-blr": {
@@ -3482,12 +3482,12 @@
   "missing": 232
  },
  "karma-lc-goa-code-ss-xxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "0d731bdee4dcedb982088f38d8a0275fd4a23dd7e166b6e333d822be51c4e2cc",
+  "html_sha256": "31d246a23cc532868f6b03662043fb5d91d5a61fee1ced8366d85e65ab2f04a6",
   "xlsx_sha256": "2f899718797e41991bf844cfbb30d0cb509bcbd9e10392aea46d45674a900b4e",
   "missing": 2
  },
  "karma-lc-goa-code-ss-xxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "679fa3a07ddfbf3e9a40d2dc05f85693527f1ca62a60a8655f738f1a174bf3c7",
+  "html_sha256": "bb6a4c555995a1a9874681cd8eff2e6334f8f73fa5936c78a156066ea8a70f9e",
   "xlsx_sha256": "43ebde5f5f26413a05a4bc2898d65ecf91454d4a8c1cea62c3a76584d198437e",
   "missing": 2
  },
@@ -3502,33 +3502,33 @@
   "missing": 314
  },
  "karma-lc-gujarat-code-ss-xxxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "4b54fbaec3d1ae85b18c0f9fc93a85b99b8992ccdcc470c952e1958d0f71ab8d",
-  "xlsx_sha256": "40593105443ac27893a1ec42ec113d18fbc11ff4a5ca72f54c1f464d4acceeee",
+  "html_sha256": "5f91656eaec2d422f93348dc5420514b5f860510f5f5bf01720197106d366cfd",
+  "xlsx_sha256": "f981d8e3e48dd68b0b2f4fdd62fd42e3fbb1c5a6d9a3d1c61c3d1bd9fa5aa55a",
   "missing": 2
  },
  "karma-lc-gujarat-code-ss-xxxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "cf15830f6b4352b3451ec61790eb22a764c2c1be336a8963bc5a867b5603cd5f",
-  "xlsx_sha256": "9b37548b3a4618d104bbb95e92f46785e26dbf159477b82c2056072fc4117e39",
+  "html_sha256": "52b45fbdee97dbead17eee32038870bbee188a21af64e7167b91a6f15b3660a2",
+  "xlsx_sha256": "78f9600e1e265da7921b449cbec3a8f075a0af7a40e536e70d08595c406187c0",
   "missing": 2
  },
  "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine@loc-blr": {
-  "html_sha256": "67c7814806dc5c682097c8548bb433e7c1b96fd3468bae83fb7c3c85b322010d",
-  "xlsx_sha256": "af64b583a0a02616f84131acf8d76a40ad306d9a1856ec7c9ae886144bbdda50",
+  "html_sha256": "53aa645505852a2de844685ef8c1bb4f2894981a17e690111f4060accd66542c",
+  "xlsx_sha256": "909486e870c674bd5171868b747a0f905d4d68e1cf326bf0867546c87d935153",
   "missing": 65
  },
  "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine@loc-mum": {
-  "html_sha256": "dd6ad6b62befb40ad67b002217d376899ae9e1e99097c847384b2dd81b14559d",
-  "xlsx_sha256": "aa05fa023eaddae9c293e0340e76696820ede50ffc49bba37310114d57f23782",
+  "html_sha256": "ef87c209a660d464e46c051733983133f8ae7344650171a67641718e0c278af2",
+  "xlsx_sha256": "9ecd2efdff46cbd0970a3684366f2c54611d52a5aae408ca1576e76d6c1e781c",
   "missing": 65
  },
  "karma-lc-gujarat-code-wages-iv-employee-register@loc-blr": {
-  "html_sha256": "b43c9807f5f9f76b43a9768e1038fa70f71829c163f42dea70916237b2d86c19",
-  "xlsx_sha256": "414fdf4c575232d4d11f16a41c2040e4f20dfdf746e25ff2b8fa6478e65b0e55",
+  "html_sha256": "547f745c4447ae0d2d1b6cff66bbd4d2c470245bc2dea34d9cc7926bd51d5962",
+  "xlsx_sha256": "9d52638b701eb2d5a922e006c181b507c302486a1da6f2fd04d19c9114b23dd3",
   "missing": 231
  },
  "karma-lc-gujarat-code-wages-iv-employee-register@loc-mum": {
-  "html_sha256": "53a1b819a354521baed26d0f5826ea3018c817ad6c10c8adda3b11025f8f4346",
-  "xlsx_sha256": "aa698f530c564ab151731b8f91639801b3b3035567ec1a08073c7cbba4189459",
+  "html_sha256": "d042034821d4a7033c0138efc10c8b2cc91bb4f1aa05c2decfab047e483b79b7",
+  "xlsx_sha256": "b7e734e6cda21e75733f7c6b09032d5fe619f65ac01bf2228acb35edc70633c9",
   "missing": 231
  },
  "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll@loc-blr": {
@@ -3542,13 +3542,13 @@
   "missing": 642
  },
  "karma-lc-gujarat-code-wages-v-wage-slip@loc-blr": {
-  "html_sha256": "364a119e55ba071eb2218d687ef9524e5e164f2ec373180ebb7bcdde4d929f3e",
-  "xlsx_sha256": "90a1652b9266d26fd89f9a80687330b3c02426c457f7d846d9cf7fc75765e11d",
+  "html_sha256": "62e809e652da549b2d0908580a1c62612556119de46c81970f5b26dafec01503",
+  "xlsx_sha256": "f8d28dd0e1bbf8dc0ae178bdb66c6d5782700f4e07ea0af7feecc9c256149a89",
   "missing": 58
  },
  "karma-lc-gujarat-code-wages-v-wage-slip@loc-mum": {
-  "html_sha256": "3ab62c2f031046bd0ece0311fe48836e04cd7898400de3f4deb312f98caed707",
-  "xlsx_sha256": "64915676776511ca09b8fd7c526b28cab0aa25f6e5b4f231f60a5d30b0b256ac",
+  "html_sha256": "29e6ee022d5c677fbf1e76ac7ac00eea15f10791cca3ba77445604f6f14cd0ba",
+  "xlsx_sha256": "54f7340f2fefa01f8c240fc7c9d6ea6ab3d9bff2a55fe208e6e89eb760c3b25a",
   "missing": 58
  },
  "karma-lc-haryana-code-oshwc-12-muster-roll@loc-blr": {
@@ -3616,12 +3616,12 @@
   "xlsx_sha256": "385e8ff23acaf84d28d334ed4c9fb87884a7a98458a9b5b3c16f070e8f6cb32a"
  },
  "karma-lc-haryana-code-ss-20-register-of-women-employees@loc-blr": {
-  "html_sha256": "094566de6a9476475f24bf7399225518e04c090bf19eae768f1a32308126ee17",
+  "html_sha256": "61a37c5f32100b058307ca7eab00b1550a6472c8ba28b8582daaaad2abb4eb12",
   "xlsx_sha256": "20cba21512df729e7c592579551fd9a24b1f4b9a002db49b23f702af1d056baf",
   "missing": 2
  },
  "karma-lc-haryana-code-ss-20-register-of-women-employees@loc-mum": {
-  "html_sha256": "b365d9fad470da6adf7aec890432c4e4630a47b3311f6d3946c91d5f0444afcb",
+  "html_sha256": "26e6c7e0f9d0fe59e7c6b9e1626bf13a7bcab91a9b666ed6e3514e3e2c818ee9",
   "xlsx_sha256": "f7b3c29a8d507e0e644ac7a44829485328192658d0b0f1843c2b1b11414a93e2",
   "missing": 2
  },
@@ -3648,12 +3648,12 @@
   "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-himachal-pradesh-code-ss-xviii-register-of-women-employees@loc-blr": {
-  "html_sha256": "3e86546716d368a549f28972532b4f0d33f11873868aac2b2ba33b8c239ed41a",
+  "html_sha256": "39351a0e7fd53fc675bfa4ec9587de12b5621efcbbd1c2d43287299b3b2e1e1c",
   "xlsx_sha256": "4f3fc7d02ef89ae563b634ed24188ee34e488e0b73b9d031f12d28d916879931",
   "missing": 2
  },
  "karma-lc-himachal-pradesh-code-ss-xviii-register-of-women-employees@loc-mum": {
-  "html_sha256": "1153df7f30b5a36aa3cbbf790edddc085277024197655089d2af7acfd6a0dd83",
+  "html_sha256": "f4cadb728907260bb8db408d5533d5c452dab23e768e048735b76275737559c2",
   "xlsx_sha256": "48676339a08a4e0a69f666844739e7f6dbae42528a27247a884c224aebdb3787",
   "missing": 2
  },
@@ -3724,13 +3724,13 @@
   "missing": 13
  },
  "karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-blr": {
-  "html_sha256": "7b555ad266794280de9101104bdc51fcd1164e3f00ded02416a9e180010c3594",
-  "xlsx_sha256": "42cb24ac03afb0e82be7124b3d1a853a265ae6a7c24bd51139dea30b04a59f22",
+  "html_sha256": "0cae2dd76ed4cd038b53e0b431b93bdd16acfc9eef15e48c7a2ceb631d7f96e2",
+  "xlsx_sha256": "8950de1d1c93109795ef7a3cc3d7b1dd608d34e08fdc348b01434c91d531662a",
   "missing": 101
  },
  "karma-lc-jharkhand-code-oshwc-viii-register-of-workers-employed-in-an-estab@loc-mum": {
-  "html_sha256": "2e310be4f2a04a199035d546300bd597dbf22da598b412b33ccc72c070b2eb26",
-  "xlsx_sha256": "a508bc9854c13be2aff23eac3e1ef588d2b41ffd1bfe3d9c15c24a5cea379bc1",
+  "html_sha256": "5edbe22923e4aebae0d4f0e222609b43f895d6a597f843b5babe1a2a501c2807",
+  "xlsx_sha256": "19605a392c7bc1329758fa378d81036fb0e78867b805c7ae99fdc497b0eec217",
   "missing": 101
  },
  "karma-lc-jharkhand-code-oshwc-x-register-for-accidents-and-dangerous-occ@loc-blr": {
@@ -3760,12 +3760,12 @@
   "missing": 13
  },
  "karma-lc-jharkhand-code-ss-xvii-register-of-women-employees@loc-blr": {
-  "html_sha256": "4b2dd38a18c3c345fd1775b7e6e438049ac9675cf008d62c1e28604178cc1ad6",
+  "html_sha256": "ce36d8b9046cf8fb11e5e25ca941178cf46e1602b71bdd530545f09dade9e74f",
   "xlsx_sha256": "e04551cc26f53674dd25509466095abff43f08e9971d6587ba056c2617ead4ea",
   "missing": 2
  },
  "karma-lc-jharkhand-code-ss-xvii-register-of-women-employees@loc-mum": {
-  "html_sha256": "9410be88163e4ac8a0b1399377bde4bd06ade9a120a3b9b9cb5804826e4684e1",
+  "html_sha256": "df01105e725f4ec1950377fde4bc24b3cffb79eef5745b1d2353d48c63959392",
   "xlsx_sha256": "cb696272c21fa8cdadeef59d6e50ec3f25ce907b429ae63d221ba9a6d6e938d9",
   "missing": 2
  },
@@ -3796,12 +3796,12 @@
   "missing": 2
  },
  "karma-lc-karnataka-code-oshwc-xiv-register-of-wages-ovetime-fine-deduction@loc-blr": {
-  "html_sha256": "179c265520aee9758852a1db5cac91487599049f9a7b8ac2839fcb793a5021fd",
+  "html_sha256": "47e53c234f790d4444e58657449b585d820a047ea029130c309e7277b443ca5a",
   "xlsx_sha256": "4907f2bc3201066e352cd2d2657705cbeb779b90b4816e65f9194bca69054f82",
   "missing": 101
  },
  "karma-lc-karnataka-code-oshwc-xiv-register-of-wages-ovetime-fine-deduction@loc-mum": {
-  "html_sha256": "f46ab2bea321b428db15099e182ece926ff44e1078e57e9fd05dd785220e62ae",
+  "html_sha256": "5cfd0b4e5615557b4a58ce4e9f79535007f21a40f95278172581320ec2bf4d0a",
   "xlsx_sha256": "e1e1a3eac1aa7eb89c3c85bc89439a1947450d4df78cc4667a84d38382543b7a",
   "missing": 101
  },
@@ -3814,22 +3814,22 @@
   "xlsx_sha256": "653f0d792631fc47a8d74d69ce00c1f3cf10cd69a9a1ad68f1ad847e75b693b6"
  },
  "karma-lc-karnataka-code-ss-xxvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "6ed97b1e985f352c28960ccaae43049d205507bf852b38df756e3e82f343becc",
+  "html_sha256": "3f211d993f152f59bd92ecbddc70a4593d75c63692cd2281e236a39a3f5a5479",
   "xlsx_sha256": "7ac57c490e6bbf5a599f50a7a13017cbaffad4203ce0bf22335f1c6f7e11dd3c",
   "missing": 1
  },
  "karma-lc-karnataka-code-ss-xxvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "19478104ac4bf5a06b4cb04b11a82e0168d3cf611276b5557a47d38ba959e193",
+  "html_sha256": "f6a0e9cfbe2152159ce1cac15252cc920ed84880041ab8eefb7070d279599e08",
   "xlsx_sha256": "82019c0ff26f0b3fafa503d882f27bb39f68d7f021de6b39a7344974fbef71c4",
   "missing": 1
  },
  "karma-lc-kerala-code-ir-iv-register-of-trade-unions@loc-blr": {
-  "html_sha256": "3064f70b398ea8a6fba455a67d9a7cfdecb9e9fc36e19b97d87bd947c01fbcb0",
+  "html_sha256": "23dfd1d764872e969c86a4df76aac03d18daae9e39311673802cfe2439d510fb",
   "xlsx_sha256": "f40e3cf2b0ff69245ff57d0d4d26af57933c8050494878bd8e8c71228b02ba0b",
   "missing": 13
  },
  "karma-lc-kerala-code-ir-iv-register-of-trade-unions@loc-mum": {
-  "html_sha256": "79abbbd597fe4faccbb3fbcbb37bf62ea80645980ef6de92d6615bd6f4dee145",
+  "html_sha256": "7958be2d55d633c216dbcd117a9f12ae274af1ca0fcca0e98bff75d25f90595a",
   "xlsx_sha256": "ccbe1bb726a9ae10931561d478e463a1bb49a2adaef3ab9329b53fb9a4130e99",
   "missing": 13
  },
@@ -3870,12 +3870,12 @@
   "missing": 1
  },
  "karma-lc-kerala-code-ss-viii-register-of-gratuity@loc-blr": {
-  "html_sha256": "66b090f0d2f985b99440d57811c93d3d72b11a3194a0fb5771130ebfaf9d47d9",
+  "html_sha256": "b93727b86bd73901c973b3e4c4450f3422260451fa2bd08e0aa376eab0f1444b",
   "xlsx_sha256": "4c2f5c653a0d26e669154c527236d185e773eb0ee3a14fe3c5db2d4c5dc55a4c",
   "missing": 1
  },
  "karma-lc-kerala-code-ss-viii-register-of-gratuity@loc-mum": {
-  "html_sha256": "964eb9b5eb3f393e0e22d602865b220551e7c30bebc5d64a4f943c8a5fa8bfbb",
+  "html_sha256": "a8115ee6964b00b741de12f55ebdbe7db446ce22d1ff0b40fcf3dc7ceb83c77b",
   "xlsx_sha256": "60d8101d3df2bed1b0062393e2a30e4d915a72659837e4789d74e99fa40836b2",
   "missing": 1
  },
@@ -3888,23 +3888,23 @@
   "xlsx_sha256": "0b2ac0bce6f83fcd7d67770a717526ae2f46a3eef22ce928803f74ac1dc1b1c4"
  },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette@loc-blr": {
-  "html_sha256": "f5ca8783814bbff473f74f73dfe8314e3e89d564b70f8e134031ab0722fb0d30",
-  "xlsx_sha256": "afadcc9758ef667ba3f4b86beeb07ce30f3007004c454ebb864d67c9dd78a8a4",
+  "html_sha256": "36d911b89980ebe37dbfc914c9b460367c59dfb221c0115ee81010973a64158e",
+  "xlsx_sha256": "bc35b8cab8c2418dfc107232500ad40935f153068ff9fae750a3e58b5da7b0ca",
   "missing": 72
  },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register-gazette@loc-mum": {
-  "html_sha256": "cf0b20da55740e85437dd58a1d676f251afacd7e3be107f33158cede70835ce2",
-  "xlsx_sha256": "62db22dff8dfb8310c77fbca308791561fdeb01b9aa1200ddf1cb73d9c12738e",
+  "html_sha256": "11e0d6ded86f80686461ba678bf456b5b6e52568fa7e10ad07da752b007b4112",
+  "xlsx_sha256": "749513e6d263b57cb31d32a9498b0bad047377075d30bf140f7261dd5f0f907f",
   "missing": 72
  },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register@loc-blr": {
-  "html_sha256": "8d1404242973251c80433c560a0e3a123ef200bc30e66ece03406c644dc7af8d",
-  "xlsx_sha256": "55f8eeb9d24808f4faac452d33300d30948294f58123305726638d2314173f05",
+  "html_sha256": "0b7d6f71d72cae5e22f67026ebe1198e6b49e4c2c8538b8dfad71f3e69d882c5",
+  "xlsx_sha256": "bd6e20960febdaf907d7696a91d697f8e9495ec137eb59f6d040cc0369f13800",
   "missing": 80
  },
  "karma-lc-ladakh-code-oshwc-19-leave-with-wages-register@loc-mum": {
-  "html_sha256": "beca5cb2c5b62f6fe7379e6ff2fb94a600dd7aeab2b67a13e89c02786244bd15",
-  "xlsx_sha256": "12f1bcbbb8cb8f3f609d44b91af607465f1a18fccf19ad3a570a66f6a06080f7",
+  "html_sha256": "610b43db55fbc23e2e2c2434e64dfe63e000c208c382393b3ae69677e31845e8",
+  "xlsx_sha256": "4de94274659f81dc198d7a62baa9914421678a2f585022e65de98aecabdc6946",
   "missing": 80
  },
  "karma-lc-ladakh-code-wages-i-employee-register@loc-blr": {
@@ -3954,22 +3954,22 @@
   "missing": 109
  },
  "karma-lc-madhya-pradesh-code-oshwc-13-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "9c3b54a0031208dda0d4dcbeebe88f5cdf7bda3b070ac7e7a1888e41fe9b3004",
+  "html_sha256": "e906892fbb282c79133d99cabbbfcf3291d47652fb1aca8f7d2cc8b4069b6a6b",
   "xlsx_sha256": "5fedd2bcc2d7427ac29fcb90d0ea33730c3249d133346b60230b8f6d7b99d25f",
   "missing": 14
  },
  "karma-lc-madhya-pradesh-code-oshwc-13-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "9c3b54a0031208dda0d4dcbeebe88f5cdf7bda3b070ac7e7a1888e41fe9b3004",
+  "html_sha256": "e906892fbb282c79133d99cabbbfcf3291d47652fb1aca8f7d2cc8b4069b6a6b",
   "xlsx_sha256": "5fedd2bcc2d7427ac29fcb90d0ea33730c3249d133346b60230b8f6d7b99d25f",
   "missing": 14
  },
  "karma-lc-madhya-pradesh-code-ss-xxxvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "01e871b4409ef49a46a8774e1dfa76c914adbde72404d74753349e16424267ce",
+  "html_sha256": "de380284a38cc86c8f28cb9d2e28cbfa7732461b10546cec9537d4c3a9ffbb2c",
   "xlsx_sha256": "30a2477acc2cc9106dc096080f4985e599b5d6ea29ae8284f2e003771cfdc380",
   "missing": 1
  },
  "karma-lc-madhya-pradesh-code-ss-xxxvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "af4121cd4286dd50adb42ac99b6c68fd995506015a57e0385566879c1072f747",
+  "html_sha256": "0fa222510fee84bc8bef3330223681908aa84b1d7916fd483aeec49e3f8c616a",
   "xlsx_sha256": "966566c4e9778a7923d6101e2cc3fbf1982bd70d541582b50a9e4e1ed9195e80",
   "missing": 1
  },
@@ -3994,12 +3994,12 @@
   "missing": 3
  },
  "karma-lc-maharashtra-code-oshwc-viii-register-of-workers-employed@loc-blr": {
-  "html_sha256": "959e3387e87b32f4e32ed0848350091855b9fff14255761485ebdb7a2bbd9fbd",
+  "html_sha256": "6dda94e6113bdc7ceb785f9b248d17eb78b67abc04dfb73b59800ec5e38e308f",
   "xlsx_sha256": "2ad2211d2e743841535157cce865dcc8b7b92b3946ea3f1a90993b1807336bca",
   "missing": 101
  },
  "karma-lc-maharashtra-code-oshwc-viii-register-of-workers-employed@loc-mum": {
-  "html_sha256": "d6a3fd7ca062624033a02be5372b3a740a3cf936bf78d38deac34df3f5c2550a",
+  "html_sha256": "148316881e42ea52841b2fdc49fc0b1af015bea715109751e562c08039f5be1b",
   "xlsx_sha256": "dcb752d2bc19afd40dc1aebb6aac1d5623056c9a8aabafbd27b4b988690087ba",
   "missing": 101
  },
@@ -4014,23 +4014,23 @@
   "missing": 2
  },
  "karma-lc-maharashtra-code-oshwc-xi-register-of-leave-with-wages@loc-blr": {
-  "html_sha256": "975adc5258f65c2978eefe2a3ec02f17cf15cec01ae720ea17ad1f160e24ff5f",
+  "html_sha256": "e0d23b26346542f95e466e10e2ebe852309115619171993e8b39c2ecdbb44099",
   "xlsx_sha256": "4f31766eae8dedc8b75b7009b387ed8f397e819a845cff66a6fb1cbef0471e42",
   "missing": 58
  },
  "karma-lc-maharashtra-code-oshwc-xi-register-of-leave-with-wages@loc-mum": {
-  "html_sha256": "2fce7ed912af9c190ca1ac24aea5a70dfa3451fac759991b8b49b43137aabf12",
+  "html_sha256": "48a4a99ab8d9a2d39582c23fc130b38c43905b97927b77b725841f00520efc92",
   "xlsx_sha256": "2a492b062652c4b80ad576b54ba6d3cbe3641c41780787412c26259bdefaf6e3",
   "missing": 58
  },
  "karma-lc-maharashtra-code-ss-x-register-of-women-employees@loc-blr": {
-  "html_sha256": "eb15a0e4fbee46bce74c0785e4062fd264242c8aea54bac88bc57949053143e4",
-  "xlsx_sha256": "89ff0dd8221ca19218a8f15c3ea2c84b108c28dc25832ade1870ec9dbd93984b",
+  "html_sha256": "9b13026dbf9ba62464fd058142518e51bfcff801187dca8fd5f023c8e98a1e35",
+  "xlsx_sha256": "568cf380c6512ce399eab7219e4357eaadb1544774255838e4d77decc2a1884b",
   "missing": 2
  },
  "karma-lc-maharashtra-code-ss-x-register-of-women-employees@loc-mum": {
-  "html_sha256": "bdfc7f0c9a152704288ff1f4e644fbf3c463d783be30ec400ae924420d02ce80",
-  "xlsx_sha256": "7da7a7fa275030d78a2350860017110b2d95df9cc72cd84d0e5e826048057bae",
+  "html_sha256": "8b7d4004a2e2ee80caeef5c7118538ae14ad8abbe3a03a38e9cee105e977093c",
+  "xlsx_sha256": "4e8b8585052130d7b296a26126a99c0e3c87b59ccc454c1b4513b850746f2370",
   "missing": 2
  },
  "karma-lc-maharashtra-code-ss-xiii-notice-for-payment-of-gratuity@loc-blr": {
@@ -4084,12 +4084,12 @@
   "missing": 22
  },
  "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc@loc-blr": {
-  "html_sha256": "e15be920c5f155bd73ba6b31fe361964d10066cc362a1e45d0293655eafbaf1f",
+  "html_sha256": "3c8e757efbce8e7ce16d13512389e425d21356f47d9d9fdb568657a16ce4b606",
   "xlsx_sha256": "ce4239fd2c39e4d28c6e62e105d31db8ebc7ce87b7a87d44c1abd6235ccb3baf",
   "missing": 101
  },
  "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc@loc-mum": {
-  "html_sha256": "9ee4b54c837e8d09431872a8b2590feffc661ee3de18803d2786240439894957",
+  "html_sha256": "bc84f0fe9de6c300637eb818e75ba88c2affb181f9c3d12d6e6dafaeb7ce9055",
   "xlsx_sha256": "8e1c6593f429aa1bf28973c5c1bbce8b1953f5ec27c30a69b7a62d6ef56465d1",
   "missing": 101
  },
@@ -4104,32 +4104,32 @@
   "missing": 2
  },
  "karma-lc-manipur-code-oshwc-xiii-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "aa8ba81b26456d8a664a7022bb8b6d07a918307ff8deb05eb5e9393cde847bf4",
+  "html_sha256": "8cfbf44dc2bd207cf07968461beef48da1c37fadc41f33a41be769af091c114b",
   "xlsx_sha256": "f30b6434ef20fa1da910113ad15b0abd7578d18c4d323b1501e16fb93211d5a9",
   "missing": 80
  },
  "karma-lc-manipur-code-oshwc-xiii-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "7b0f56b1c1b4377c6376e7ab8eff389d2e01124c1f5e6a0e77744c20ba3524cd",
+  "html_sha256": "f3bafcf44059b9da0a72841ee4c03eecc30a4326a43b3c9da7be2d21a850500d",
   "xlsx_sha256": "e7007cb026be80d59d75fa0f83d8e68bbbe80bb77667c1661251fb8b3c59506c",
   "missing": 80
  },
  "karma-lc-manipur-code-ss-xiv-register-of-women-employees-to-be-mainta@loc-blr": {
-  "html_sha256": "5c7f1699ab724647029a9f12bf8a37f76aef4f76e66cc054789c2c9dc0834971",
+  "html_sha256": "50864000e20c9f1bb78c1f042c4fe6898b100dd088d208860b7094b91f4b6afa",
   "xlsx_sha256": "f00e581759da73b97ecdc2ec645f41d333b660fa2b630c3994a430edd78dcba6",
   "missing": 3
  },
  "karma-lc-manipur-code-ss-xiv-register-of-women-employees-to-be-mainta@loc-mum": {
-  "html_sha256": "ec6489f7fbaf4a77dcb70564b9748ad611f106bb128fcb90c63d429700a8235c",
+  "html_sha256": "1652cb3b63b075e6a22df01651c10c9c797cd3d1578dee5a38336100fc0689c4",
   "xlsx_sha256": "d5c775077cacbfe59cfa2c6fd741a4340acbb2f76ec0e802892da4a287c2bf32",
   "missing": 3
  },
  "karma-lc-manipur-code-ss-xix-register-of-women-employees@loc-blr": {
-  "html_sha256": "a29dc4d60343d2782363f85b366cbbab3a68087a81aa1540fcc796fbadc17549",
+  "html_sha256": "7aea20c669987f59ee56a7e4f642597d0bf706e18121de62bc930b4da61d445f",
   "xlsx_sha256": "040e8223e5ba29684d4f6b0658cedcd31e392d33cd6ebfd6b4f850bc14d0e222",
   "missing": 1
  },
  "karma-lc-manipur-code-ss-xix-register-of-women-employees@loc-mum": {
-  "html_sha256": "a6487b2d30c57ccfb231ffdeb279d504b74d29ac26c3eb48d5d15c98e7f2665f",
+  "html_sha256": "7e2c9e3a14352e0fe912caa90d46ab5a7bf58170fb0db7d5c8a5dcac4e6c393a",
   "xlsx_sha256": "3c94219d971dae3e52ba8d2d8026f24eb791aefc5a9f0e77474e62e910ba43e1",
   "missing": 1
  },
@@ -4164,12 +4164,12 @@
   "missing": 1
  },
  "karma-lc-meghalaya-code-ss-xxxvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "8f49b1288831d80043aa394342b9396f7d28fa6bfaba9b50686d19e141345724",
+  "html_sha256": "0776805521b6c56d1747b3463db9ee8a7fc9bc1db17dfbe343821b6f1121a6aa",
   "xlsx_sha256": "1a4b0821a21ab7130327c53f6f9cd2122a88c39883e6365d90aa4afb448c0c6f",
   "missing": 2
  },
  "karma-lc-meghalaya-code-ss-xxxvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "9ee9332b2a421cfa364b389cdc60a79e4422ffbef5759f117f3718102e0064f7",
+  "html_sha256": "8b49b25937581ae7f9a9ecb897777e08f167a6894f59d94c377f3cdebe69c13d",
   "xlsx_sha256": "d017b5215166758a4f949570169a17b7728c003ea8bd22c0cb082c6eba050e30",
   "missing": 2
  },
@@ -4228,22 +4228,22 @@
   "xlsx_sha256": "e3643a6468bc2c0cc8dd8e378c9b984a7cf965faf588eae617dee69650a91445"
  },
  "karma-lc-mizoram-code-ss-xxi-register-of-women-employees-2@loc-blr": {
-  "html_sha256": "db4a43068d50e74f53ba31cfdc2e50fe83fa8567b4b276e38c1b1e5df8dd981b",
+  "html_sha256": "5446c81af8510e10f1b229779c13903e3c56b220542b3db7e2425da5498bec3f",
   "xlsx_sha256": "b46a79652932ef63e859865c6fb27e9b5a364e69791e06dae7363a2da0701df6",
   "missing": 1
  },
  "karma-lc-mizoram-code-ss-xxi-register-of-women-employees-2@loc-mum": {
-  "html_sha256": "86ec225e443336759d4fb234943e7eaa0bd75f24937f8715a7ee3b5403b9aa89",
+  "html_sha256": "38281f186b7d4978f76a6f78e0393b7d8b1db366649b8fea438cf103389b3d6c",
   "xlsx_sha256": "35ca27f4485417e4d5d3022e5b6a44267654461c24397601dddd373fa6fea46d",
   "missing": 1
  },
  "karma-lc-mizoram-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "4b2f02b3321b75489bef337233383f402e14c7ac5210a0794a6731951d5f697f",
+  "html_sha256": "34c33794ae5dbc9bb38da8288fd4f1ee1a4ff6e8c41901dff6cb07660cbcb22d",
   "xlsx_sha256": "c0c89a8c90d24b6ffb2d58da251a26511dacbd0168f40ab1457bb5068101c832",
   "missing": 1
  },
  "karma-lc-mizoram-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "3c8a49910cd2c831e8eef067f03c6ce90db7c9049684e198dece7748762af96e",
+  "html_sha256": "3b0adb57bc19f41b7da0a3c4e92fb5f8311eaa69bc25b8c77b092fd1b9207020",
   "xlsx_sha256": "f1ceff40657caab99190a7c37c3d6c325bddd88bc36dd06e3dab75d9e6a4ac29",
   "missing": 1
  },
@@ -4258,22 +4258,22 @@
   "missing": 12
  },
  "karma-lc-nagaland-code-ss-xvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "da966287bb41d1e5e456da34756a2b92a1158b9a9ea6086aa661238971bd8c53",
+  "html_sha256": "b39d53c82e25b3953192d0f34d48f26ebcb2eca4a282aefd145235a62667420a",
   "xlsx_sha256": "2002811fae1429a590c70b0eb8223470a8c45967fb6b15748c716573f068bf6d",
   "missing": 2
  },
  "karma-lc-nagaland-code-ss-xvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "c4d364ad4522193cdd8adb7c670d50ba544a90a134868158b770b94346f524b6",
+  "html_sha256": "18208918ae335beb969eeef48d414174b9b7e7ac0ba1e5e923471e78ef6ca2b9",
   "xlsx_sha256": "f618578b585a6234f71891c45bcb276117e671fbbb2d62b9b0ddc44f4e4e0fbd",
   "missing": 2
  },
  "karma-lc-new-delhi-code-ss-xv-register-for-women-employees@loc-blr": {
-  "html_sha256": "62aff7cd177c1f0bfc2297bfce064dab8a1ff5b4cf8fb5e9a8f0a0fa69113a17",
+  "html_sha256": "d767408cc50d37ae6a3848e6d9b465d089691819c0fc35aee7058d7e32bbb89d",
   "xlsx_sha256": "0ed20d6a3ccdebf90f1f39726f8d9c5eeb4a0bdf0538e0713df268151c96a55b",
   "missing": 1
  },
  "karma-lc-new-delhi-code-ss-xv-register-for-women-employees@loc-mum": {
-  "html_sha256": "233fc0bf13a6183cd62472707bb0c9e529572a1c8a063d798fbf012adc393c4d",
+  "html_sha256": "107c4bf55f6b83a1daaef24fc4d162470b2e99ecef3c4b10e214bcad3761eb6f",
   "xlsx_sha256": "f9ed5bd35b80aece6f8c76a619bdbf766d6acb77b73d347bd2a8610f67cb3507",
   "missing": 1
  },
@@ -4294,12 +4294,12 @@
   "missing": 73
  },
  "karma-lc-odisha-code-ir-v-register-of-trade-unions@loc-blr": {
-  "html_sha256": "20114bd4c6ca4a8b1c4f0ce30d1167f99d58ec5f28003b15ac9aed8bf0b04d4b",
+  "html_sha256": "9cafd451f53978a14cca775ee6f53e5ff5abb68d63052d90c22f7f45f1ece092",
   "xlsx_sha256": "54a34165715653618775da9c56845fa024bd3ac20ad13042b926696720468d05",
   "missing": 1
  },
  "karma-lc-odisha-code-ir-v-register-of-trade-unions@loc-mum": {
-  "html_sha256": "bd45a7c503d7e1052d85d1a92a8407a1ced97611a63a76cea52d4a5c7c35cb90",
+  "html_sha256": "c9b19587098c970ddf995c9d3cc194186194ba9bf6bf70f341a2242759d8c728",
   "xlsx_sha256": "98afd5dd15430edadabf9bcbbb0f68424fead5cad5c4084b248b959159f82c39",
   "missing": 1
  },
@@ -4354,12 +4354,12 @@
   "missing": 33
  },
  "karma-lc-odisha-code-ss-xxxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "adb72011b1a7d5dfec7f3f23b0a47b55c58fffbe3ded8205b22a13aa8c6e63a6",
+  "html_sha256": "0dade2939d8f2680e9decb9227c57d6a2bcef0fe399a037355dea7dec6c15aab",
   "xlsx_sha256": "0ff9607f5f44c25a688a71989e854763d81947e62a10c4ba30078a7e7868a0f8",
   "missing": 1
  },
  "karma-lc-odisha-code-ss-xxxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "2807bf7cfd3bf4d627566f67d482462e412f6796cc745b09cb13025ed3a6f009",
+  "html_sha256": "1abd64873f5de2c67e8e733e8358a3b324ef6bc64d776d1359f695fbe43cc492",
   "xlsx_sha256": "a8bf59b336dabb8cf6c20cb93b209708189c39283b635ed0a6defc9bbd587138",
   "missing": 1
  },
@@ -4448,12 +4448,12 @@
   "missing": 33
  },
  "karma-lc-puducherry-code-ss-xxiv-register-of-women-employees@loc-blr": {
-  "html_sha256": "ef2d54b5a48298660b03cdff45d912bece0e70633841d4640995188aa7c837ef",
+  "html_sha256": "8421931aa6555659fc45268f523600a18722ba99a17b8dd2f13516e6d91f800e",
   "xlsx_sha256": "f7c7e301a935f54b0748ac89fc1e75846e873ce3e417a5faa359089131c294cb",
   "missing": 2
  },
  "karma-lc-puducherry-code-ss-xxiv-register-of-women-employees@loc-mum": {
-  "html_sha256": "21949aeb95c68863d378d2fc0f447db0e3c72e2ec1eb5819dba22961d630b14a",
+  "html_sha256": "d71aaa65acfc6f983cfeb071bbedcf0ff5490ee0491f3ec274fedd029ffef131",
   "xlsx_sha256": "3107cffbaeaed2e3aeb2c1006c782be2207c2b9315c4334152249059d8bb6436",
   "missing": 2
  },
@@ -4488,22 +4488,22 @@
   "missing": 1
  },
  "karma-lc-punjab-code-oshwc-23-leave-with-wages-register@loc-blr": {
-  "html_sha256": "19f3cfd2afa800c79bd53fd63cf0b154458ec3cd6c29a627750b637f1ce27ee3",
+  "html_sha256": "0bfbae6864a7d5f702dc65a364f0f43d3f7294bef2144a08463ff1d0a61e1e75",
   "xlsx_sha256": "827aeb71772e7aa9fab4544df78dc783ece3bc8559f8b82cfb246740e4d20aac",
   "missing": 80
  },
  "karma-lc-punjab-code-oshwc-23-leave-with-wages-register@loc-mum": {
-  "html_sha256": "0208cbc4993b5458dd9134083979c17041c9009d71cd13574417e8d55d3d51ee",
+  "html_sha256": "423b80dddfb3a63504cb482f96c49d9df68667e81f10f0f258321551e92356d4",
   "xlsx_sha256": "85368272baf870350245dd99bb7b2205de41df41ba55191a8319d4f81b653847",
   "missing": 80
  },
  "karma-lc-punjab-code-ss-xxi-register-of-women-employees@loc-blr": {
-  "html_sha256": "6e690f43720c724138294b2fba69bb71b4ef3638bebd60a0b1c9dfa1840f7bd4",
+  "html_sha256": "a24da6f298b1777527e4cac794eae256b603632a245e97bf108f496370c1a0e5",
   "xlsx_sha256": "229988e44490e094f26c69fc860878c438d2c51dbc821d91ef3820a8babdf908",
   "missing": 2
  },
  "karma-lc-punjab-code-ss-xxi-register-of-women-employees@loc-mum": {
-  "html_sha256": "ddbc57cd49531f704256eb5a07a6da145385f234ec9fe97785ee114b0ee17a02",
+  "html_sha256": "099f647c2163a1b04f25ba88b3a79ec4f9711f8941033037dbf6570de6861b8e",
   "xlsx_sha256": "acee7854ccb4f4c900363e53d55d16ea5ec2a7e0b8ea38ca8da888b370a1df34",
   "missing": 2
  },
@@ -4538,12 +4538,12 @@
   "missing": 33
  },
  "karma-lc-rajasthan-code-oshwc-19-register-of-leave-with-wages@loc-blr": {
-  "html_sha256": "5208ca628f5a41b0b76f2518dd3ecb89bca9376a239b59d9bedb8ce1f90d6828",
+  "html_sha256": "1ce1ba74908aaba51fa4c2abf5487c29201357b8d9f53de8fa3ea8f7a51c778f",
   "xlsx_sha256": "30d342c35f9155f4af7c4806e80571c629229ab9459f420aca8439f5843b137c",
   "missing": 80
  },
  "karma-lc-rajasthan-code-oshwc-19-register-of-leave-with-wages@loc-mum": {
-  "html_sha256": "a5b3db02c30540532919c1b82c9f305da8ecb73555f5f8c527655e3690da138c",
+  "html_sha256": "1fa6d674b391aca888ecff588d5a12e79c75e09a9bc69b770bb902fac03f005e",
   "xlsx_sha256": "83acf220e5b8c68f88b92598089ff4453d041a3fb89e7ac9b1ed638709300c14",
   "missing": 80
  },
@@ -4564,12 +4564,12 @@
   "err": "Draft rendering blocked: 1 named fields or constraints need repair"
  },
  "karma-lc-rajasthan-code-ss-xxxvi-register-of-women-employees@loc-blr": {
-  "html_sha256": "d30e57036c49260f3b0228cfd0d5f9a3618066284f472300531a54f28eb6977b",
+  "html_sha256": "7fea6dec334e4e432df29e129102f58800281bfc4396ca418f016e9de6fe8f7d",
   "xlsx_sha256": "0e6850484b78f103a75a3d8600b1b0dfa73b63ad4bcfcb0f1f22a006e32f5349",
   "missing": 1
  },
  "karma-lc-rajasthan-code-ss-xxxvi-register-of-women-employees@loc-mum": {
-  "html_sha256": "d7068c60db9f4a7cccc24a467fb340e671b512c7ce45589a4526e045707d9e46",
+  "html_sha256": "7e8608040a579c523e88b9821bf3d97b06d93a2102174340ebd53276c36e441c",
   "xlsx_sha256": "c03d347d7c2fa88d02a808592b40f694e1dba991cda0565756a3f80881ffb31e",
   "missing": 1
  },
@@ -4650,12 +4650,12 @@
   "missing": 1
  },
  "karma-lc-sikkim-code-ss-xx-register-of-women-employees@loc-blr": {
-  "html_sha256": "18b544727bf38a1523df87690d39d3620a3ce731c64c32aa8a942acda7d8ba55",
+  "html_sha256": "b26b94815773e524d060593d82d8d769ba2e74b8db95f53b06b1847ad465f4be",
   "xlsx_sha256": "37bc2f2f0b6b3ffe928239f1cc8366e85e8811da1e8261e79c19a1def9464196",
   "missing": 3
  },
  "karma-lc-sikkim-code-ss-xx-register-of-women-employees@loc-mum": {
-  "html_sha256": "30ec1dacb1b73d01096a338daa5fa32940deb1783fa8f77b4213dd8b6989ce1d",
+  "html_sha256": "800bc996351cbb093c900882eb27cf88c5a49817496eeb2faf29b4e1f66ead87",
   "xlsx_sha256": "2a719fe946472980b2d65b482a410853452876fe18f8a0f34cd5bd1d55225c2e",
   "missing": 3
  },
@@ -4670,12 +4670,12 @@
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-ir-vi-register-of-tradeunions@loc-blr": {
-  "html_sha256": "99755c4975088f340c369029390e57d048204248f30491096a72cced3fd4380b",
+  "html_sha256": "cfce8294d1b2147dcf5d20e040c335ba8823617ad2481045405040e8ee5fc6cb",
   "xlsx_sha256": "143869d579fd17fbf61acc9c8756a3d9fac554dda51c4c0d24836cfd8bf2d4b2",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-ir-vi-register-of-tradeunions@loc-mum": {
-  "html_sha256": "0c2d8de75701a5e2bb90fe8b3298dd71bfe09560fa3d2fc8b7fb3d6d5053bccb",
+  "html_sha256": "97d1cda69353847e9958f1a25e5872ad999d69a89abf899283335f4cbf5838f3",
   "xlsx_sha256": "181c2494fd43d7460be3708eb073f365d8b711b65a75e4c8547a9b333c014b74",
   "missing": 1
  },
@@ -4800,22 +4800,22 @@
   "missing": 2
  },
  "karma-lc-tripura-code-oshwc-xiii-register-for-leave-with-wages@loc-blr": {
-  "html_sha256": "8440a42ac4693702233383612e8a84ff84cc959e124185e56cc20f3828d3c9fa",
+  "html_sha256": "e7839562bdd2ba59bf91ca64a21df79c5d8d92d04865de04488298c1b3290df7",
   "xlsx_sha256": "8b9ddc6caa23b3862a67e5665c5260ec9be23ca08e6e0d9c33196329838d44c0",
   "missing": 80
  },
  "karma-lc-tripura-code-oshwc-xiii-register-for-leave-with-wages@loc-mum": {
-  "html_sha256": "c7505ff8c3c1158ecc356db5280ad3aff9fd7b523442f46f400d433b61174d53",
+  "html_sha256": "9da904ef09ea9592718ac759d3276234547e1c43ba10174a2e652e2c25c0e2ae",
   "xlsx_sha256": "9c1dd6cdfd868ee3cf18ced9f88e2d4426e2a499c223eedc15bd559017cc72af",
   "missing": 80
  },
  "karma-lc-tripura-code-ss-xix-register-of-women-employees@loc-blr": {
-  "html_sha256": "555f515f7cd03e6ba4ca48ebe486075ce9cda583d5c786660cf69e2bafc1754f",
+  "html_sha256": "0d367f104d7bd7248373a6609d03c2aaa769f60e6c133e20616ff2ca3c9b8817",
   "xlsx_sha256": "aee8d55a1fffa7f7f3a0a371a7878918df0432fe1cdea67ec0c1c7ee8cb8e1ec",
   "missing": 1
  },
  "karma-lc-tripura-code-ss-xix-register-of-women-employees@loc-mum": {
-  "html_sha256": "81bbae91ef0797a37851cb69df6d27f39a20ecfdad304e1a5440fccf70605585",
+  "html_sha256": "7d7581a948ce4b04ec0808f4e0ba0c5eacfe6dafd464f7a659b66a6239c054a5",
   "xlsx_sha256": "951baf9da122bac9132b69c4a75c115de30dbc3583d9f48639001297a29b4bfa",
   "missing": 1
  },
@@ -4830,12 +4830,12 @@
   "missing": 1
  },
  "karma-lc-uttar-pradesh-code-ss-xxxvi-register-of-women-employee@loc-blr": {
-  "html_sha256": "40bd96366cdbb8f771e599fda405d94994da2cb074c667b23f7f8067a0ba1876",
+  "html_sha256": "5d08472557a2ac9597964cab09bea7de4fb479ca3de5ff115ef3e999f2d6620c",
   "xlsx_sha256": "4acca16b55643752346f6cc80a321dba28bc6708aa410c7fcad098e9cc631367",
   "missing": 1
  },
  "karma-lc-uttar-pradesh-code-ss-xxxvi-register-of-women-employee@loc-mum": {
-  "html_sha256": "a97c69937b59b2bd14a572a3151bdcc2b2e850578950e76065740fddabdbd247",
+  "html_sha256": "cd77464518cce5a977003a82743c53130bc58963b90e9d71ed731520035088bb",
   "xlsx_sha256": "a3d14e47ac48850a29e9e36a2e8ee0cbd107ee1836b1d220afa0dc89b272c631",
   "missing": 1
  },
@@ -4872,22 +4872,22 @@
   "xlsx_sha256": "5bee0cacb2a26534a894d4a55a629620968905296f1ad8644a9986ea61ae9f7b"
  },
  "karma-lc-uttarakhand-code-ss-xxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "6988b5f46ef9806b996825e26fb3f3d05e030d3bcaa2941b88f246703b4d9776",
+  "html_sha256": "7ad0917209a129cb7445c38aca6335d854f559805a2f0835cc6b9ee561de1e7c",
   "xlsx_sha256": "1fed044daa0f35fe7b733bb320ae131d031e1c6e8d4fd07dd66f6a2f96fef6e6",
   "missing": 2
  },
  "karma-lc-uttarakhand-code-ss-xxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "a0a91dc71cbccfea6085d222994b3fa8ec8e092f057f06bd137575d553687a85",
+  "html_sha256": "d2c44abc42a3274e43d99cdfd9b94745935c8eabcd3a25d7b6d178a3bfe14f4c",
   "xlsx_sha256": "e63e5df1f1e11a842a00346d629a626f35ab351fbe527f0d024132389906a487",
   "missing": 2
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-eoc-a-formix-xv-eoc-a-register-of-building-workers@loc-blr": {
-  "html_sha256": "ea00abb1aee6839831d3d7e78e8fe3b91dd10b6c63b3986383da3ce8554119f2",
+  "html_sha256": "1f7aba574ed4be334b33acc9ffb3c2d1bc9726936efa715cce5c5d5fa6525b51",
   "xlsx_sha256": "f812959bf1ce555ecc144f6375b6ad3e371694a7d620a9deda4bf771beeb7b22",
   "missing": 61
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-eoc-a-formix-xv-eoc-a-register-of-building-workers@loc-mum": {
-  "html_sha256": "a1ee6032896b57938c862a1961bfc8c55944e2d08c25e73381b29aa854d875af",
+  "html_sha256": "99cee157b45677a6281775b81c28fdbde693fc473fdae091f36246cf16dbd07f",
   "xlsx_sha256": "fd0075fd19d96fa140b027deb78724012a4d2e28c7e4a4e1949b4a886f2fe991",
   "missing": 61
  },
@@ -4902,12 +4902,12 @@
   "missing": 25
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-d-formii-eoc-bd-muster-roll-wages@loc-blr": {
-  "html_sha256": "1734fb4f0ea523efc11b5f95624a26cbf11c5ab983025273ca3ca894fea416b8",
+  "html_sha256": "bde1cf03c00fa4a7159a9fb5fe3350e9e384dd9591166496ccd6127b7eca9aac",
   "xlsx_sha256": "0d0fb9efc373bb84c4295df021ed52c69055a32afcc9dea68a73b2e76a5c7c7a",
   "missing": 33
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-d-formii-eoc-bd-muster-roll-wages@loc-mum": {
-  "html_sha256": "8fda0f0891318ef421f3f0c07fdc8edb9594c84d7e347c8e68142c471351deff",
+  "html_sha256": "6613919cecf10bb8b09e94292709344c6ecb60223f3c4c541b6a790ecf5a7f32",
   "xlsx_sha256": "0a6274e11a758f074002f3989a90d35e53b49bfd159fc10990e2285a66275491",
   "missing": 33
  },
@@ -4922,32 +4922,32 @@
   "missing": 18
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-xxiii-injury-register@loc-blr": {
-  "html_sha256": "5ebabbf9d0b5e93166f6eab567bc42feccc35d7bb4a6a3bfcb587ec6e477cc0b",
+  "html_sha256": "27403536fb0f9297ab26cc3e1150fb6562c15695e1902cca403519cd9b507aa3",
   "xlsx_sha256": "070b84d691a23d951dd0d3d4e657df0a4b1b0429fd3ab6ca93b093d0d99fc749",
   "missing": 12
  },
  "karma-ol-andaman-and-nicobar-islands-bocw-xxiii-injury-register@loc-mum": {
-  "html_sha256": "6ec060149f30c82e607fd6ed22d25f00757d1cd25a92b59261d0871934547300",
+  "html_sha256": "1504987c15d7f7bb86ee7525c1dede18ab0efb5c71fb84e3a45bfe383a35411d",
   "xlsx_sha256": "60ec3c792daf077281bee45b8ca22a171b29728a11a3fed83550d51c1504076b",
   "missing": 12
  },
  "karma-ol-central-apprentices-format-apprentices-register@loc-blr": {
-  "html_sha256": "27113c4f51e62c1cada1fd634dbe417f354bfb3fa802f52bc11806694ff66c31",
+  "html_sha256": "2a66ffe6a74d0252af6cf332cc838cf771ca426c1c66f0132f9b2c53d4ac2612",
   "xlsx_sha256": "511de9825c4ba9c07cc6048391a395d17cbed0ec9e598537eccefdfed2699aae",
   "missing": 36
  },
  "karma-ol-central-apprentices-format-apprentices-register@loc-mum": {
-  "html_sha256": "27113c4f51e62c1cada1fd634dbe417f354bfb3fa802f52bc11806694ff66c31",
+  "html_sha256": "2a66ffe6a74d0252af6cf332cc838cf771ca426c1c66f0132f9b2c53d4ac2612",
   "xlsx_sha256": "511de9825c4ba9c07cc6048391a395d17cbed0ec9e598537eccefdfed2699aae",
   "missing": 36
  },
  "karma-ol-central-bocw-a-eoc-form-a-register-of-building-workers@loc-blr": {
-  "html_sha256": "52fe5c5fc1a25a6c2bc0a99eac4509062243e6f4a6cd2cf4d6d1966129a9e1a0",
+  "html_sha256": "5714c4e6ac7c66a824e45c2123607b1d677051022e4650f979389fc6a51557bf",
   "xlsx_sha256": "f73027af994a075b1fa4a620510ab28799357b54799858b7cfb44ec1bbe61245",
   "missing": 61
  },
  "karma-ol-central-bocw-a-eoc-form-a-register-of-building-workers@loc-mum": {
-  "html_sha256": "c3934b73fcb7a3bf833b6c17140d0e46db4d2522030df82d8fc1069603af6bbc",
+  "html_sha256": "9320f8958fca7a190170df51eac6d1928b87eb7911b93cdd712e61241eebddbd",
   "xlsx_sha256": "1d5be15285e901943994f587015477ea43d47573a405622f71e6b8800577b216",
   "missing": 61
  },
@@ -4962,22 +4962,22 @@
   "missing": 18
  },
  "karma-ol-central-bocw-bd-eoc-form-bd-muster-roll-wages@loc-blr": {
-  "html_sha256": "d0051b9c0222835738584f327543d325c636bcf09d2256ba8377767d72a2f8ba",
+  "html_sha256": "81a4f787c47e7f210686875f97cb1863397eadb65b8cf1fc00eaa77fe66c26a1",
   "xlsx_sha256": "546d14beac27a34815e3400cc8016a5fa7c05b94686c7960d1fe4e3c6430f814",
   "missing": 33
  },
  "karma-ol-central-bocw-bd-eoc-form-bd-muster-roll-wages@loc-mum": {
-  "html_sha256": "eec0abf74feda9b6fee24225e43097803b1a15f7a39ad9597238b1ba44a999ea",
+  "html_sha256": "d22530af5d92bb1aef7e9ed8a9dbceb32161861f5fe3016c3354a299c3463681",
   "xlsx_sha256": "b166917c5feee121e0894be07f1c8bc238d5e77ea077542a5761e0e10ae37445",
   "missing": 33
  },
  "karma-ol-central-bocw-ii-muster-roll-cum-wages-register-form-ii@loc-blr": {
-  "html_sha256": "73aaaf96a0004ba1a69001d9a2ed9a05fc888e48f12a94ac86d391db8a1e9a39",
+  "html_sha256": "7d50043167dad89076fe4b1f2b2c0604ac2f96a6c82ad951a18a940477ab61bf",
   "xlsx_sha256": "2a1352d7db823a57ff1c7f6fdd16475d1220ca25da63367897eefc1953af7967",
   "missing": 30
  },
  "karma-ol-central-bocw-ii-muster-roll-cum-wages-register-form-ii@loc-mum": {
-  "html_sha256": "03a741b116238c9480c8d29e10da06f4b797d69733981b21db6a0367f46a68d9",
+  "html_sha256": "c69abc48971a56e6e097b34b1e5e2d6a681f10fc06c22e20c7951ece0f23ca0b",
   "xlsx_sha256": "3d45e1508181118c043a71b5683e32ce59773dc3178839344d8ffbd32391552e",
   "missing": 30
  },
@@ -5052,12 +5052,12 @@
   "missing": 72
  },
  "karma-ol-central-clpra-format-child-labour-register@loc-blr": {
-  "html_sha256": "e4368bc642123a664abd51745ef3f07d079f295e02407f5fdd0395d02df8fb27",
+  "html_sha256": "8be7fb40078b5acae0eaa98ce6878ee3b117b3a47e07aa2e5a690e8629ab4ca4",
   "xlsx_sha256": "d343e7a8278734e25e2196707eec7102fb503ef6dc6a653c75a2c43e4357fb27",
   "missing": 36
  },
  "karma-ol-central-clpra-format-child-labour-register@loc-mum": {
-  "html_sha256": "e4368bc642123a664abd51745ef3f07d079f295e02407f5fdd0395d02df8fb27",
+  "html_sha256": "8be7fb40078b5acae0eaa98ce6878ee3b117b3a47e07aa2e5a690e8629ab4ca4",
   "xlsx_sha256": "d343e7a8278734e25e2196707eec7102fb503ef6dc6a653c75a2c43e4357fb27",
   "missing": 36
  },
@@ -5082,12 +5082,12 @@
   "missing": 15
  },
  "karma-ol-central-clra-b-eoc-form-b-wage-register@loc-blr": {
-  "html_sha256": "5d168272b16332d7c08682b387c179d23c78b464dc1717ad69e812ad4c362bce",
+  "html_sha256": "aad4eec690cdb25b6dbe208177afcd7b921f69cb336c13822fcb63654ea78ab2",
   "xlsx_sha256": "e350ec94f478bd3ec94b3d29bc62c84991ca65fda8f4b061f25fddde1d191252",
   "missing": 54
  },
  "karma-ol-central-clra-b-eoc-form-b-wage-register@loc-mum": {
-  "html_sha256": "82cf2227e624564cc194b856e21080e015a95385cd68c424a0f744adc0a8092e",
+  "html_sha256": "e91fab7664204df466a092b1c9b975876e5bb8162ea8f9748ea665633d4d222d",
   "xlsx_sha256": "638111d5e0b333fd08996a66b9056cb11d78daf4b1aa66a9de81ac0b8cadcade",
   "missing": 54
  },
@@ -5120,22 +5120,22 @@
   "missing": 72
  },
  "karma-ol-central-clra-xvi-muster-roll@loc-blr": {
-  "html_sha256": "68ba35cbe37a4d7f9a62a1c6ad86950a6a87f91acaf579f7da9f681a374097ac",
+  "html_sha256": "95b46512118f4d14051768badeec45bb2352325db4ef99fdb6c0354b20856cd8",
   "xlsx_sha256": "5360728863588da4502b51535bc35fb67fe213c96d010214558bcbb3af9cb56b",
   "missing": 12
  },
  "karma-ol-central-clra-xvi-muster-roll@loc-mum": {
-  "html_sha256": "56f510baf4ac5364c5abb9329ef767a31a7814b6f5d04149e7f27ed19bc785db",
+  "html_sha256": "3e5f9d6a67bb0382fe0ae6a15cde49d40107be6ce0afa0c501bd48c6cc710b8d",
   "xlsx_sha256": "2baf43501e6d1e9122330fbf69487cb8b527917a9284099fee09fa5ea0e9ab16",
   "missing": 12
  },
  "karma-ol-central-clra-xvii-register-of-wages@loc-blr": {
-  "html_sha256": "d832e714da9a6b9a0501d9fba07bfd89b2837b2ef1729508d6e70e897481d549",
+  "html_sha256": "d5cc3aa543ca56a7c47affdfc4424549260a8a32d4c342dec265214c8c999879",
   "xlsx_sha256": "6d79d6056ff824a99f4fa2caec8ab5be010e4d7f2cb7214abec6a245018dc8af",
   "missing": 21
  },
  "karma-ol-central-clra-xvii-register-of-wages@loc-mum": {
-  "html_sha256": "08292cd23a0fcfba5557989c8281ed2de722269bd8de37ab1e4ac54bc3fba673",
+  "html_sha256": "8be81b541d7b92ec9e07753dccf56ed5777c55333cdc175ea0d70c7307be003a",
   "xlsx_sha256": "abb358a657dcf2d36f5405fb70ac04ca496e797d07b64fcd23ce87c29be5a4d9",
   "missing": 21
  },
@@ -5180,22 +5180,22 @@
   "missing": 21
  },
  "karma-ol-central-common-x-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "19c9f33e29c5b9ca7119c350995dd734389cf9a1246ce413581d7705461b6883",
+  "html_sha256": "93dab96b2e58237e4b2a39c8dc0c513c9966cd7700e50554a1f5b639056664cb",
   "xlsx_sha256": "6d9936c53509c6b65801e49899d49888d0e5246d4188a30c69a72d07a51d6fb1",
   "missing": 33
  },
  "karma-ol-central-common-x-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "a123a9e0ec653f88af143c835282f2a18f10331935c6cc42f9b837f74570e013",
+  "html_sha256": "dcadc6931ba3e2c1b045f42206ef0c7f5fcd282e61145b6633b1c997a9f25d3a",
   "xlsx_sha256": "668bc65f77323251a870e202b945ea1b0cb1f5d0dfd6f982d70633dd142ea385",
   "missing": 33
  },
  "karma-ol-central-ec-format-workmens-compensation-register@loc-blr": {
-  "html_sha256": "3289aad92db5c71777dd732bbec084b1f2d5793d11ab91a4a2028720d36db7d3",
+  "html_sha256": "e30a66c3c0284b095ff6ea5d85580a784a1fdda3164f77a3e369b752364669ea",
   "xlsx_sha256": "6f3bc5012931003e95ca702bddeb95371bb816aea260f7040c0128baca0e6a35",
   "missing": 48
  },
  "karma-ol-central-ec-format-workmens-compensation-register@loc-mum": {
-  "html_sha256": "32e78314a7de46a2f61480d163b8cf1d33372acff759a62678ae44d5590fc9ea",
+  "html_sha256": "481b9e79d25f3fa2e4d6c5de2ba1b29443e70b680dda99d1ffc387a9f01fdd51",
   "xlsx_sha256": "34ac2648d193518e31a749fc24c788996cd532f5098d40efd8a8b9d5ac2bdd0c",
   "missing": 48
  },
@@ -5210,32 +5210,32 @@
   "missing": 12
  },
  "karma-ol-central-eoc-a-format-of-employee-register-part-a-for-a@loc-blr": {
-  "html_sha256": "df6b9bbea05b10194e2652a1dd74a7d5d53cb2e9eec39933f8b37236180a721a",
+  "html_sha256": "f50df2c3c0defe9d70496bce8a658a826e954d149c7ced35ab2411e7ca24ad65",
   "xlsx_sha256": "d22a1df50a614494efe274e9521d4d770e900b9e0328552367e786db29f11728",
   "missing": 243
  },
  "karma-ol-central-eoc-a-format-of-employee-register-part-a-for-a@loc-mum": {
-  "html_sha256": "daeaeca268b90abbeb9424a8ff55833acf4ac9b6206b71279d50bfc0d267ebd8",
+  "html_sha256": "b9bf5970428a5906d1c8492f130c1f070b6b1009ad37731dd0ab048eb8f746a4",
   "xlsx_sha256": "694d56377db1a99b5b44bd6dbdd1e707fceec224721a33054e0fb796bc3a21ba",
   "missing": 243
  },
  "karma-ol-central-eoc-b-form-b-register-of-wages@loc-blr": {
-  "html_sha256": "efe82aceb1b5bec4bbb326f277404299acc9498bbe8873e759f96c6e458772f3",
+  "html_sha256": "c61d83d4141ffb5ddbc5f493047366b400b6406327386719968da1fd885119fd",
   "xlsx_sha256": "5b222eedaf0dcee70f4c6a13c29682afe3be683617bcd445aac945261ab038bb",
   "missing": 33
  },
  "karma-ol-central-eoc-b-form-b-register-of-wages@loc-mum": {
-  "html_sha256": "0d2a4df78072b29f6106db486af6a08ed5c5c62c3e6144488017792a24b41e0b",
+  "html_sha256": "fca48d58c1670ef3b2564828ce70d24f91f1d8a392e44d59bb4e055a69536846",
   "xlsx_sha256": "6f5e342010fe2164b4d0ce25ac573211c47c6c4390fd25ad02f64bba279085ce",
   "missing": 33
  },
  "karma-ol-central-eoc-b-format-for-wage-register@loc-blr": {
-  "html_sha256": "8dfcc3e52d6682056965c847d8716e6f039337d688291a3cc93c9ad96ed39809",
+  "html_sha256": "799de7dcde81e3389c06d8ca6591183be6f64a1d26cf9e75b8c82c94724f937c",
   "xlsx_sha256": "b249a58ece76b7500b09528a2574299640acc2912bd8a2ac193c0bf4b2ee7dab",
   "missing": 115
  },
  "karma-ol-central-eoc-b-format-for-wage-register@loc-mum": {
-  "html_sha256": "0ee5464e644d347c3e1bc5541cf03425d8048d0d1ed2bb3d00ee3da436a246d5",
+  "html_sha256": "ffeed54725de76741a3c749248ffb41049fafa62942eafc66551c6a2574f2ca7",
   "xlsx_sha256": "03effcac06f4d57152be701493dd1e783f0a9a6eb2d3785f52a929a32459f93b",
   "missing": 115
  },
@@ -5260,32 +5260,32 @@
   "missing": 597
  },
  "karma-ol-central-eoc-e-eoc-form-e-leave-register@loc-blr": {
-  "html_sha256": "1385ffd4e746431a215ff0e727b760d8efd3cda91bc64b471a60763f8fc2393c",
+  "html_sha256": "ac09993524a95d42ef75f1ec7dceb20bdcac6b94a3326a3c4e1f1f31c4558c85",
   "xlsx_sha256": "26a847b1bd7a7a8d16d5c1db93a245f113dba0afac5752882223458c5701cde0",
   "missing": 132
  },
  "karma-ol-central-eoc-e-eoc-form-e-leave-register@loc-mum": {
-  "html_sha256": "fb5cadac746b64a9305d7402f876c45171330e4706e6757b9965df0fd015add5",
+  "html_sha256": "79b6f7b43c4207fd6cdd30ea7b1a4766fc8c6b9ab241140ad0c7ddf4e2759f10",
   "xlsx_sha256": "66085dbe1640dbcd64daf21f4c4f5a390bbb8356430de07fd96040d5327ff25a",
   "missing": 132
  },
  "karma-ol-central-eoc-e-format-of-register-of-rest-leave-leave-w@loc-blr": {
-  "html_sha256": "caae58dbbdcf5fa23482e330990da10570dc3aaaa3d4ff894f505e002bb56ac2",
+  "html_sha256": "063c10f86d0f3e914e573db9b391637a10c205846b236fbe4bffa7cddd1308a2",
   "xlsx_sha256": "c984c956c23813a96e62bb6c8aaf97291db669482e110c740e0c661825507d8d",
   "missing": 25
  },
  "karma-ol-central-eoc-e-format-of-register-of-rest-leave-leave-w@loc-mum": {
-  "html_sha256": "dcaa20216524cea1c560cccd7226254e48e738f1f1106b1dfb4b5cac36c3fc09",
+  "html_sha256": "955c385251df1cc7a36027d6f8f28a46f11fed848487f043f93818597459cf8f",
   "xlsx_sha256": "c5b91d9ec86ccf8747187dd46eaaffb17c360b9397e44516abf109f8a3113fd3",
   "missing": 25
  },
  "karma-ol-central-er-b-er-eoc-form-b-register@loc-blr": {
-  "html_sha256": "88f5fffce2639e20614d0e00e88981c53fceeec8dc801201597906b42200fe03",
+  "html_sha256": "30e9b8bbd8150fc9557361bf6de991968c232acd291a43d2f836eddafe096c43",
   "xlsx_sha256": "f262c74f424aa5fed0f1451e8ffdd1d00886fc4df8c90492ea4bc939385ea65b",
   "missing": 36
  },
  "karma-ol-central-er-b-er-eoc-form-b-register@loc-mum": {
-  "html_sha256": "7b3b89873e47d00286e6febf8fa8197785de2829c03f6c81f8481139120f0289",
+  "html_sha256": "b7c8466d4ec0c1ea24c0ca302b374bc91675f55a0321b2cd59c23bb6e18b7d62",
   "xlsx_sha256": "d23539e9c8250b762e6a22c619519640a844786530366f3b09d03f6ebdc3bc0b",
   "missing": 36
  },
@@ -5320,32 +5320,32 @@
   "missing": 1
  },
  "karma-ol-central-esi-6-esi-form6-register-of-employees@loc-blr": {
-  "html_sha256": "266212374d4a248306a689e4e56a39afa5b834694b1ccb3459401bd9b25c0ef8",
+  "html_sha256": "b7733210275d18bbd85c234ce6f2b90bb0b19e8322803946dcd64668567e2d71",
   "xlsx_sha256": "ef5f13755a99e9bc44aab5b5e76d7c0ab5269ad64f382ab6db31e4943dc03773",
   "missing": 49
  },
  "karma-ol-central-esi-6-esi-form6-register-of-employees@loc-mum": {
-  "html_sha256": "36542bb7067f69ec624768b332a84d626afef516b1f46aa2bbd5dab8edc8957f",
+  "html_sha256": "53d162504d0fefb575c5e76f2e1e0e9895ace982805fc1fbe54e5e6f6d277bf3",
   "xlsx_sha256": "00d51dd1a410fa176f1da43fca4f012a42e40b3b21773205c53e7908fe70b299",
   "missing": 49
  },
  "karma-ol-central-esi-7-esi-form7-accident-book@loc-blr": {
-  "html_sha256": "cc3a824e2ab0e83c355399c961ca05e679a4898c1dca721f23582ae80c81edf0",
+  "html_sha256": "cff5da6eaed4ac0bfd15579b83550e0a6c7f99c33741eaf84c843898d71558b7",
   "xlsx_sha256": "0454470c20aef6c7452f80fc9cff33b4b19a8a33868533911b0d25efc294c752",
   "missing": 1
  },
  "karma-ol-central-esi-7-esi-form7-accident-book@loc-mum": {
-  "html_sha256": "cc3a824e2ab0e83c355399c961ca05e679a4898c1dca721f23582ae80c81edf0",
+  "html_sha256": "cff5da6eaed4ac0bfd15579b83550e0a6c7f99c33741eaf84c843898d71558b7",
   "xlsx_sha256": "0454470c20aef6c7452f80fc9cff33b4b19a8a33868533911b0d25efc294c752",
   "missing": 1
  },
  "karma-ol-central-factories-20-form20-register-of-leave-may2025@loc-blr": {
-  "html_sha256": "85fd5d27d577ef965c3710a9566ffd9cf760ae419a487c8aa16e4072868f2815",
+  "html_sha256": "e54275354b38bcc4b4c463f3f24c25dab8ad567cd54d1f635c28d5779e0fa475",
   "xlsx_sha256": "37f5bb335dbff0179f46440430b3ed2601befa74f1621c2004eca471abe08bce",
   "missing": 109
  },
  "karma-ol-central-factories-20-form20-register-of-leave-may2025@loc-mum": {
-  "html_sha256": "77df328c8ef73c18b7909766ba7469e9f77c3385c7fadbfea045453e9b92ff50",
+  "html_sha256": "56634b0c94c3dba3ccc6f7af5c3c9af6744a15b801a376b68571b66aa0e17e22",
   "xlsx_sha256": "a260716391b02d3dd5b69526c13edccda1c73df1cf1c2e3a094a8a51eb1ae9e1",
   "missing": 109
  },
@@ -5358,42 +5358,42 @@
   "xlsx_sha256": "3c745575ba5fe29a5aff892094b7b2bc4a47b0ac0c9c172043c014cc56581fb3"
  },
  "karma-ol-central-factories-format-part-ii-muster-roll@loc-blr": {
-  "html_sha256": "8fb2bfede1f3d44b42defea7b8311e0c0310bc0a331fdc5f781f424aebae2a7d",
+  "html_sha256": "817c6af0799cd9605747a539ac15472d55ab6452881fb99621fe4af2be35a1a2",
   "xlsx_sha256": "5d394c46b2186837996022efc451db1efd8e69a22e3684e841a259e9f9e1bb51",
   "missing": 12
  },
  "karma-ol-central-factories-format-part-ii-muster-roll@loc-mum": {
-  "html_sha256": "376ca3ea4d818eaa72a53f013e327f74e48a064f5414fab878d0ab4194c554c4",
+  "html_sha256": "30c5818113058d18815fc1f6303644107d9de4379d1633feac7d11ff0891c3d1",
   "xlsx_sha256": "df95b6615597b392b0c0c8b6261bc4ef3ebcef2d7af0b41765839af94e1698d5",
   "missing": 12
  },
  "karma-ol-central-factories-ii-form-ii-wage-register@loc-blr": {
-  "html_sha256": "7fd6e0244ad09448d1419e1c14fa78c16bb5503b12eb6a6cbe0bc95d311f032f",
+  "html_sha256": "4845e18d1bba756d270e9bcaaad9cdf69beb4010ee6846713a1ced7d09ff94dc",
   "xlsx_sha256": "80a1397f9abb145a0a1eb57d4ff6129df00b7d74219c7872a75427a6a7ca47b4",
   "missing": 174
  },
  "karma-ol-central-factories-ii-form-ii-wage-register@loc-mum": {
-  "html_sha256": "fe85331ef9dfdee4c809632db9051fb25a210135c2672d06678c6370cfbde426",
+  "html_sha256": "ba4d41e16f7781bf78f1d88eb4925c213f63f0cd347e5277ccd8e4831b9be59e",
   "xlsx_sha256": "4def9757d9d6ae22fa9adf140d8d163ed632deba20ef9dfc46832442c38ecd17",
   "missing": 174
  },
  "karma-ol-central-iesoa-format-standing-orders-register@loc-blr": {
-  "html_sha256": "d126e904b9a3502be91f49e86ac25217c8a244379a5adcd97a869d64715184ab",
+  "html_sha256": "455e22eb9c269b91c68cbfb335935e0a07252c8abc65fac66b19966631100793",
   "xlsx_sha256": "8b533167577f2ec5d8fed1788b09886652bd0a2f70ad1fdc348c722b7206f7e6",
   "missing": 12
  },
  "karma-ol-central-iesoa-format-standing-orders-register@loc-mum": {
-  "html_sha256": "d126e904b9a3502be91f49e86ac25217c8a244379a5adcd97a869d64715184ab",
+  "html_sha256": "455e22eb9c269b91c68cbfb335935e0a07252c8abc65fac66b19966631100793",
   "xlsx_sha256": "8b533167577f2ec5d8fed1788b09886652bd0a2f70ad1fdc348c722b7206f7e6",
   "missing": 12
  },
  "karma-ol-central-ismw-a-eoc-form-a-register-of-migrant-workmen@loc-blr": {
-  "html_sha256": "7a607dca27f2dc608a0d152b4e9cbb3ddb0224e64a9b0fa56b447ec83c9b85cc",
+  "html_sha256": "5ef3c08ff7b916d3975a15ec430098aaece9c156638cb22ed126871997c19596",
   "xlsx_sha256": "30852ae22366feb8c36ceeacb67286c3b653f714d8b68d6ce35920bfa7a99bc2",
   "missing": 2
  },
  "karma-ol-central-ismw-a-eoc-form-a-register-of-migrant-workmen@loc-mum": {
-  "html_sha256": "7a607dca27f2dc608a0d152b4e9cbb3ddb0224e64a9b0fa56b447ec83c9b85cc",
+  "html_sha256": "5ef3c08ff7b916d3975a15ec430098aaece9c156638cb22ed126871997c19596",
   "xlsx_sha256": "30852ae22366feb8c36ceeacb67286c3b653f714d8b68d6ce35920bfa7a99bc2",
   "missing": 2
  },
@@ -5426,82 +5426,82 @@
   "xlsx_sha256": "c898bcbcabee3f5e5bbf91508d9c72335dc03d795fd8c91eeefc844e7e5eb48f"
  },
  "karma-ol-central-mb-a-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "1e27e8174304c0ba8850311862241fea413314df5df8e2f56dee62c022ebf7ec",
+  "html_sha256": "7f2a580c243212298ed60319efbd6ac33966402eab42d0f35aa7761024af2d5a",
   "xlsx_sha256": "de95ff279bcab9278280d444f91d618083aad77154ecb669246d3b77505250d2",
   "missing": 1
  },
  "karma-ol-central-mb-a-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "f0214d15f0cbb3e0e67e33a476b68aabe64aef76717e3fa8e825b01cb582dbec",
+  "html_sha256": "e8423a15301284bad09fccc69db5a47d6c4f85bfa120e2f46267c0ce99a0e915",
   "xlsx_sha256": "90a32fd617462af832571c2ac7165c72b41f386d544fd6007aa1a5e9fa5f9231",
   "missing": 1
  },
  "karma-ol-central-mb-format-mb-maternity-benefit-register052025@loc-blr": {
-  "html_sha256": "41a339b1eabb5f5ca61dde94c348452ac3b5e295471861549a76e711ea9424cd",
+  "html_sha256": "935b69f2f347c120514c077f14e7c28aae32131d7364a8c0b0c900773c17a36a",
   "xlsx_sha256": "a327c60e8717128da752d233643d6c393b728e33506edf95fb51df435834446a",
   "missing": 1
  },
  "karma-ol-central-mb-format-mb-maternity-benefit-register052025@loc-mum": {
-  "html_sha256": "5841fc3a0a8dd83728a69621b91f650c9002825c111775e837cec1038ec26b34",
+  "html_sha256": "1910dadca2b23072f1dc49399dc442aeeca67b29c8cd0b8bb766d7af1ccc6d99",
   "xlsx_sha256": "cd938baa29957e63fd16f671aa1f31a3230e3f33e68a9fa7d8db497f8a854920",
   "missing": 1
  },
  "karma-ol-central-mw-iv-overtime-register-for-workers@loc-blr": {
-  "html_sha256": "b66d2dd3823fba8b8f9d66e3a6b263a7ab3f5d88e92bac7cce627b5fb7d339a0",
+  "html_sha256": "30dea225160666d7d05440a21fcfbb1fbeb6710e6f88fac6b9b89cea74d8d003",
   "xlsx_sha256": "61d6a69682569a973331bb9cd6ee8411d11c876586b10cf228ca9491ebdc5f2d",
   "missing": 24
  },
  "karma-ol-central-mw-iv-overtime-register-for-workers@loc-mum": {
-  "html_sha256": "7825b96a785fa246880ed20ab5eb9b13ddb660fc6883c6aeb86abc7ea05a22ee",
+  "html_sha256": "049fc4f98953f3dd45b4df29d58501a4264ebe8a44bf4ac9e64db346e327916c",
   "xlsx_sha256": "2cbf83b56224ca49b8bf26aae66ad1878624e880ddf246f854b31435efdbd2af",
   "missing": 24
  },
  "karma-ol-central-mw-v-muster-roll@loc-blr": {
-  "html_sha256": "ec652d83cb2ed2e0ebe4f9445963c2915bc9b66e122c7c66ba19ace8b4fa30b7",
+  "html_sha256": "af09d8717fa0e341e3d7c1fdf2419f47f4f7aa216a5249e0358a3953db1d82b6",
   "xlsx_sha256": "23b74ef6f853751e752025f3524c57cf19881448d831b446cfb93dd25ca2fdcc",
   "missing": 12
  },
  "karma-ol-central-mw-v-muster-roll@loc-mum": {
-  "html_sha256": "5946fa546c2fdc5b60247b0ee4d189f06c5abb136b77521a34ec55760c86cd8b",
+  "html_sha256": "06b5e11b8513e775f1752b7268419e2fcc9cdd122d22d037793303a5ebb59786",
   "xlsx_sha256": "7e2e6f971123c4cfcc8167b8852184a9cdebb5d6c1d2c0a0cf691f2929c90975",
   "missing": 12
  },
  "karma-ol-central-mw-x-register-of-wages@loc-blr": {
-  "html_sha256": "461c66dc50c919b94ef4e835238958385ef3c395dfa111618e5a3b87bdf08ff8",
+  "html_sha256": "5ee528a834e4e288f8c9e43aa35b1dd35500562ff4df36899e29a67a2d311513",
   "xlsx_sha256": "a9dc0e3c9778c25e83b733fe300de147351f09666c38d601e15b4074dd60e5c3",
   "missing": 21
  },
  "karma-ol-central-mw-x-register-of-wages@loc-mum": {
-  "html_sha256": "6aae2f5c1754a405621f9b7bdc093e718c4b495920299144c5557273557f9f5b",
+  "html_sha256": "f5b754e4776b26d3b2173ebd321ee3043fb563fb2e7fb4dff5c9b434aa6c501a",
   "xlsx_sha256": "a4f243563ad9b644119af577f3c57f46e50584de33a896305cf8ffef1b1bc547",
   "missing": 21
  },
  "karma-ol-central-pf-format-epf-register-of-employees@loc-blr": {
-  "html_sha256": "4943ee9778d76cb42a4a688f9dd6b5317a1f1d61c0a5170aebd493f5734bf530",
+  "html_sha256": "2ce7a185cfbbf595ab07378fb46e3e7cb65eb22fcc6118f55d0f1e8e3cdb3401",
   "xlsx_sha256": "f9e8b34b0625438f3673a7c25a13b8c9b9ceca9fa2192544204e4f5c1a6ef3c7",
   "missing": 61
  },
  "karma-ol-central-pf-format-epf-register-of-employees@loc-mum": {
-  "html_sha256": "93124cea4e486fdb7173134a7956cb81f839b8b696465bb9ff918768357e334b",
+  "html_sha256": "866ecdf519e5428406d8497f6e147979ce281452e2b2e186a6889d0c89759848",
   "xlsx_sha256": "c04dc3ba3ea263efde2a3984a55e0a1d0b463f86d33fb0e1859b08a6c6edd2f0",
   "missing": 61
  },
  "se-andhra-pradesh-andhra-pradesh-leave-format@loc-blr": {
-  "html_sha256": "1f95484cfe9bc53e1e9000118f54f7076072a7e752c40afcda28181475839a9f",
-  "xlsx_sha256": "d4b01173c2cba92ac9f391c5331e8813e36532cf9ad6ab1693042075cb6ac31a",
+  "html_sha256": "4a3b562904da7acd42287f65ef7e2725d09d63a983a914ff5a6c892e43c5f967",
+  "xlsx_sha256": "f9483c8ebe9ab16a8aa2985c1c622e6c45e72cfcc547e9db25f0e08477bcd956",
   "missing": 61
  },
  "se-andhra-pradesh-andhra-pradesh-leave-format@loc-mum": {
-  "html_sha256": "d6d52d3b1a5ace1faacc23f64eb737a775a2fe4f920870efa17c66b469e18fc5",
-  "xlsx_sha256": "35b4c0fb65b2190ab1c862206034e64bf5cfb068cd2e0ce2a7f31aeb67705e96",
+  "html_sha256": "c5e06ca3e70b223e3f2b81225c3622c09eb170965f1ba62559e5e53bd1ca2046",
+  "xlsx_sha256": "be01c1e2df5faf00a30bf017c23823a635f96d327a5df06c26885f5633dec47b",
   "missing": 61
  },
  "se-andhra-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-andhra-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -5536,32 +5536,32 @@
   "missing": 1
  },
  "se-andhra-pradesh-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "f9b752aed81b1ceb628db6e9e333992c7d9aff5bcaed0347b6c3136318d34efa",
+  "html_sha256": "eeca80405bdd35b511307defe43d453118aa6a94514affcf8e0aa7cf75cda38f",
   "xlsx_sha256": "dba219daf56c150c22510c4930dc8fa76d9d58e2f13cb7bb91ded0fae031da3f",
   "missing": 27
  },
  "se-andhra-pradesh-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "70bb92ee522c8d9eaf49e6a6f4d04dcd4434500f5a69cedc90d46c9089ed68d4",
+  "html_sha256": "0bce81c1bf21d031c29b550537c8c2bf13133dc6c2f6c40591383190eca93b43",
   "xlsx_sha256": "06f77d928b38342dca03a68ef8537e40ba17cb2d03ebc1d8ec720592d8c538dd",
   "missing": 27
  },
  "se-andhra-pradesh-form-v-muster-roll@loc-blr": {
-  "html_sha256": "b85297de47df506b1823fc598927b23170f5470e8c9a55962b34b5cd35a007b4",
+  "html_sha256": "e68305971f79c042cd9caa32fa75484ba123d5e3d7c7f1bd218ba4a6055e1d0c",
   "xlsx_sha256": "b15a77c42e77a5b4e67d05d5d78c545884f899dcc0dd07972d2029b924d06413",
   "missing": 12
  },
  "se-andhra-pradesh-form-v-muster-roll@loc-mum": {
-  "html_sha256": "7323c4e510953ef5f31eb5517dfe893023db7687630a1fa422bdc00bdc3c7bbc",
+  "html_sha256": "22a9e14d35f3e3f24f496d484732620ddf18d7ea6eb05847382f08634f71f5fa",
   "xlsx_sha256": "ef26e288468e9b74fccc1217435419d753de21076d4666eaa9081a4e8983af37",
   "missing": 12
  },
  "se-andhra-pradesh-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "90d99854969df85c4e3567faa8b6dea94732b4f220f37026513b30be0cc96a13",
+  "html_sha256": "92c1c2b97e46e3b63b9ad11f7480f3063b39d43e75605515ed0d3bf9067048ad",
   "xlsx_sha256": "abef4f0230723129bf4ec17a6d855fdabe1cd3d3c6f531d71045cd8d0039a5bc",
   "missing": 105
  },
  "se-andhra-pradesh-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "61d1754bf627cd4c156d64067269fa364bfe51df83481f1af0153782506ff10b",
+  "html_sha256": "b1a0e499435553ce7d23943005b26631abcda11323bd3f47e6cbcf9ede5f29dc",
   "xlsx_sha256": "6720890e7f0aa4b6003ea644e52dc16a38593cde981e160a7a2466f20367aa3b",
   "missing": 105
  },
@@ -5584,12 +5584,12 @@
   "missing": 85
  },
  "se-assam-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-assam-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -5634,22 +5634,22 @@
   "missing": 12
  },
  "se-assam-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "ddcc26287d228b6f3bf1efaac3a0e8218769c4562ba3be68364fbe6fe48b125c",
+  "html_sha256": "9b5e217f2f65e78a26917767dda4fa37841f035810978a83b7278d6a9bf82e16",
   "xlsx_sha256": "039200a93b0af77fc0c31786f44ee59bebe2bb031486455e390488fe9661802c",
   "missing": 27
  },
  "se-assam-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "fdcf052288e0aa9efb9512c18c14a9c32523203157614d2fc7955b9da95fddf4",
+  "html_sha256": "65570fc611db04e183d40a522cd9468d7c429871412c73965179c1a2a0a9d1e9",
   "xlsx_sha256": "ca613d3d498b98232a2d4c968fea256c999a1444a6a90b23e960bb91a5aa8050",
   "missing": 27
  },
  "se-assam-form-v-muster-roll@loc-blr": {
-  "html_sha256": "d9081058d7529adc908e6e4e8d274a10bd01d698b3b6ae35785cd4fbd49e53f9",
+  "html_sha256": "9f528b287ecd2064a982f89d67f6aa8278c55e3a3af26d06110f7f27832ed46b",
   "xlsx_sha256": "c03d0c22295f772b28348e03cf3a65579bc622061255f1a74b82143e643894c6",
   "missing": 12
  },
  "se-assam-form-v-muster-roll@loc-mum": {
-  "html_sha256": "942f483a99833b5b1192e4a6b6fad8a986724a9d26d2c647d1c0dfd5399a5225",
+  "html_sha256": "a486d51a78cd331d8b2bed12240885de76818177cf0d3abe58c91bd2704b493c",
   "xlsx_sha256": "787c3ae0ea6e3063477026ce9788c44fe269810a247813b9dda8a3b1f5141a52",
   "missing": 12
  },
@@ -5664,12 +5664,12 @@
   "missing": 12
  },
  "se-bihar-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-bihar-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -5704,12 +5704,12 @@
   "missing": 1
  },
  "se-bihar-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "93dbd0323a595999a6207cd5ab30d82d2aede7dfb340d79cc9aad934f9a830ca",
+  "html_sha256": "e05c3a46eb3455981cd804c17e6be99a203e260021d06bd06b0ecc8d35cbbb9d",
   "xlsx_sha256": "ee2006d1bc192da4720f5c95eef90150d689259bb72eed3d49412b4530be74d2",
   "missing": 27
  },
  "se-bihar-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "9719332c1f76ff994601b19260fcdfa9e60a79c797f20aa84483813801362d6d",
+  "html_sha256": "a518c2d3ed5cf96e469a2e806454452bdedc2b1e923788aa3dc4ddc0b981a527",
   "xlsx_sha256": "8df6a4150d31814c4730126e1ae80419fa122843dfdb1cb075bb4558c9980c3d",
   "missing": 27
  },
@@ -5724,22 +5724,22 @@
   "missing": 24
  },
  "se-bihar-form-v-muster-roll@loc-blr": {
-  "html_sha256": "d5373003db889d07e96c88c1e9f5f656b42ae082f494c1f4383a24218fea5ef1",
+  "html_sha256": "722404f5007168b5c77b39c7203fee035087fd278de981c5f718a23f97f1b4e9",
   "xlsx_sha256": "d3662375977994f7f25d60e95ae5bc4eb03d3cab109af67f0a09b30b116f3455",
   "missing": 12
  },
  "se-bihar-form-v-muster-roll@loc-mum": {
-  "html_sha256": "c2077979941397501fb92350595c89a4e58b22dc2150270371b794b0b407ae95",
+  "html_sha256": "46fe7fa6ed4f6c17f85755ce2d92e5f3047246ba7f5582cc293ddc6c933884e1",
   "xlsx_sha256": "42ef856bd1a1a42a5368a0645bf970e3d3fe981a71dad7f5d66c3483ab6b6f3e",
   "missing": 12
  },
  "se-bihar-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "03e0d502317aa22f8cad0a5f648e2dce4edd8a08eebf392050f747be7e236764",
+  "html_sha256": "fd06ed7512203829053f495fb145f2b59a414cea6fbdd92f847a1094e46cd0a4",
   "xlsx_sha256": "b7395ff6da03161249bf34788440d58a0a5b94d900dd77733c1d03ff3dc6d768",
   "missing": 45
  },
  "se-bihar-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "c317e05c0f3f043619f0e7430f602dd5b91b1389ec61218dd346aa5becae2d26",
+  "html_sha256": "7380d036f3d3aa3219bd38a16af907aa626bd6658fabc0cc2fc3a243543aac73",
   "xlsx_sha256": "7d9d6ffdf23a2616ff3a70e34b02702904efcc8d30797830f34f26ed989c67e6",
   "missing": 45
  },
@@ -5752,12 +5752,12 @@
   "xlsx_sha256": "bd7130f2f4a0a48f1851053e9e4945fd4675e7c57f7c7975b9b5284e84b6b542"
  },
  "se-chhattisgarh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-chhattisgarh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -5802,32 +5802,32 @@
   "missing": 1
  },
  "se-chhattisgarh-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "2f464dd4f5617b56d7aaf2b62efb16d5c9b48440e5d0806a3170d10cb891e4aa",
+  "html_sha256": "8ef06052048af52808d5b01f3c86e11c9ae132b1a4b6afe2f4cc2e4f2c5bc86e",
   "xlsx_sha256": "22a75ad9a55421bb255de615d3e6e3c82d3723d545f6281929e568f7d5219a29",
   "missing": 27
  },
  "se-chhattisgarh-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "d98d8b551bc16acfe2192338aeb6ad46a1cef85948861961a5490e401bc03053",
+  "html_sha256": "ee2b4cb3198067c5a49ef2e215263746eb9b2fa0b748a62a2e7edbedec9167be",
   "xlsx_sha256": "5136e48bfdbe7950cf4686a992c7a197537da44b03315f347a83c2fe2bc61e45",
   "missing": 27
  },
  "se-chhattisgarh-form-v-muster-roll@loc-blr": {
-  "html_sha256": "fff54d1a279c5d036e5058c2eaf2085f19e472e23a2730083b493aa3b7ab3824",
+  "html_sha256": "9f8af4aebf76007516206a571d637495a5474b06461c73661fda3a8529012713",
   "xlsx_sha256": "d1268f82c02b90b9d197310207c07acdfde43b1a6434c4768d9c7e00fe60b986",
   "missing": 12
  },
  "se-chhattisgarh-form-v-muster-roll@loc-mum": {
-  "html_sha256": "1bfda9e7b0c0cf55a4f1bc00c18e13ef7f514100e0b958d8e26b0524c0458002",
+  "html_sha256": "fcb98efaaab2dd364b9b3a482f799f4e2c2918539fdb0add3e289090972a3146",
   "xlsx_sha256": "f5531c9a29aee7c3ffdf726365b9abc409189c57379e38a3be755ecbaf9ab679",
   "missing": 12
  },
  "se-chhattisgarh-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "d7f97d88350a212096eace7e41bc0ffe6fd96a3a83682e9ea19145df494fde18",
+  "html_sha256": "78eb3b06db85736288b6b157307307fb5f948b4bcc1ab9e92d230b2944fbea25",
   "xlsx_sha256": "de077e5784e8a2cb15980fc785e7a04887db4f127b42c3765dffe97f7aee6f71",
   "missing": 45
  },
  "se-chhattisgarh-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "54cdd521ca9d602e50604a246544f9cdf133fd873cd4aadd5d5f80237a9e7394",
+  "html_sha256": "90170d7bef3941deb82aa0d88a19e76a642f8665106168f63e079b7e075a9050",
   "xlsx_sha256": "5df1e5a832c0b07284547ceb8d298475636b3e3773998a06c7226e1ba3acff0a",
   "missing": 45
  },
@@ -5842,22 +5842,22 @@
   "missing": 12
  },
  "se-gujarat-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-gujarat-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
  "se-gujarat-form-b-register-of-wages@loc-blr": {
-  "html_sha256": "8c6ae780d73edce7e0b68232d919111f308d6cc2764a9640739c81104b435be0",
+  "html_sha256": "69f037f593b50d74c52a6b4eb75a6a90e82ee5f1682a3d2227df9689c8e777ba",
   "xlsx_sha256": "74c8dd77fe1a37260741ef7cdbe7d2dd0982e42a84be8481e28bd2cc4aa805a7",
   "missing": 103
  },
  "se-gujarat-form-b-register-of-wages@loc-mum": {
-  "html_sha256": "c69e50bcb7ea985eb21cb90006c86e2953b5d5c6a1b77636c8c8959c81b987d9",
+  "html_sha256": "abdae06a9ef5ba54372edb71b8b6ca9e6c6b7781127e6d5382f42b9c20cd4526",
   "xlsx_sha256": "0d9c5e5a2ad0e382a792d2ccb2ed929319e58bf13fb842e0b446e025fdc8da7a",
   "missing": 103
  },
@@ -5908,22 +5908,22 @@
   "missing": 36
  },
  "se-haryana-form-15-leave-book@loc-blr": {
-  "html_sha256": "4324cb0acedba8b9ae04480f6c08550f467e31706faf5a247bd3624fd65e5d25",
-  "xlsx_sha256": "364d7c8b2ae02945e669f3a9f0112eac9289ee30d36b056ddeabe92cc2c9f86e",
+  "html_sha256": "aa5928a26c76e7e47aa0e3dbb0f45b687193e0504b275e5d6d7f027f51553e37",
+  "xlsx_sha256": "96ebedbde541d40a652906477078b317915034f81cc7ad03dcd8a7d8f2a8e534",
   "missing": 44
  },
  "se-haryana-form-15-leave-book@loc-mum": {
-  "html_sha256": "4324cb0acedba8b9ae04480f6c08550f467e31706faf5a247bd3624fd65e5d25",
-  "xlsx_sha256": "364d7c8b2ae02945e669f3a9f0112eac9289ee30d36b056ddeabe92cc2c9f86e",
+  "html_sha256": "aa5928a26c76e7e47aa0e3dbb0f45b687193e0504b275e5d6d7f027f51553e37",
+  "xlsx_sha256": "96ebedbde541d40a652906477078b317915034f81cc7ad03dcd8a7d8f2a8e534",
   "missing": 44
  },
  "se-haryana-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-haryana-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -5968,32 +5968,32 @@
   "missing": 1
  },
  "se-haryana-form-iv-overtime-register1@loc-blr": {
-  "html_sha256": "7e8519e675c06e93453d1036d0840b228da303813e084419840c95f750fdedf3",
+  "html_sha256": "19255f43ac42d58abadda5ec7c05c9a3b424a2e7546fd2363fd1698bf1f0ec6b",
   "xlsx_sha256": "b1a411f116bff216359faed3ba586cb7fd2acbe7047cac96b3bada443414af09",
   "missing": 27
  },
  "se-haryana-form-iv-overtime-register1@loc-mum": {
-  "html_sha256": "1530b09c0077e3f73df07284c73da7853063b05440b8b29d337f48dad74d2c1c",
+  "html_sha256": "e6e5de6335fc5f61bec6aadfe194a1f815102d7d20bb8d0bc230b81af1965061",
   "xlsx_sha256": "0e34b70beb7bfd10e54bad6036c5d570e39168776352b2f115a2afdcb6414537",
   "missing": 27
  },
  "se-haryana-form-v-muster-roll@loc-blr": {
-  "html_sha256": "0671bce8aae393cad612055afb7e27ff10b2a038a8ddeb08af9c9a382a1b4a72",
+  "html_sha256": "83a2a9146ffe9bde5bc264b221df4ea29c349f17699edae525c36cb148b657da",
   "xlsx_sha256": "3b3d5435811a4a55dd6a46bd6c42102c7b879a12e25a467aa44bce0b7f9bcf29",
   "missing": 12
  },
  "se-haryana-form-v-muster-roll@loc-mum": {
-  "html_sha256": "a3f67c41aaae41db958a0c57afbbc8284f71b49b687503b134ed5ee0a6bde8fc",
+  "html_sha256": "f4f3ef29fdb8d0b4fe6b53fad5199ba4365cb53fe1f3c6b7da00ac4b050377c3",
   "xlsx_sha256": "4ace7036bc31bb45d45ceb0233350ec45c8f03ab990a94ec3ee9f3b985aa4af1",
   "missing": 12
  },
  "se-haryana-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "ff65b2de37c1a3e5b55ab63e5ed214cae1087a09c24a56afe1eb4fade0a6505a",
+  "html_sha256": "dcc3ca9849993fad4990e244bf6689fe011aed22637397651a9715c1b4e0907d",
   "xlsx_sha256": "7cfa36afb8a2220c5b69d0334df1f20a0bb4b666798a0eded7b2faf4811667ad",
   "missing": 81
  },
  "se-haryana-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "1d72a04b205d1fd701614feb64115430af660be5603b83fc372d11ee8c451e87",
+  "html_sha256": "abc782c33fb9e215a96696059eab9e8276d3a8c211ecb2c5a540a117d9f25c4d",
   "xlsx_sha256": "22c54a05031a1d1ff7e5c2d26d6e9d396a0dd8a19f3e937b7f46c23a113ab0a0",
   "missing": 81
  },
@@ -6016,12 +6016,12 @@
   "missing": 48
  },
  "se-karnataka-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-karnataka-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6036,23 +6036,23 @@
   "missing": 6
  },
  "se-karnataka-form-f-register-of-leave-with-wages@loc-blr": {
-  "html_sha256": "bf8d997db1fc6d0c80699ef50b2a93ac093fc4b2cdeaa9e722c9d1adabc9e5ab",
-  "xlsx_sha256": "a037e8f278cca105186816efdf4321b8680b24de07219acbf07b496dba01c5be",
+  "html_sha256": "7b53542cdf00bff23f54e3bfe4405e82fa656cc04beddc1d1e9509601ff99cdf",
+  "xlsx_sha256": "c1630b336930129a9913b3610f60f4ba8759be4ea65db996e1468771ae2a9dea",
   "missing": 120
  },
  "se-karnataka-form-f-register-of-leave-with-wages@loc-mum": {
-  "html_sha256": "ddbd97f0e5345c4562aea30fcb55979dd3c743c57cf164277b4fe4d44f98629a",
-  "xlsx_sha256": "a037e8f278cca105186816efdf4321b8680b24de07219acbf07b496dba01c5be",
+  "html_sha256": "29b42937824e900b27c8f9746dadd5f9938105afaa876954ab2f74ed877bf8ae",
+  "xlsx_sha256": "c1630b336930129a9913b3610f60f4ba8759be4ea65db996e1468771ae2a9dea",
   "missing": 120
  },
  "se-karnataka-form-h-leave-with-wages-book@loc-blr": {
-  "html_sha256": "0f112ee87331b120abdf9e08caa79bc8da34101a14874695c69610def542fcb8",
-  "xlsx_sha256": "459525f85d9a6c9028697ca332ad6e58f172e1a8c155cdc17e026550a3851cf7",
+  "html_sha256": "3cde7e1210db4b43780ab3fe2727dd47e5dd03ee265a853aac136c84d7cfdaf2",
+  "xlsx_sha256": "c8a89f52d1ade2c6e5fe57dd0f2245ea75897974fa71bf2c74c95e60b0f9dfba",
   "missing": 120
  },
  "se-karnataka-form-h-leave-with-wages-book@loc-mum": {
-  "html_sha256": "433d3ee8c42e5f8e2c51ab15ec70674a66ec74b29b77654edc4597891add2784",
-  "xlsx_sha256": "459525f85d9a6c9028697ca332ad6e58f172e1a8c155cdc17e026550a3851cf7",
+  "html_sha256": "4033693ca51da44bb4cdaec52b6eb3387e5456f191993e9040e7d0878ab38ecc",
+  "xlsx_sha256": "c8a89f52d1ade2c6e5fe57dd0f2245ea75897974fa71bf2c74c95e60b0f9dfba",
   "missing": 120
  },
  "se-karnataka-form-i-register-of-fines@loc-blr": {
@@ -6086,32 +6086,32 @@
   "missing": 1
  },
  "se-karnataka-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "50a0204bdce94587f1ee2ba40481188f3b65e12af3bdb9a499d5532e1b17cc2b",
+  "html_sha256": "acb9cc15205220e5397e33085afac7351fcd456ebc162cdcd1433978c998505f",
   "xlsx_sha256": "ea8bd7cad575469663c34b9e9435d07e4f19aa92fe382d6156b32e90677f1751",
   "missing": 30
  },
  "se-karnataka-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "caa7e369ef3396cf27f1f4a057a2ef513ceb9691fec1089fe0cd0e3c5009b756",
+  "html_sha256": "d477f3c664ece7077b18766dc4f64add1f7934253ef26f85a002ebe99a042076",
   "xlsx_sha256": "ea30961d296572dd4107c8fbd8577cd1147b22ea3cf2259a323ff7191f1cb1e0",
   "missing": 30
  },
  "se-karnataka-form-t-part-i-muster-roll@loc-blr": {
-  "html_sha256": "dcfd2675de261d6bebb060e1a2bda0bb7bb266032ee58529aad892efb792164c",
+  "html_sha256": "26231d108d88dd164684d1a83567bd0638c3c3f9eaa21bce361e23503388b377",
   "xlsx_sha256": "7c47714423eb51bfc55aa01675171cb66d6fb0a0a1b57c9c654a9272f42747e7",
   "missing": 11
  },
  "se-karnataka-form-t-part-i-muster-roll@loc-mum": {
-  "html_sha256": "8861e12aa6d9a79ccec487b15c3534aaa549b25f2c694b3e992383598bb387d9",
+  "html_sha256": "4aef762913d9d592fe893046f4687079ff390492f23263a28f0b3894ce80f679",
   "xlsx_sha256": "1dd70235ddb71bb5a74be93a7fc1229dbb7fec679397c43bb9bf5b64badb24e0",
   "missing": 11
  },
  "se-karnataka-form-t-part-ii-register-of-wages@loc-blr": {
-  "html_sha256": "3aaf72c65c3c834eb7f5c8b964c69264245710f2f43e4b433dbd77a6e38b6e40",
+  "html_sha256": "314e4f00682965abc0bafdb73c813f3b439a10c912b0c639c1440ec315899902",
   "xlsx_sha256": "867e6ff7decc7d14c0fa9632787057d96d52016d3795b60aa3421651ccfc3d37",
   "missing": 261
  },
  "se-karnataka-form-t-part-ii-register-of-wages@loc-mum": {
-  "html_sha256": "74ca65cd3482be02687a26db853cc9da81f1794d4ef19c55da643814eebec2d0",
+  "html_sha256": "0eb016e543edc8cae766e41af358181843bbd80abf28f35fcf440243c37091a0",
   "xlsx_sha256": "95ccf85f5baa423577c131e1240aff285f4344ec12569f3d3d06bd584763dc9f",
   "missing": 261
  },
@@ -6126,12 +6126,12 @@
   "missing": 12
  },
  "se-kerala-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-kerala-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6176,32 +6176,32 @@
   "missing": 1
  },
  "se-kerala-form-v-overtime@loc-blr": {
-  "html_sha256": "3a3044c2ba67700e71eee5d7124f522fa800b28785af955c4d7606e1fdae85d7",
+  "html_sha256": "e9cadb454c9b8d91621393b2d495843c183177b42697c1d98492842f85a289d1",
   "xlsx_sha256": "b96958bd5ec9d997630d03c0920de2e427acc503c5699adcca5fe0e4def260f9",
   "missing": 27
  },
  "se-kerala-form-v-overtime@loc-mum": {
-  "html_sha256": "4ab794d5184dcb772e7c5d5bed6139800fbb988ab3e20a2d7bd3a9e399217fa8",
+  "html_sha256": "2a0f04028f0038bd6a251f96a06375f0f2ea70e01df624b8280fab55a5e5ba9d",
   "xlsx_sha256": "fe140ea9def38f84eec9c9524f293663a2b2105d38ca45b6868fd7ba41612dac",
   "missing": 27
  },
  "se-kerala-form-vi-muster-roll@loc-blr": {
-  "html_sha256": "6b1ddaf895bd55d48c1f3f04b1ef79d681b08cda964dbc23614a9c6dc3831e50",
+  "html_sha256": "f520dd93b6ee367f7e596f448a96e33461c80290f00b19d30d9302e3804508da",
   "xlsx_sha256": "a9feb5dc4796893ba1ddf0cea0ece30981bf02068dfec57f1dacdb651e96da32",
   "missing": 12
  },
  "se-kerala-form-vi-muster-roll@loc-mum": {
-  "html_sha256": "a79904d09270c190f6378bcdbf02b65b384ffc7ef2841dac44ff5c05efefcca0",
+  "html_sha256": "9af20aca2cf286200df87b7321d5f884415e2d4528ff26da7f393b764db01737",
   "xlsx_sha256": "cbe1b8387b2ef31db2fa38dd47fa162c44ed85ed9cc975f4b4e1b00f9b23c26a",
   "missing": 12
  },
  "se-kerala-form-xi-register-of-wages@loc-blr": {
-  "html_sha256": "ff1c1647a5f1ed352ce288554a18568d6077a5a2e148680de279d2c123a4d1b1",
+  "html_sha256": "f956b323cbed1e06fdeee812ddc1ba21a3855e1e760e0630015796f2d8ff2ef9",
   "xlsx_sha256": "edbe4fd219d3a6866a51a0ab9dff4a8df5244df8d875598aef1b17d2e575b02e",
   "missing": 93
  },
  "se-kerala-form-xi-register-of-wages@loc-mum": {
-  "html_sha256": "fe8ed6e515a06d993b1f1ae51e99711e179235677681b7a4564bf8dcced37cd8",
+  "html_sha256": "4778ec399495db2c7a027fa2eb098d69aa7f43552b6a8047653c3323ee68b84d",
   "xlsx_sha256": "a607a6d5e5f2c154fe72e9a0c38ab362efccaab09b8244e7038436f91f86e8d6",
   "missing": 93
  },
@@ -6214,12 +6214,12 @@
   "xlsx_sha256": "3c8a9cfca5a74a7b3faf91434b7b81efb136d4264757aa271300e45d4baa8d4a"
  },
  "se-madhya-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-madhya-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6264,32 +6264,32 @@
   "missing": 1
  },
  "se-madhya-pradesh-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "cf3985e5ea8b201279227c3ae2e037d89ae015ba9b2dbabaf8d3d9b5cb321acc",
+  "html_sha256": "115b43a026f535521574bc0726b752ff6a0e6565671d5f6c582ddd23e326d896",
   "xlsx_sha256": "176b2ad011014f93c8eaffbf1ba8175f58b78f831e094611cbf4b6a5edbc0e8e",
   "missing": 27
  },
  "se-madhya-pradesh-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "94013a8132f5d9bd67cd389f29b23ee53a418ec78c4ab70c5331147be19f1793",
+  "html_sha256": "8f2216f09aa9f41d0804cad7c5743e2de9152af75641dd7ff3679709cfb557bf",
   "xlsx_sha256": "9060650d57f192139eb318efc8dd45f3cd79eadfa012d943e9d0326d47536c07",
   "missing": 27
  },
  "se-madhya-pradesh-form-v-muster-roll@loc-blr": {
-  "html_sha256": "82d70655a0686c94b03a9c05eb49251cdabb86a1ceb4d27ce566ed79e37c9ba8",
+  "html_sha256": "91bcf62cd39243e0d5eb6fa38da09710742804d76f8731a466e855cdd0924dd1",
   "xlsx_sha256": "d36a068ec8b33bdf3967e31fbc922832260d5de0d199c499407e2bcb910fe07c",
   "missing": 12
  },
  "se-madhya-pradesh-form-v-muster-roll@loc-mum": {
-  "html_sha256": "46942cf15b242799269bb30a455de343f321ca883b6f63edab436414d74f3062",
+  "html_sha256": "d44f02e93302010edd4e1bab2dc112c56c94e0ad9058776175c7dacd67686ee7",
   "xlsx_sha256": "b997dd0d3bbdbd4524c0eb6c339b7823d32e5b1c8293d1c441c2a09b754b7c8b",
   "missing": 12
  },
  "se-madhya-pradesh-form-xi-register-of-wages@loc-blr": {
-  "html_sha256": "2fe26d84c92bb4b6abcf5dd68a6e454875740e3692e6e6472b5c2984fa613472",
+  "html_sha256": "36fd3aa99e1b6b23a12db8bd9bb193809c00d0fab5475e83b18a4084d5e4e72b",
   "xlsx_sha256": "f98607ffaca7d50d3e69e7bfc12133c8ea140e3ced5d04644be381ded59c712c",
   "missing": 93
  },
  "se-madhya-pradesh-form-xi-register-of-wages@loc-mum": {
-  "html_sha256": "669433fe2a6df9598a6d5dcb22f230d422e12a4c499cdea98b63be5ef4bb0c18",
+  "html_sha256": "a4dad6afe37ece5c5e76dd9ca718191bff158e68ab6756ff73ccab4c983881f6",
   "xlsx_sha256": "d614d86f8c76fbdc5e25e97058b87a6e99c7d06fc425fa26f514b478c2595cff",
   "missing": 93
  },
@@ -6324,12 +6324,12 @@
   "missing": 48
  },
  "se-maharashtra-form-10-maternity-benefit-register@loc-blr": {
-  "html_sha256": "26452e5382962815cd68b4d4243079312bc820beda83caaf56f23feeb2ec79f3",
+  "html_sha256": "a98594a2d81a7a7bb76b7b4cdd45ad4887d3adc64f774f17ee850f26cd8d6f80",
   "xlsx_sha256": "eb627a1fac1065ca6f8131002a5fea4da7a258f215c27d3f84d9cf7ae2c914a5",
   "missing": 1
  },
  "se-maharashtra-form-10-maternity-benefit-register@loc-mum": {
-  "html_sha256": "6240d5fb72f3fa739106ddcfdc1f4b9ab328ee49fdf916b6768f5e7b3f41eb52",
+  "html_sha256": "8814ee415afe3c62c0149773eb591b7d3952f1290653e9079c84029cec76b497",
   "xlsx_sha256": "11ea7f5a39d1d6f54fd41cb48d41c03a11c4b702f87150d1202e94579678e9ba",
   "missing": 1
  },
@@ -6344,13 +6344,13 @@
   "missing": 6
  },
  "se-maharashtra-form-o-format-2023@loc-blr": {
-  "html_sha256": "2302ea73e282e20db9efbc1976a661c4fac23ce3252a25922581fb4cdffedae9",
-  "xlsx_sha256": "72a2dfffce59bc380ef0ba2a2db5684a1fc48bcee1edd3305cffd79f92174c85",
+  "html_sha256": "fb9c5be5bf5c376aa328e48de025cbbf5dc3016cf2eb541bf2b786333f90d574",
+  "xlsx_sha256": "ad7429b5298155e883d94bb8d1db219e4f5d714f978bd3072d93a39d8407b629",
   "missing": 80
  },
  "se-maharashtra-form-o-format-2023@loc-mum": {
-  "html_sha256": "44b7eaefe5f639b381f5e203323ac6dc1c52e4c32df224bb96bf7b1ab665995d",
-  "xlsx_sha256": "7db2284c3a9688bdf931a25535d009bd2debfb9f748b15e758ea0acb3155d7de",
+  "html_sha256": "2de3c78b334e438ff9239fec4e034d0ac1c4c13479f3bcf52bafd9105c372dc9",
+  "xlsx_sha256": "958a534b2b41199db514fdf6eeb62173198ff1dbad1992f089fbfba4eca42296",
   "missing": 80
  },
  "se-maharashtra-form-o-working-april-to-oct-23@loc-blr": {
@@ -6362,42 +6362,42 @@
   "xlsx_sha256": "6f9f3148751dd3bec0701f82c9dd423ba1a7f2e23ded853c2217fb8a27be197f"
  },
  "se-maharashtra-muster-roll-cum-wage-part-i@loc-blr": {
-  "html_sha256": "9ddc4a09b0f3c9fb0efef9404905a7812a66d92f8a9189f7fdd1740262e12354",
+  "html_sha256": "9acb27daa9fd509a453225bdfffa269411001de429a7f86a38aeb4216f5ca0e1",
   "xlsx_sha256": "8855c240a4eb493edd0c8f582ba92946118320a27a659e3cd6a9ad9f93ba3799",
   "missing": 36
  },
  "se-maharashtra-muster-roll-cum-wage-part-i@loc-mum": {
-  "html_sha256": "128f2ddf7c4a6202060d61edd352e0741c7f1ab8fd9c6e1db599a57a9e6a646f",
+  "html_sha256": "97e42f463e4eac1b26876f1b56f5fb220868d26bef6353aa6c579d840db3b661",
   "xlsx_sha256": "63917b40d60ca60e3ab663890a0979fd8961e806e45d74601814d31b512269a3",
   "missing": 36
  },
  "se-maharashtra-muster-roll-cum-wages-register-part-ii@loc-blr": {
-  "html_sha256": "1de78c91c78a5519f9d7df58b6e4be87c2bc7a9f20081921a40df4162c3e646e",
+  "html_sha256": "2acda5cd8987a8dbb12bb41d946df830eaacbe1f016324ced2ac752f7cce0c6f",
   "xlsx_sha256": "65aa204f24609def509308cb654bb403d56ec730eee8826e7938b26eb338b59f",
   "missing": 201
  },
  "se-maharashtra-muster-roll-cum-wages-register-part-ii@loc-mum": {
-  "html_sha256": "cc693044b1d2315a9e27eb5f90067f9b4a0d2bc845d291b84d500abb618f2d88",
+  "html_sha256": "83d1114eeaf3f159fa2c6595c779d74787d6925a5282ad0318cd20f88e5fdfec",
   "xlsx_sha256": "2755216da8c7922c8ba8b120b315adf9fd1f0cd28b8073208c139e9805f85d5b",
   "missing": 201
  },
  "se-new-delhi-delhi-form-v-muster-roll-june@loc-blr": {
-  "html_sha256": "47f37ae44d98beb07be265753bc90eef8005a60d4eeec057cfef091627ee9a6b",
+  "html_sha256": "8f42f7e8823c8569cbc5a2e94d30ab565a69d902a1ac108cd7e927858114d617",
   "xlsx_sha256": "a236d7984c65b332098a8aef06fb23cb94d5905bd69f46d1231a6682042b2907",
   "missing": 12
  },
  "se-new-delhi-delhi-form-v-muster-roll-june@loc-mum": {
-  "html_sha256": "889ead9e09e35f1fdfc8597aa641e3bdbbb7eed31515fdd19da3231b36a5eb25",
+  "html_sha256": "b1c5e543c4a457f8d9205bef8634d21243bce30250fd7cfced59d2d2fab4a11a",
   "xlsx_sha256": "1a555bf8ae25bea8bed161de7b81fa7c54039da6395f3f58ceb108e89e1c1282",
   "missing": 12
  },
  "se-new-delhi-delhi-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "5205570c96bd86d23b97d3b8da38e8d824a66d2023158c918de7174529e44eeb",
+  "html_sha256": "b269dc9dae4a138300346a4758fa1040fb1c5852dd005fac4a5756db7b0bd32d",
   "xlsx_sha256": "651f29eca34e51f8d27879b8ddbf6008a77247931df7cdf06182bbca39c2ffbb",
   "missing": 84
  },
  "se-new-delhi-delhi-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "42461b60932d68bb6de991ae86a68cc2037a9b3679bcb33279dad942f70812a9",
+  "html_sha256": "e1f614b0a6f2ee398243a8c0cc07acece4df1034e59512cdcf6ec2cc7e2f7522",
   "xlsx_sha256": "6c7071417a3c6042cd08d41a5a60dc33ccaca2808b773ab9fd354351f6b0d2b9",
   "missing": 84
  },
@@ -6412,12 +6412,12 @@
   "missing": 12
  },
  "se-new-delhi-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-new-delhi-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6472,13 +6472,13 @@
   "missing": 1
  },
  "se-new-delhi-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "c0e6bf00336f03d70c71be2ed64a4e0fb4e0e7542352182df7979c54d054ba96",
-  "xlsx_sha256": "7811911ce062a81827ff483521dcebf1e784ed8a5c71f02299de44ca6fdd3021",
+  "html_sha256": "e2f9bdb29054db2306b2c8ca103f8bc87b1bb87bb7940c7f9a6ce092dbb5d92d",
+  "xlsx_sha256": "9ddb9c9a1c7f7308ca37ca9e9c7042e395d0ecd45761e81889380771b7453968",
   "missing": 27
  },
  "se-new-delhi-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "4367c56538ca076e8b1966ba0bf22aef2557ead6b24e4f188ad09d1a0c3827e3",
-  "xlsx_sha256": "2fb5d4b2998278d708d192f46c4ce711bf2733a8eebc224f390ce839d8e638d6",
+  "html_sha256": "cd5b57f59ec75b2762cbd8b1cd4bcc4fbd50b2b92ec05e3e9027285e61eef9ac",
+  "xlsx_sha256": "397947ff34e7d8428ffb863c75f6613001932d04d67f7ebaf0639646458078b1",
   "missing": 27
  },
  "se-odisha-form-9-leave-book@loc-blr": {
@@ -6492,12 +6492,12 @@
   "missing": 72
  },
  "se-odisha-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-odisha-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6532,32 +6532,32 @@
   "missing": 1
  },
  "se-odisha-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "168062be4c3ce7e3c96b263fe755b5c991d96293d7b0db6e170326bd1674d135",
+  "html_sha256": "109a3f830b325315f569a43a6c3d15748632f1f30562a3d7bd5a7a1808604ffd",
   "xlsx_sha256": "0eb2ea0f2cb030fa65671f6d2f2f5228d55d6e7785bca37fa0a229657807e9db",
   "missing": 27
  },
  "se-odisha-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "0159c7a465bea08f9f9ceb30b3d05346310c95368923b40803214a8a1e59493f",
+  "html_sha256": "4de8b1268217347e0173758adf73ba903de4003c887a45e0e26fccec29ca142f",
   "xlsx_sha256": "d3e463359b55597318151efc87ccbffbfe077a0508a7a82be58f84b8b24620ae",
   "missing": 27
  },
  "se-odisha-form-v-muster-roll@loc-blr": {
-  "html_sha256": "002d4a0085cad8c8d6c18a3a2a8f0bdfbe6b1e49a975848f6e36e2481416f74a",
+  "html_sha256": "97422d30dc3612363406eed077b66ec713a3c02cc2874c586a5373df1b8173e1",
   "xlsx_sha256": "ea8b996162be2f2da90ccb8e8142b6b76672e875db6bcd934e875ac795152488",
   "missing": 12
  },
  "se-odisha-form-v-muster-roll@loc-mum": {
-  "html_sha256": "9c564e92d5550b1d8c680bbd95e694d7174eff03f58a721ced802c1c9165b264",
+  "html_sha256": "5ef7963f7e66c3930c2114a3d66d8723e2b367626a4d3cf46fdcd4080b458c36",
   "xlsx_sha256": "4148a49c5a9b0d689f2d9751dba5a74cf26439824bd44256e7017b0aa88c4432",
   "missing": 12
  },
  "se-odisha-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "ed6e93ac6066e172eb777bbf6f262bcb37ce4db7a685b9782e0a35088d3e103c",
+  "html_sha256": "7a3fdbab525ca4e8bb033d423baa5cd9549f4c5f1b01d484a690ca0ef467e719",
   "xlsx_sha256": "f1389b3e7c409a8d6a6e52798a3ca320936f9a9daa3ac698b8e820e2ce36d705",
   "missing": 93
  },
  "se-odisha-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "13a73d6e69a74782b09bfcb6499aef53e48f64213b25d7a0d343a6916258ffa7",
+  "html_sha256": "a3badc0dd88c6922b7fe3f1ed0f1174448fed28624867b3cc24f5064801b5861",
   "xlsx_sha256": "6821126f43fcc08668b95e98b322912f34c29c338a24cee4bec4cfc37c698bdc",
   "missing": 93
  },
@@ -6580,12 +6580,12 @@
   "missing": 72
  },
  "se-rajasthan-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-rajasthan-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6620,32 +6620,32 @@
   "missing": 1
  },
  "se-rajasthan-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "97abc1c6847978d4723c1bb4623938e0514cc0df060a3ee7e13c12735474ded7",
+  "html_sha256": "b530d82546de719fe2320212ec6174e6248dfd7f7b519646be00198705fa586d",
   "xlsx_sha256": "bf08d3964bad51d53b35564b69460a9af63550c51b36d1d99551f80a89329ab3",
   "missing": 27
  },
  "se-rajasthan-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "b0e38bbbdc35dba3a776b98f82c9172e22c81d7ce750c4864dc88319cfb7027c",
+  "html_sha256": "724d9936bd596ad21a823417ab9feec2c8bf8539cad8eac8c4bc6cc85e3ae104",
   "xlsx_sha256": "1c08997371745a3f1106af7c9dd51f73a106c21aa6c5671249633804b3cd9a03",
   "missing": 27
  },
  "se-rajasthan-form-v-muster-roll@loc-blr": {
-  "html_sha256": "a50c88fc42225c87eb93e0098c27c4c35791e6e6b9f69249886e6c97d0cac61f",
+  "html_sha256": "61a21c46748e87bc68e2dac3c8f29d7b238327e3397734560485f865b33e52f5",
   "xlsx_sha256": "eab4b5714871698560067f498f7509e64b19424c75c4c45c344a11baa9c7bd6f",
   "missing": 12
  },
  "se-rajasthan-form-v-muster-roll@loc-mum": {
-  "html_sha256": "a1c9092ed88c6e8a7a32cc3e58e2002d4918b98645090ae3e908a8124895b248",
+  "html_sha256": "7133815385cb625c92f2ac6f65094f1cf37cad0c0e5f07f8927dd204e75e8031",
   "xlsx_sha256": "75591581768d5441dd57edad428ef13698f2daaa88e89d58a6d4ec1b1941642e",
   "missing": 12
  },
  "se-rajasthan-form-x-register-of-wages@loc-blr": {
-  "html_sha256": "470bad54225c2650a6906f83caff7265117c3e30b9f8cc343cb7adf44028b32e",
+  "html_sha256": "bd648bd6fa1d4d4c182c31179c7f0251eba7389099caeb4721014143b46b554a",
   "xlsx_sha256": "8fbebfa43f33f4b0e9af3d3cae2fcb62c1723a78fcdeb6768aa482edb07f7cb2",
   "missing": 93
  },
  "se-rajasthan-form-x-register-of-wages@loc-mum": {
-  "html_sha256": "1c9d3e4f32e27a0a4b972e751bd5fcb0d5b2bbad3c397e70fbe6cb2f917b0dae",
+  "html_sha256": "132a9392e009a3fae9fac883a56f8dc0cac9ddc4873ba1b394ef0d111fb6726e",
   "xlsx_sha256": "e4d2ba9982e470b6bd44740ef0a331ab3c843857c9bfd0e52ff9f9cadee34dfa",
   "missing": 93
  },
@@ -6660,12 +6660,12 @@
   "missing": 12
  },
  "se-tamil-nadu-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-tamil-nadu-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6700,12 +6700,12 @@
   "missing": 1
  },
  "se-tamil-nadu-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "8583ea7c0badb1132ddd8e5ab7b8b8af6a60feb015084b0225cb5e06e20fb925",
+  "html_sha256": "557d3f4990a19a2ebabd6bb30732286d07d1c45d4719ecf651b5edc3b03ae101",
   "xlsx_sha256": "0e004e0cd936a57f84e4ed77f04b07d64b18f5985c40177e179751f86fb63f78",
   "missing": 27
  },
  "se-tamil-nadu-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "82a2c9aed808edc1aa3bd650841cdf4e567b98338a9a0e78c7988d9ccdeedb33",
+  "html_sha256": "c74245c3d6c63c8c05fb51a93bdb1b6e94cb44323287df27367cd26ca7ee4f2f",
   "xlsx_sha256": "f9a651389eacb3134e257142efb98f9c65e1e457fd418adbf686c340b4033e7f",
   "missing": 27
  },
@@ -6720,32 +6720,32 @@
   "missing": 69
  },
  "se-tamil-nadu-form-r-register-of-wages@loc-blr": {
-  "html_sha256": "061d18b9f5316d25ff028648381f7925776f198d319cab126930fb0a0b7737cc",
+  "html_sha256": "f7ac94ee174cf875cdaf2e719c19a59fc6bb2da4e30bbb720784dc22c7d5df42",
   "xlsx_sha256": "ad0e8dc8bafcb18d14a832ec171c4fa3b13f5ebf84b835c5c183dc98010c550e",
   "missing": 81
  },
  "se-tamil-nadu-form-r-register-of-wages@loc-mum": {
-  "html_sha256": "4cf63fb2c8d606dc40093fd90a446ec5d9abec999b13af3a3b15f1c5d5359bdc",
+  "html_sha256": "c1f4b80b079d40d60d266b32ac3da60e7d74d19b10e5a8f7c84856dd7f971908",
   "xlsx_sha256": "4e54f353d784dbefbe99787a58492b8c441dded9b58eb69a808f920be45fe203",
   "missing": 81
  },
  "se-tamil-nadu-form-v-muster-roll@loc-blr": {
-  "html_sha256": "9c7d68bb41510cb99aa00ca4808a50428c2a8b06774c62be73f6cda4a07cf4f2",
+  "html_sha256": "1c0cccf730e7ddce11123f6cae28102e59483275cf51e4e6b31db0606686d583",
   "xlsx_sha256": "4ca6ca9d5692a5094185757ae2ba9e13c66a81842ce9b353a932fda8a434cdae",
   "missing": 12
  },
  "se-tamil-nadu-form-v-muster-roll@loc-mum": {
-  "html_sha256": "dc5aa5bbfdba4160c4d41888128871109a7c899cd4bf31fb2dcbede8951ed538",
+  "html_sha256": "679a9a1535ef28994503cbe03b98042b3ec5af9223621a6554f9df4fac6fc841",
   "xlsx_sha256": "c2f0abd8649c5ab95968867114112bd04a697c003b90db0514a8a14428246f61",
   "missing": 12
  },
  "se-telangana-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-telangana-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6780,22 +6780,22 @@
   "missing": 1
  },
  "se-telangana-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "f5dc31b287a590104457aa16120fa48ccbc5920814404557a83565bb68655ea2",
+  "html_sha256": "54ace2543e340ec216ae83a34656666ba2c3dd1afcd1356586105233a0922201",
   "xlsx_sha256": "587b9a45b14f2e9712ad4a7e65c5213dd24433f9f210adcf7aaf2cde14d8f6d1",
   "missing": 27
  },
  "se-telangana-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "cff4fff6da42dc53bc5f745026acedce83c253302e98743b8215a74c097872bc",
+  "html_sha256": "8d11fd0d05e2b4021e2613cebb069bcff8b2c8d12c568cfd8000ab00fd9f9e05",
   "xlsx_sha256": "3e8751f4df41bc533fbbcf6a67935656ee422ac3ea556ae365f222a3003d819c",
   "missing": 27
  },
  "se-telangana-form-v-muster-roll@loc-blr": {
-  "html_sha256": "0dce148bb598161edfa9bc5488c383fbd1bad49651dbb0be73cd84b742a9bcb9",
+  "html_sha256": "435e4d07b54f56e9595a738fb93ba9b0486e864a63eaa0b96a98f996f262bf03",
   "xlsx_sha256": "c844c780f538aa3b3984e3b036e38b714548dddeba28abb675e15ee42c935693",
   "missing": 12
  },
  "se-telangana-form-v-muster-roll@loc-mum": {
-  "html_sha256": "943f0fc926c9593b2a70e7d7511fda915d427a978f2931589828fb100f4fdefa",
+  "html_sha256": "f738c24d2dd20ec4830f0ee4d9b9ab4c0df914bc53c47c7d1631220849dbd243",
   "xlsx_sha256": "d729e9d58b5e3f5fae5acd96948c006c5ce9e6578722eaf974a38ae83dcdc929",
   "missing": 12
  },
@@ -6808,32 +6808,32 @@
   "xlsx_sha256": "65c918774069e5a37a17f4c982c22b26fab7db3621cc070aeab24936de1630d1"
  },
  "se-telangana-from-x-register-of-wages@loc-blr": {
-  "html_sha256": "71718d035951c8da3f01594e8634d80f9789234d190839bde05e1789d61ebe52",
+  "html_sha256": "e1abb0d5b679fc31a6e520a051299597efa81b9c328bb3455c47ca4ff3efb2e3",
   "xlsx_sha256": "3e44ab0e442549024159b6540013f525b8b0733f5c84f7de104fd73bc687c045",
   "missing": 45
  },
  "se-telangana-from-x-register-of-wages@loc-mum": {
-  "html_sha256": "bd1adf3da10dc3fafdde10f4c1e1aa3472c492af89890627e680d74c32878882",
+  "html_sha256": "1c976728194011079bef560db2131026a651e15eced1454bef5c41294af5df2e",
   "xlsx_sha256": "fc4225ac3c1f813321a240de2b1eb4d71e8d7c5428deb772a43ffc8ec7b6d114",
   "missing": 45
  },
  "se-telangana-telangana-leave-format@loc-blr": {
-  "html_sha256": "466c87c916c71c7b9001a48fefe0bcb6bb6c867d24888c23d87567badec7e4d2",
-  "xlsx_sha256": "17d6b36abc8461bd3bfd389dc4a4a4a6c163bbad3cfbd8f2b33decee34e297be",
+  "html_sha256": "a79d185baa75f666620459ec5b57630130e1d8315544b0af34702e5fe007e99b",
+  "xlsx_sha256": "0045aae7cabc837f42db9ca3c2ab8c2995bf8156453567e613f43f8ec1e74535",
   "missing": 61
  },
  "se-telangana-telangana-leave-format@loc-mum": {
-  "html_sha256": "06655500ad15d581253e631aee3e0d498ddfda87ea195a9dad2866f7de187c75",
-  "xlsx_sha256": "ac6b91a878fb62909dadbe38314aed68ccba988f56a8a487519c283f47a531f9",
+  "html_sha256": "606ef09a6c7f3fdfb159e3cbea3ad9dbf14b4921045bdf27b75a056ac6cbcdba",
+  "xlsx_sha256": "94dc1707f57bfee6d07f5b5bb404ccb34be1d83101ae4c1cc06bf1632a7bf4fb",
   "missing": 61
  },
  "se-uttar-pradesh-form-a-maternity-benefit-register@loc-blr": {
-  "html_sha256": "c273d05e6cf0c33577cb3845bc68b4cd2482eb334a0dd6083b45dceb2148b749",
+  "html_sha256": "8ed59e1d55c5bf37004bdbf0dae90786e9613de0eba12ed09ce8ac5eddbf2ee6",
   "xlsx_sha256": "59294653020a6b0c9ce8d6e4b5dde1a97343746bd2ab44e1443c31046deb19a9",
   "missing": 1
  },
  "se-uttar-pradesh-form-a-maternity-benefit-register@loc-mum": {
-  "html_sha256": "0f9c3baabd1ce61b82adbff1d9bc6b539e81fe3fcff6c102b4ca893896c76da4",
+  "html_sha256": "0020a9f29dfd6c4a866e81106cacf3abe8ecb3667455932e9a27600c98894eee",
   "xlsx_sha256": "048ec47782b249b5742b06411de7f1cf8ebe399f4ba269b7b235528a202d25c9",
   "missing": 1
  },
@@ -6878,12 +6878,12 @@
   "missing": 1
  },
  "se-uttar-pradesh-form-iv-muster-roll@loc-blr": {
-  "html_sha256": "90aae4ca7947fa3c29c3f755913e5ef44494aaf8fe5c5e59a3cd364597fa363b",
+  "html_sha256": "76248bb32b9dce1a5f2c0239c0ab21d065cc989445a89a3364af6315532ab3de",
   "xlsx_sha256": "93b26669a0661708a6a3c34b5687b382e2ff2a6e4a0f34093a503214b367d658",
   "missing": 12
  },
  "se-uttar-pradesh-form-iv-muster-roll@loc-mum": {
-  "html_sha256": "2fa54907541e2b81192d4ddd8db13038c40060dcff464a93c49bb594113083d0",
+  "html_sha256": "30f68375ebce9164ac37861a269403ecf701034b6c43b83e7e2497e3a085260d",
   "xlsx_sha256": "c631fca630052a8e192ed61158ae902c42b2c05d5171185e68b62774a5b5ee71",
   "missing": 12
  },
@@ -6898,22 +6898,22 @@
   "missing": 12
  },
  "se-uttar-pradesh-form-xvii-overtime-register@loc-blr": {
-  "html_sha256": "886f49cf25780e39e2c04d18298efed95e54582e903071ad5b350f9437590a1f",
+  "html_sha256": "92eaf18320f1e7f16df26e1c32d7fea6121dda064600edaacfe41314463b02de",
   "xlsx_sha256": "28d2e02e38c9a960884efe69cf1fbf144ae1e73885d0083fc79cc1c7db26939d",
   "missing": 27
  },
  "se-uttar-pradesh-form-xvii-overtime-register@loc-mum": {
-  "html_sha256": "42b2f08500244ce3771e0021ce75c1286fb33a146351fca528002c5236fdac08",
+  "html_sha256": "758760025db17589900e28aa69809f910904b312bc837d46c3059f01ab58e4ad",
   "xlsx_sha256": "17dc533bfbdc9010b0a50095571781cbae2547bd3b4da6a710f68371a15bffca",
   "missing": 27
  },
  "se-uttar-pradesh-from-x-register-of-wages@loc-blr": {
-  "html_sha256": "1ec6e334d3c455e61d11964f59bdce0a0c6ecec6a83bc6a2bfcbbc8dfab4b78b",
+  "html_sha256": "aa0003ff916ce14ddcb3a84489791c49fd25fe721c19cdc145b5e9ef5c8cbf52",
   "xlsx_sha256": "9eeffef4eba129c7b3308a68294dc82fea0ad663911b93acb7d30f22d5bd5c42",
   "missing": 84
  },
  "se-uttar-pradesh-from-x-register-of-wages@loc-mum": {
-  "html_sha256": "e66c95664123662cc3869d57862647fa0a918d2f533945303d98075acab8afd9",
+  "html_sha256": "013544879fcf8cf8ba766ea43c6c6310f3a20aa01e9b3b4b76b9ed0bda271eae",
   "xlsx_sha256": "5b01034785efcfc492418f12113649f348ffb991ed1ca5ad19b1702492091242",
   "missing": 84
  }
