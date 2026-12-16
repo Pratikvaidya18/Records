@@ -163,7 +163,8 @@ func TestGovCanvasSavedValidatedAndRenderedInPreview(t *testing.T) {
 			lastLabel = c.Label
 		}
 	}
-	thead := html[strings.Index(html, "<thead>"):]
+	// Headings may wrap over lines on a narrower page; compare on single spaces.
+	thead := strings.Join(strings.Fields(html[strings.Index(html, "<thead>"):]), " ")
 	firstLabel := d.Entry.Columns[0].Label
 	if i, j := strings.Index(thead, lastLabel), strings.Index(thead, firstLabel); i < 0 || j < 0 || i > j {
 		t.Fatalf("canvas column order not printed (%q at %d, %q at %d)", lastLabel, i, firstLabel, j)

@@ -18,6 +18,17 @@ import (
 
 var pageObjRe = regexp.MustCompile(`/Type\s*/Page\b`)
 
+// pdfHasWords reports whether every whitespace-separated word of w occurs in
+// the extracted text.
+func pdfHasWords(all, w string) bool {
+	for _, part := range strings.Fields(w) {
+		if !strings.Contains(all, part) {
+			return false
+		}
+	}
+	return true
+}
+
 func pdfPageText(t *testing.T, pdf []byte, page int) string {
 	t.Helper()
 	f := filepath.Join(t.TempDir(), "x.pdf")
@@ -115,7 +126,7 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 	}
 	cards := syntheticRequest(cardEntry(fileSHA(t, filepath.Join(src, cardPath))))
 	cases := []check{
-		{name: "form-t-muster-roll", req: muster, size: "a3_landscape", sheet: "nov",
+		{name: "form-t-muster-roll", req: muster, size: "foolscap_landscape", sheet: "nov",
 			cells: map[string]string{
 				"A10": "str:Month: September 2026:General", "C17": "str:Asha Synthetic:General", "C20": "str:" + kannadaName + ":General",
 				"C24": "str:" + trickyName + ":General", "J17": "str:100900010000:0", "J22": "",
@@ -171,7 +182,10 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 			}
 			all := pdfPageText(t, res.PDF, 0)
 			for _, w := range tc.mustText {
-				if !strings.Contains(all, w) {
+				// pdftotext -layout may wrap a value over two lines, and on the
+				// narrower Foolscap page a neighbouring column's text can land
+				// between the wrapped parts, so each word must be present.
+				if !strings.Contains(all, w) && !pdfHasWords(all, w) {
 					t.Errorf("pdf text missing %q", w)
 				}
 			}
@@ -199,7 +213,7 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 				if !strings.Contains(all, "ಸುಮಿತ್ರಾ") && !strings.Contains(all, "ಸುಮಿ") {
 					t.Errorf("Kannada name not extractable")
 				}
-				if !strings.Contains(all, `Ravi "Ravi"`) || !strings.Contains(all, `D'Souza <&>`) {
+				if (!strings.Contains(all, `Ravi "Ravi"`) && !pdfHasWords(all, `Ravi "Ravi"`)) || (!strings.Contains(all, `D'Souza <&>`) && !pdfHasWords(all, `D'Souza <&>`)) {
 					t.Errorf("escaped name not printed verbatim")
 				}
 				found := false
