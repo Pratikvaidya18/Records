@@ -20,23 +20,23 @@
   "missing": 1
  },
  "bocw-maharashtra-form-xiv-register-of-fines@loc-blr": {
-  "html_sha256": "50df48e3113fa5360c37c7b80380c93bc7357b50b0947aaa0490afd4f529e5a4",
-  "xlsx_sha256": "700b1c239cb19b858e2f5a169bd2bafa847adb77207b4242d454012f63c49045",
+  "html_sha256": "b242a8214eda64d9ae768b3193088ab8f1f0883db0245e75e594c16915305f35",
+  "xlsx_sha256": "aa7706e417111b3e9dad941ddc455bfbd32cd4bbe77ebc524a7aa0c43712dde5",
   "missing": 4
  },
  "bocw-maharashtra-form-xiv-register-of-fines@loc-mum": {
-  "html_sha256": "6c9f38f39ddc1e842d6e9ae6ed8257a2b9b097fea90c1bc15469d92ebe836d6e",
-  "xlsx_sha256": "badccd98c7187a2f7376d3798aeef46c1f2bb5838ca1ecc5dc858fe7ffaed900",
+  "html_sha256": "3750f818a9bbc5ac014b507b798aba94020c22898b9ff3d671cafd9364f86ed4",
+  "xlsx_sha256": "20581de6b87c830bc8d5a1b92c57de48d2f23bd5d91f3ca3d6848343e2071db9",
   "missing": 4
  },
  "bocw-maharashtra-form-xv-register-of-advance@loc-blr": {
-  "html_sha256": "eb32d79dcca0a4e0ed8a498127fcd95809620ac83273fe0e037bfe86bad921cc",
-  "xlsx_sha256": "bac6c109108bc6607042317481e2bf6c7760e5f0eb95288a43db0222e5c7deee",
+  "html_sha256": "8050f100d5fd608342127ec67d3c8f691947a0e24e65b85c1deeaee47dae26f4",
+  "xlsx_sha256": "3a91eae36e006db445902508c5f5b548f9f3b8b9420f592d03793dd388eea504",
   "missing": 1
  },
  "bocw-maharashtra-form-xv-register-of-advance@loc-mum": {
-  "html_sha256": "f7317666086a30fa69c6e6abd02a6641b54d7f8d978be1d46fc5ecd86418ffd9",
-  "xlsx_sha256": "f55bf2a344efbc94d53fb88cbb569ba726cc57def47427c047e29536bc84c7fe",
+  "html_sha256": "e9f4868cc96e60cb89a4c17d8224078543239b2293e9ab429fb00465b023faa6",
+  "xlsx_sha256": "bcd3378ce34bb902e06be0e9b6c3abf1bb6f5d3fae32bd1ba7a82a329d57d8f4",
   "missing": 1
  },
  "bocw-maharashtra-form-xvi-register-of-overtime@loc-blr": {
@@ -1625,42 +1625,42 @@
  },
  "clra-maharashtra-form-xiii-register-of-workmen@loc-blr": {
   "html_sha256": "c1ef8c1df72f50535e885186d2c0363947597ebf2b51603365d5d70a298a9455",
-  "xlsx_sha256": "9b191fd693ea1818260ceea17c167c43ac6d56c5b0b52c65615ab020950ef135",
+  "xlsx_sha256": "f149e29806b6c8bbe437d049d2371e314f7ec754f2ea732fab33ce647fbf3fbc",
   "missing": 72
  },
  "clra-maharashtra-form-xiii-register-of-workmen@loc-mum": {
   "html_sha256": "1cbccf519f274365252c8428e51148d83f130ca2abfc43e008feefd1b19763c7",
-  "xlsx_sha256": "58decbfc6d1956b1e8fa97b82090486281ee855ab24dd930f7f045567e46546c",
+  "xlsx_sha256": "16c24e7add4d6065d812ea04f7fd17157940b87ea260c63f473a18d35056d5c7",
   "missing": 72
  },
  "clra-maharashtra-form-xix-wage-slip@loc-blr": {
-  "html_sha256": "3ad7f910ec7f13e23fc62103cec744e867617cb429c1b6a63730bcad0fe520e7",
-  "xlsx_sha256": "3f79d8d74329aeccff18c09fa3c7eb2096f81ec8d5473e47592f6b95ce064300",
+  "html_sha256": "b15479bc75c9cea07dea7ec1863ac9d9b9fe52f894d858c551a5e62c695d32f9",
+  "xlsx_sha256": "ee1bcea4fbc45bbc2e23c0997c4db874a8e1ee7ae26e20b3e47df7793ed2a192",
   "missing": 69
  },
  "clra-maharashtra-form-xix-wage-slip@loc-mum": {
-  "html_sha256": "c7ecb60bf7e4eccdaa259205d5ee6a40b842a8ae1847328fec60fc6a3c47d389",
-  "xlsx_sha256": "b4502d85572e1a80f93c2a5e5edcfc0ba54392e5ae35d2faa1972eaf69d7ba53",
+  "html_sha256": "68f5a2885834e4eb195ae07fdc08b89f0604750aacdf4437f1415716819be91b",
+  "xlsx_sha256": "3a7bcc4df9b2b64ae19a4cc0a384cc7936583917bb966d8b33aea180aa226e04",
   "missing": 69
  },
  "clra-maharashtra-form-xx-register-of-deductions-mumbai@loc-blr": {
-  "html_sha256": "7df028fc4a040bc506322dd9bb0bb955044c0171b0a4db1634baa2c696b89d09",
-  "xlsx_sha256": "a471171999b1e5e587d08d10c2c133f7d01ac2211c1c90d94f0531f0bd50bd05",
+  "html_sha256": "838d9f4198d254519dddd599fe2a13b7a2a820dfad1ab0bc340c631a4e88b41e",
+  "xlsx_sha256": "d863ddf749b5226015249b9159443d3eb7c6ff36b1cd4aa257c2a1cf527dd7fc",
   "missing": 1
  },
  "clra-maharashtra-form-xx-register-of-deductions-mumbai@loc-mum": {
-  "html_sha256": "2dd9ca4c067f157af83d10de8b9127ccceb2a65cb4085ffb545c29d79070f5db",
-  "xlsx_sha256": "14ea36f048cba3188b1252fcd8a268c8b45954a483f2868ac3a6014c49070027",
+  "html_sha256": "a006c6f74ca1945bf369ff479c62c0980d00f93e0e9b2af7fa6521078c6af853",
+  "xlsx_sha256": "9a7df912b505e16090a0e34e0beb2955548b41221a667d3c26acdacb1a956c81",
   "missing": 1
  },
  "clra-maharashtra-form-xx-register-of-deductions-pune@loc-blr": {
   "html_sha256": "ef62526b7551f00a74d855b5390f42f841fbd97ab7c7b16b7bf6a5201f66288b",
-  "xlsx_sha256": "cf2de7309d75e642cb7d7bbeabe3a6d413dbf9f6fc761caa4e7b91ebee0b5661",
+  "xlsx_sha256": "06381af7900c93dc950b9cd779a39f64f9d85ee8feff94140ca3bf55d1c2ed12",
   "missing": 1
  },
  "clra-maharashtra-form-xx-register-of-deductions-pune@loc-mum": {
   "html_sha256": "36274c44c13ea3548cd977b3b349d74849e2a8d735bc5dddac5e536590e4e893",
-  "xlsx_sha256": "552ece2104dedc435e7e0f229d8278b4d9a8cdee0f3d6363b4d6be1880a98ce9",
+  "xlsx_sha256": "cc52b5c416b9ba60bed4c8618aedcd06e8d80f4f3cd72e4c14a732b8b60d607c",
   "missing": 1
  },
  "clra-maharashtra-form-xxi-register-of-fines@loc-blr": {
@@ -5002,23 +5002,23 @@
   "missing": 1
  },
  "karma-ol-central-bocw-xiv-form-xiv-register-of-fines052025@loc-blr": {
-  "html_sha256": "d55f9176c64cd23e8bc1f226ce98d4b3b9cc7761f4a7c59684787c8dbf4e1157",
-  "xlsx_sha256": "be22b1011d9aaf27ebe799245b8ebbbdf2213eac02369aff35d5edbc962dc3d3",
+  "html_sha256": "424bd2fb25cd0691722a4a3268589b1431ffea40cf98e5834257a2176d7aae0a",
+  "xlsx_sha256": "2debfe422a57792a563f962b9deb2fced40217376732364419b9d7ac83254de8",
   "missing": 3
  },
  "karma-ol-central-bocw-xiv-form-xiv-register-of-fines052025@loc-mum": {
-  "html_sha256": "d1d8f0b4e44a661fe06da5cfc951b90c1c6f6bd44bcde012354bfa6a1b6a5489",
-  "xlsx_sha256": "b10bf099c110071ddea7aa399e553763bd21379f49471290e155c6738aaadf29",
+  "html_sha256": "a6208379ed3cac9e0e90d22e8bb1b1090db701952a3deeadb4df94d4dffec2bc",
+  "xlsx_sha256": "027e77c7b35d8f063456f01e294073863aa5e0682ae7e8ed2345548da27dea28",
   "missing": 3
  },
  "karma-ol-central-bocw-xv-form-xv-register-of-advance052025@loc-blr": {
   "html_sha256": "50939984e33b94e3089f385765b256e25342be9bc0f159e9bfed517acddad5ec",
-  "xlsx_sha256": "4dc272f43bd364cebe7be15eff12820b2ed114bde4476f2734abfe7e277d8777",
+  "xlsx_sha256": "6064a0012451c44b3c402f5dd201f6fd868c5b527735a911ee758637f18250f7",
   "missing": 1
  },
  "karma-ol-central-bocw-xv-form-xv-register-of-advance052025@loc-mum": {
   "html_sha256": "201a849d5586fc7701d96d3ed7eb5ecfdd8fc74a1662e9d2e6d5f5f62cfbbda9",
-  "xlsx_sha256": "7215c9e7e330817dc6db1abc44caf024114987f08dc65cff3731a3debc106fe0",
+  "xlsx_sha256": "863b9b0fc82bb7005baf36e2c46b78c918737030f0de468d0f7a020df1644443",
   "missing": 1
  },
  "karma-ol-central-bocw-xvi-form-xvi-register-of-overtime052025@loc-blr": {
@@ -6086,13 +6086,13 @@
   "missing": 1
  },
  "se-karnataka-form-iv-overtime-register@loc-blr": {
-  "html_sha256": "50a0204bdce94587f1ee2ba40481188f3b65e12af3bdb9a499d5532e1b17cc2b",
-  "xlsx_sha256": "ea8bd7cad575469663c34b9e9435d07e4f19aa92fe382d6156b32e90677f1751",
+  "html_sha256": "dbfa0ead4a97e3df7db9489dd54deedf64fc8116e3e2b324156513806da699be",
+  "xlsx_sha256": "8622820acff9f1bd9c4dbb27ac59c6af92eb6983a25a791b36603ec483e1bca1",
   "missing": 30
  },
  "se-karnataka-form-iv-overtime-register@loc-mum": {
-  "html_sha256": "caa7e369ef3396cf27f1f4a057a2ef513ceb9691fec1089fe0cd0e3c5009b756",
-  "xlsx_sha256": "ea30961d296572dd4107c8fbd8577cd1147b22ea3cf2259a323ff7191f1cb1e0",
+  "html_sha256": "7c33caef4e7192e7baaccb1dda9a77d91c312035c5c02b3c77a36689eb079e2f",
+  "xlsx_sha256": "908fc368739013a6bf14ca3997d1a2fa51c5cb24f880d93472c6b3c7ad91697e",
   "missing": 30
  },
  "se-karnataka-form-t-part-i-muster-roll@loc-blr": {
@@ -6107,12 +6107,12 @@
  },
  "se-karnataka-form-t-part-ii-register-of-wages@loc-blr": {
   "html_sha256": "3aaf72c65c3c834eb7f5c8b964c69264245710f2f43e4b433dbd77a6e38b6e40",
-  "xlsx_sha256": "867e6ff7decc7d14c0fa9632787057d96d52016d3795b60aa3421651ccfc3d37",
+  "xlsx_sha256": "ab9a5e965c769ffa1adc52d168f3415f754603f035a25160dd74b6d33b945328",
   "missing": 261
  },
  "se-karnataka-form-t-part-ii-register-of-wages@loc-mum": {
   "html_sha256": "74ca65cd3482be02687a26db853cc9da81f1794d4ef19c55da643814eebec2d0",
-  "xlsx_sha256": "95ccf85f5baa423577c131e1240aff285f4344ec12569f3d3d06bd584763dc9f",
+  "xlsx_sha256": "8082239194b776083e08f158c099034f7a038ec576c78c578f44938a894d8223",
   "missing": 261
  },
  "se-karnataka-form-vi-wage-slip@loc-blr": {
@@ -6432,13 +6432,13 @@
   "missing": 6
  },
  "se-new-delhi-form-form-h-register-of-employment-and-remuneration-of-employees-rule-14@loc-blr": {
-  "html_sha256": "1c3484a83f6035ea81eab23b7e9c9b71c86d21d2d626de238d7f241ed866ac1c",
-  "xlsx_sha256": "57b83d8898bd9a34f2ce3a4dbd0730b92aea01d1b9feda84f0fda5e8fa98ed2e",
+  "html_sha256": "c323d0db7871e882e44ce19696ddb1a1397735492ced079db5c34005979353f0",
+  "xlsx_sha256": "9dabb6829735b26b745fa795dad196b3479e385ce2a5546ee16b395a1dda9240",
   "missing": 122
  },
  "se-new-delhi-form-form-h-register-of-employment-and-remuneration-of-employees-rule-14@loc-mum": {
-  "html_sha256": "b75bf0c119435539bc9a3736fb42523ec5dacfecb87a5fa40e085acc157d80a1",
-  "xlsx_sha256": "6391c8da63ea9cc18e5b5de9f77430b75faec03916752cdcb397b2189201354b",
+  "html_sha256": "05aa7362898428e41621adaf12fc13fd17902905f3d6c0e929220b75c321d8fc",
+  "xlsx_sha256": "af24001c5d22a79f8cf1cca893e773ea7df98ad8fab6d76f7693d44e2076b7ce",
   "missing": 122
  },
  "se-new-delhi-form-i-leave-register@loc-blr": {
@@ -6513,12 +6513,12 @@
  },
  "se-odisha-form-i-register-of-fines@loc-blr": {
   "html_sha256": "b96aa261524e2409ec7ac7e75b16d317c12b354745c46801c19809ee1bc0f188",
-  "xlsx_sha256": "4894681f6fa86a1d642c8108378f8469f44508efcc8a17f4653095855b4bf44c",
+  "xlsx_sha256": "3446d3ca5b7876f5cc31c09815ecde8de87db0d67ae84f63bcab7007459cf9e8",
   "missing": 4
  },
  "se-odisha-form-i-register-of-fines@loc-mum": {
   "html_sha256": "63272f95fe727a1ae1ce0a6b67ed14dcfb89f0c65d15a3b6ba319e2000701831",
-  "xlsx_sha256": "0a0f41c189797b3d52e3c42e00f001fbcae60ce39acd6ea26b6de2479bc8f693",
+  "xlsx_sha256": "0add357436deabc23dc592685377298e342fc761ae4eccd236d534328af1e8a0",
   "missing": 4
  },
  "se-odisha-form-ii-register-of-deduction-for-damage-or-loss@loc-blr": {
@@ -6701,12 +6701,12 @@
  },
  "se-tamil-nadu-form-iv-overtime-register@loc-blr": {
   "html_sha256": "8583ea7c0badb1132ddd8e5ab7b8b8af6a60feb015084b0225cb5e06e20fb925",
-  "xlsx_sha256": "0e004e0cd936a57f84e4ed77f04b07d64b18f5985c40177e179751f86fb63f78",
+  "xlsx_sha256": "4f45cfcb7410906945f6bec32266726a06ab7520bfac78b96272f8368a621f7d",
   "missing": 27
  },
  "se-tamil-nadu-form-iv-overtime-register@loc-mum": {
   "html_sha256": "82a2c9aed808edc1aa3bd650841cdf4e567b98338a9a0e78c7988d9ccdeedb33",
-  "xlsx_sha256": "f9a651389eacb3134e257142efb98f9c65e1e457fd418adbf686c340b4033e7f",
+  "xlsx_sha256": "7018fc9a91280bd0ab828956742f160e4cd051864f95d7a4a64f8c6d66ddd39a",
   "missing": 27
  },
  "se-tamil-nadu-form-q-leave-format@loc-blr": {

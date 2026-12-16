@@ -92,6 +92,9 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 		return nil, blocked("HEADINGS_NOT_VERIFIED", req.Entry.ID, why+". The format is not printed with placeholder or garbled headings.")
 	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
+	// sample_period.go: a sample wage month left in owner headings (Delhi Form H
+	// "For the Wage Period Ending June 2024" and others) prints the run's period.
+	req.Entry = withRunWagePeriod(req.Entry, req.Period)
 	req.Entry.FooterLines = printedFooterLines(req.Entry.FooterLines) // caveats.go: no provenance labels on the register
 	req.Entry.TitleLines = printedTitleLines(req.Entry.TitleLines)    // caveats.go: no origin-label subtitle under the title
 

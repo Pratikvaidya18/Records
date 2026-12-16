@@ -273,6 +273,9 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 		xr.Rows, xr.Totals = [][]string{}, nil
 	}
 
+	if tmpl != nil {
+		tmpl = templateWithRunWagePeriod(tmpl, req.Period) // sample_period.go
+	}
 	b, notes, err := r.runXLSXHelper(ctx, xr, tmpl)
 	if err != nil {
 		return nil, err
