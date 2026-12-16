@@ -87,7 +87,8 @@ func TestLeaveRegisterOneWorkerPerPageFilled(t *testing.T) {
 		}
 		first := flat(ps[0])
 		for _, want := range []string{"Asha Synthetic", "03-09-2026", "9.5"} {
-			if !strings.Contains(first, want) {
+			// A narrower page may wrap the value ("03-09-" / "2026").
+			if !strings.Contains(first, want) && !strings.Contains(strings.ReplaceAll(first, " ", ""), strings.ReplaceAll(want, " ", "")) {
 				t.Errorf("%s page 1 lacks %q", id, want)
 			}
 		}

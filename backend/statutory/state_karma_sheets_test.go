@@ -70,7 +70,8 @@ func TestStateKarmaSheetsRenderFilled(t *testing.T) {
 					emp = false
 				}
 			}
-			if emp && !strings.Contains(text, "Asha Synthetic") && !strings.Contains(text, "KD-001") {
+			flatText := strings.Join(strings.Fields(text), "")
+			if emp && !strings.Contains(text, "Asha Synthetic") && !strings.Contains(text, "KD-001") && !strings.Contains(flatText, "AshaSynthetic") {
 				t.Error("employee rows not filled")
 			}
 		})

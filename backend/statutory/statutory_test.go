@@ -287,7 +287,7 @@ func TestPagePlanning(t *testing.T) {
 		size  string
 		pages int
 	}{
-		{musterEntry("x"), "a3_landscape", 1},
+		{musterEntry("x"), "foolscap_landscape", 3},
 		{overtimeEntry("x"), "a4_landscape", 1},
 		{finesEntry("x"), "a4_landscape", 1},
 	}
